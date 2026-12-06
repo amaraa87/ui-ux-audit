@@ -84,7 +84,7 @@ skill/               the skill Claude Code loads
   data/rules.json    the rules source; npm run rules rebuilds references/rules/ from it
   evals/             five test prompts with graders, in the skill-creator format
 harness/             audit, report, review page, score
-runs/                one folder per site and date
+runs/                one folder per site and audit run (date and time)
 feedback.jsonl       your review marks
 test/                collector test pages
 ```

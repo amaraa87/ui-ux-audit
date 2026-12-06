@@ -16,9 +16,12 @@ A change counts as better when the same sites score higher than before.
    `harness/draft.mjs` or `skill/scripts/collect.js` is too loose (add a test page in `test/fixtures/`). A wrong
    judgement finding means the rule text or `skill/references/method.md` needs a clearer line. A missed finding
    means a rule is missing or the method skips a step.
-5. **Re-run**: `npm run report -- runs/*/*` re-drafts measured findings from saved data with no page loads, and
-   old marks still match because ids are `<check>:<page>`. Re-run the audit itself when the collector changed.
-   Score again and compare.
+5. **Re-run**: after a change to `harness/draft.mjs`, `npm run report -- runs/*/*` re-drafts each run in place
+   from its saved data, with no page loads. Marks still match because ids are `<check>:<page>`, and marks on
+   findings that are gone drop out of the score. After a change to the collector, run `npm run audit` again. That
+   makes a new run folder, which needs its own review.
+   Then score again. Compare the precision-per-run rows (old run against new run). The per-rule table adds up
+   every run, old ones included.
 
 For the skill's instructions and description, the five cases in `skill/evals/` follow the skill-creator format.
 The path that works: ask Claude to "improve the ui-ux-audit skill with skill-creator using its evals". It runs
