@@ -22,7 +22,8 @@ if (!base) {
   console.error("usage: node audit-pages.mjs --base <url> [--paths /,/a] [--widths 1280,390] [--out dir]");
   process.exit(2);
 }
-const paths = arg("paths", "/").split(",");
+// --paths takes a comma list; --paths-json takes a JSON array, for paths that contain commas.
+const paths = arg("paths-json") ? JSON.parse(arg("paths-json")) : arg("paths", "/").split(",");
 const widths = arg("widths", "1280,390").split(",").map(Number);
 const out = path.resolve(arg("out", "./ui-ux-audit-out"));
 const pace = Number(arg("pace", 0)); // pause between page loads, to stay polite on live sites
@@ -41,11 +42,16 @@ const collect = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta
 // The bundled browser can lag the library version; installed Google Chrome is the fallback.
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
 fs.mkdirSync(path.join(out, "shots"), { recursive: true });
-// File names: Unicode letters and digits kept; a path whose name is already taken (/a/b and /a-b) gets a short hash.
-const slugs = [];
+// File names: Unicode letters and digits kept. A name already taken (/a/b and /a-b, /About and /about, composed
+// and decomposed accents, which clash on macOS) or one over 80 characters gets a 6-character hash of the path.
+const slugs = [], taken = new Set();
 for (const p of paths) {
-  const slug = p.replace(/^\/|\/$/g, "").replace(/[^\p{L}\p{N}]+/gu, "-") || "home";
-  slugs.push(slugs.includes(slug) ? `${slug}-${createHash("sha1").update(p).digest("hex").slice(0, 6)}` : slug);
+  let slug = p.normalize("NFC").replace(/^\/|\/$/g, "").replace(/[^\p{L}\p{N}]+/gu, "-") || "home";
+  const hash = createHash("sha1").update(p).digest("hex").slice(0, 6);
+  if (slug.length > 80) slug = `${slug.slice(0, 80)}-${hash}`;
+  else if (taken.has(slug.toLowerCase())) slug = `${slug}-${hash}`;
+  taken.add(slug.toLowerCase());
+  slugs.push(slug);
 }
 // Speed is read as the page loads, before the scroll pass: scrolling brings lazy pictures into view and would
 // count them (and anything they push around) as the largest paint and as layout shift.
@@ -74,7 +80,9 @@ for (const width of widths) {
     page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
     try {
       const started = Date.now();
-      const res = await page.goto(url, { waitUntil: "load", timeout: 45000 });
+      const res = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45000 });
+      // A picture or script that never finishes holds back the load event; the page is still measured.
+      await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
       const loadMs = Date.now() - started;
       // An error page or a failed load is not the site: save its status and screenshot, measure nothing.
       if (!res || res.status() >= 400) throw Object.assign(new Error(`status ${res ? res.status() : "none"}`), { status: res?.status() ?? null });

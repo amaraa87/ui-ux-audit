@@ -1,37 +1,28 @@
 // Runs audit-pages.mjs (and so collect.js) on the local pages in test/fixtures and checks each known collector bug
 // stays fixed. Local only: a throwaway server on 127.0.0.1, no outside site is opened.
 import assert from "node:assert/strict";
-import http from "node:http";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { startServer } from "./server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const FIX = path.join(here, "fixtures");
-const server = http.createServer((req, res) => {
-  const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
-  if (p === "/missing-page") { res.writeHead(404, { "content-type": "text/html" }); return res.end("<h1>Not found</h1>"); }
-  const name = ["/a/b", "/a-b", "/café"].includes(p) ? "simple.html" : path.basename(p);
-  const file = path.join(FIX, name);
-  if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "content-type": name.endsWith(".css") ? "text/css" : name.endsWith(".png") ? "image/png" : "text/html; charset=utf-8" });
-  res.end(name.endsWith(".png") ? fs.readFileSync(file) : fs.readFileSync(file, "utf8").replaceAll("{{PORT}}", server.address().port));
-});
-await new Promise((r) => server.listen(0, "127.0.0.1", r));
-const port = server.address().port;
+const { port, close } = await startServer();
 const out = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-test-"));
+const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
-  "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café"];
+  "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
+  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG];
 
 const code = await new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
-    "--paths", paths.join(","), "--widths", "390", "--out", out], { stdio: ["ignore", "inherit", "inherit"] });
+    "--paths-json", JSON.stringify(paths), "--widths", "390", "--out", out], { stdio: ["ignore", "inherit", "inherit"] });
   const timer = setTimeout(() => { child.kill(); resolve("timeout"); }, 240000);
   child.on("exit", (c) => { clearTimeout(timer); resolve(c); });
 });
-server.close();
+close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
@@ -64,6 +55,28 @@ assert.ok(css.tokens.spacing.some((t) => t.startsWith("--space-4")), "token from
 assert.equal(read("css-unreadable-html").meta.motionReduceRule, null);
 // 9 Names from a child aria-label or an svg title count.
 assert.deepEqual(read("names-html").names.unnamed.map((u) => u.where), ["button#nameless"]);
+
+// 12 A path with a comma is passed whole (--paths-json) and measured.
+assert.ok(files.some((f) => /^a-b-[0-9a-f]{6}\.json$/.test(f) && read(f.slice(0, -5)).meta.url.endsWith("/a,b")), "comma path");
+// 13 Totals are counted before the lists are cut.
+const tot = read("totals-html");
+assert.equal(tot.images.noAltTotal, 20);
+assert.equal(tot.names.vagueLinksTotal, 20);
+// 15 Fixed and stuck layers count only their part inside the window; a sticky box not yet stuck is left out.
+const bars = read("bars-html").fixed;
+assert.ok(bars.every((b) => b.share <= 1), JSON.stringify(bars));
+assert.deepEqual(bars.map((b) => [b.position, b.share]).sort(), [["fixed", 1], ["sticky", 0.07]]);
+// 20 A transparent scroll-reveal wrapper and a content-visibility:auto section outside menus still count.
+assert.deepEqual(smallLabels("reveal-html").sort(), ["Far link", "Revealed link"]);
+// 21 Case and accent variants never share a file (macOS treats them as one), and long names are cut.
+assert.ok(files.includes("About.json") && files.some((f) => /^about-[0-9a-f]{6}\.json$/.test(f)), "case clash");
+assert.equal(files.filter((f) => f.normalize("NFC").startsWith("café")).length, 2, "accent clash");
+const long = files.find((f) => f.startsWith("ддд"));
+assert.ok(long && long.length <= 92 && read(long.slice(0, -5)).type, "long name cut and measured");
+// 22 A load event held back by a hung picture still leaves a measured page.
+assert.ok(read("hang-html").type, "hung load not measured");
+// 23 No "(no form element)" group from hidden inputs alone.
+assert.deepEqual(read("phantom-html").forms.map((f) => f.where).filter((w) => w === "(no form element)"), []);
 
 fs.rmSync(out, { recursive: true, force: true });
 console.log("collector ok");

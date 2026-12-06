@@ -12,12 +12,22 @@
   const cs = (el, p) => getComputedStyle(el, p);
   // Drawn for a sighted visitor: not hidden, not inert or aria-hidden (an embedded preview), not a 1 px
   // screen-reader-only label, and not parked off-screen (a skip link before it is focused).
-  // checkVisibility also catches a hidden, transparent or display:none ancestor (a closed menu), and the
-  // right-edge test catches drawers parked off-screen to the right.
+  // A transparent ancestor hides an element only inside a menu, dialog or fixed layer (a closed menu); elsewhere
+  // it is usually a scroll-reveal wrapper that a visitor will see, so it still counts. The right-edge test
+  // catches drawers parked off-screen to the right.
+  const layer = (e, es) => e.matches("nav, [role=menu], [role=menubar], [role=navigation], dialog, [role=dialog]") || es.position === "fixed";
+  const hiddenInLayer = (el) => {
+    let faded = false;
+    for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
+      const es = cs(e);
+      if (+es.opacity === 0) faded = true;
+      if (layer(e, es)) return faded;
+    }
+    return false;
+  };
   const visible = (el) => {
     const s = cs(el);
-    if (el.checkVisibility ? !el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })
-      : s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false;
+    if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0 || hiddenInLayer(el)) return false;
     if (el.closest('[inert], [aria-hidden="true"]')) return false;
     const r = el.getBoundingClientRect();
     if (r.width <= 1 || r.height <= 1) return false;
@@ -157,8 +167,8 @@
       const lh = s.lineHeight === "normal" ? px * 1.2 : parseFloat(s.lineHeight);
       const lines = Math.max(1, Math.round(el.getBoundingClientRect().height / lh));
       const cpl = Math.round(text(el, 5000).length / lines);
-      if (cpl > 80 && longLines.length < 10) longLines.push({ where: sel(el), charsPerLine: cpl });
-      if (lh / px < 1.4 && tightBody.length < 10) tightBody.push({ where: sel(el), lineHeight: +(lh / px).toFixed(2) });
+      if (cpl > 80) longLines.push({ where: sel(el), charsPerLine: cpl });
+      if (lh / px < 1.4) tightBody.push({ where: sel(el), lineHeight: +(lh / px).toFixed(2) });
     }
   }
 
@@ -212,10 +222,11 @@
 
   // Forms: label coverage, placeholder-only fields, field purpose hints.
   // Fields outside any <form> are grouped as "(no form element)", whether or not the page also has forms.
-  const loose = [...document.querySelectorAll("input, select, textarea")].filter((x) => !x.closest("form"));
+  const isField = (x) => !["hidden", "submit", "button", "reset", "image"].includes(x.type) && visible(x);
+  const loose = [...document.querySelectorAll("input, select, textarea")].filter((x) => !x.closest("form") && isField(x));
   const forms = [...document.querySelectorAll("form")].map((f) => [f, [...f.querySelectorAll("input, select, textarea")]]).concat(loose.length ? [[document.body, loose]] : []);
   const formReport = forms.map(([f, all]) => {
-    const fields = all.filter((x) => !["hidden", "submit", "button", "reset", "image"].includes(x.type) && visible(x));
+    const fields = all.filter(isField);
     const rows = fields.map((x) => {
       const lab = (x.id && document.querySelector(`label[for="${CSS.escape(x.id)}"]`)) || x.closest("label");
       const aria = x.getAttribute("aria-label") || (x.getAttribute("aria-labelledby") && document.getElementById(x.getAttribute("aria-labelledby").split(" ")[0])?.textContent);
@@ -244,15 +255,21 @@
   const images = {
     total: imgs.length,
     noAlt: imgs.filter((i) => !i.hasAttribute("alt")).map((i) => sel(i)).slice(0, 15),
+    noAltTotal: imgs.filter((i) => !i.hasAttribute("alt")).length,
     noSize: imgs.filter((i) => !(i.getAttribute("width") && i.getAttribute("height")) && cs(i).aspectRatio === "auto").length,
     oversized: imgs.filter((i) => i.naturalWidth > 2.5 * i.getBoundingClientRect().width * devicePixelRatio && i.naturalWidth > 800).map((i) => `${sel(i)} ${i.naturalWidth}px drawn at ${Math.round(i.getBoundingClientRect().width)}px`).slice(0, 10),
     ratios: [...new Set(imgs.filter((i) => i.getBoundingClientRect().width > 120).map((i) => { const r = i.getBoundingClientRect(); return (r.width / r.height).toFixed(2); }))],
   };
 
-  // Fixed and sticky bars: how much of the screen they take.
-  const fixed = all.filter((el) => ["fixed", "sticky"].includes(cs(el).position)).map((el) => {
-    const r = el.getBoundingClientRect();
-    return { where: sel(el), position: cs(el).position, h: Math.round(r.height), share: +((r.height * Math.min(r.width, W)) / (W * H)).toFixed(2) };
+  // Fixed bars, and sticky ones that stay on screen while scrolling: a top-sticky box that starts in the first
+  // screen (a header under a promo bar sticks once you scroll), or a bottom-sticky box stuck at the bottom edge.
+  // A sticky sidebar further down is left out. Only the part that fits the window counts, so a share is at most 1.
+  const stuck = (s, r) => s.position === "fixed" || (s.position === "sticky" &&
+    ((!isNaN(parseFloat(s.top)) && r.top >= 0 && r.top < H) || (!isNaN(parseFloat(s.bottom)) && Math.abs(H - r.bottom - parseFloat(s.bottom)) < 1)));
+  const fixed = all.map((el) => [el, cs(el), el.getBoundingClientRect()]).filter(([, s, r]) => stuck(s, r)).map(([el, s, r]) => {
+    const h = s.position === "sticky" ? Math.min(r.height, H) : Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
+    const w = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0));
+    return { where: sel(el), position: s.position, h: Math.round(h), share: +((h * w) / (W * H)).toFixed(2) };
   }).filter((x) => x.h > 0);
 
   const navs = [...document.querySelectorAll("nav, [role=navigation]")].filter(visible).map((n) => ({ where: sel(n), items: n.querySelectorAll("a[href], button").length, current: !!n.querySelector("[aria-current]") }));
@@ -268,11 +285,11 @@
 
   return {
     meta, tokens,
-    type: { textElements: textNodes, sizes: sorted(sizes), weights: sorted(weights), families: sorted(families), longLines, tightBody },
+    type: { textElements: textNodes, sizes: sorted(sizes), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
     colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage },
     shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
     targets: { checked: W <= 480, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },
-    names: { unnamed: unnamed.slice(0, 15), vagueLinks: vague.slice(0, 15) },
+    names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,
   };
