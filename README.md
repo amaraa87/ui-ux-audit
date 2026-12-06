@@ -84,10 +84,20 @@ skill/               the skill Claude Code loads
   data/rules.json    the rules source; npm run rules rebuilds references/rules/ from it
   evals/             five test prompts with graders, in the skill-creator format
 harness/             audit, report, review page, score
-runs/                one folder per site and audit run (date and time)
+runs/                one folder per site and run (date and time)
 feedback.jsonl       your review marks
 test/                collector test pages
 ```
+
+## Known limits
+
+Open accuracy problems seen in the seeded runs are listed in [BACKLOG.md](BACKLOG.md) as the first items for
+the improvement loop.
+
+- A fixed layer with `pointer-events: none` (a decorative gradient or watermark) still counts as covering the
+  screen in the "fixed or sticky layer" finding; check the screenshot before marking it correct.
+- Pages are measured as a first-time visitor sees them, consent and country pop-ups included; nothing is
+  clicked away.
 
 The rules are paraphrased from public usability research, WCAG 2.2 and design-system practice; each rule keeps
 its source links.

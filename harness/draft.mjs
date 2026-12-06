@@ -212,7 +212,8 @@ const CHECKS = [
 ];
 export const CHECK_NAMES = CHECKS.map(([n]) => n);
 
-// pages: [{ slug, url, data: { 1280, 390 } }] -> findings with stable ids "<check>:<slug>", so a re-run lines up with old feedback.
+// pages: [{ slug, url, data: { 1280, 390 } }] -> findings with stable ids "<check>:<slug>", so re-drafting a run
+// (npm run report) keeps its marks lined up. A new audit is a new run folder with its own marks.
 export function draftFindings(pages) {
   const findings = [], passed = new Set(CHECK_NAMES);
   for (const p of pages) {

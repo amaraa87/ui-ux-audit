@@ -12,8 +12,9 @@
   const cs = (el, p) => getComputedStyle(el, p);
   // Drawn for a sighted visitor: not hidden, not inert or aria-hidden (an embedded preview), not a 1 px
   // screen-reader-only label, and not parked off-screen (a skip link before it is focused).
-  // A transparent ancestor hides an element only inside a menu, dialog or fixed layer (a closed menu); elsewhere
-  // it is usually a scroll-reveal wrapper that a visitor will see, so it still counts. The right-edge test
+  // A transparent ancestor hides an element only at or inside a menu, dialog or fixed layer (a closed menu, or a
+  // faded fixed wrapper around a nav); elsewhere it is usually a scroll-reveal wrapper that a visitor will see,
+  // so it still counts. The right-edge test
   // catches drawers parked off-screen to the right.
   const layer = (e, es) => e.matches("nav, [role=menu], [role=menubar], [role=navigation], dialog, [role=dialog]") || es.position === "fixed";
   const hiddenInLayer = (el) => {
@@ -21,13 +22,15 @@
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
       const es = cs(e);
       if (+es.opacity === 0) faded = true;
-      if (layer(e, es)) return faded;
+      if (faded && layer(e, es)) return true;
     }
     return false;
   };
   const visible = (el) => {
     const s = cs(el);
     if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0 || hiddenInLayer(el)) return false;
+    // Default checks only: no box, or inside a closed <details> or hidden="until-found" (content-visibility: hidden).
+    if (el.checkVisibility && !el.checkVisibility()) return false;
     if (el.closest('[inert], [aria-hidden="true"]')) return false;
     const r = el.getBoundingClientRect();
     if (r.width <= 1 || r.height <= 1) return false;

@@ -44,12 +44,17 @@ const collect = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
 fs.mkdirSync(path.join(out, "shots"), { recursive: true });
 // File names: Unicode letters and digits kept. A name already taken (/a/b and /a-b, /About and /about, composed
-// and decomposed accents, which clash on macOS) or one over 80 characters gets a 6-character hash of the path.
+// and decomposed accents, which clash on macOS) or one over 200 UTF-8 bytes (cut on whole characters, as
+// macOS allows 255 bytes per file name) gets a 6-character hash of the path.
 const slugs = [], taken = new Set();
 for (const p of paths) {
   let slug = p.normalize("NFC").replace(/^\/|\/$/g, "").replace(/[^\p{L}\p{N}]+/gu, "-") || "home";
   const hash = createHash("sha1").update(p).digest("hex").slice(0, 6);
-  if (slug.length > 80) slug = `${slug.slice(0, 80)}-${hash}`;
+  if (Buffer.byteLength(slug) > 200) {
+    let cut = "";
+    for (const ch of slug) { if (Buffer.byteLength(cut + ch) > 200) break; cut += ch; }
+    slug = `${cut}-${hash}`;
+  }
   else if (taken.has(slug.toLowerCase())) slug = `${slug}-${hash}`;
   taken.add(slug.toLowerCase());
   slugs.push(slug);

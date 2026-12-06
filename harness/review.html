@@ -102,12 +102,13 @@ $("#list").addEventListener("click", async (e) => {
 });
 $("#missed-add").addEventListener("click", async () => {
   const run = current();
+  if (!run) { $("#status").style.color = "#cf222e"; $("#status").textContent = "Not saved: no run selected"; return; }
   const saved = await post({ run: run.run, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
   if (!saved) return; // keep what was typed so it can be fixed and sent again
   run.missed.push(saved);
+  $("#missed-note").value = ""; $("#missed-rule").value = "";
   if (current() !== run) return;
   $("#missed-list").insertAdjacentHTML("beforeend", `<li>${saved.rule ? `[${esc(saved.rule)}] ` : ""}${esc(saved.note)}</li>`);
-  $("#missed-note").value = ""; $("#missed-rule").value = "";
 });
 load();
 </script>

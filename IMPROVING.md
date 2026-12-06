@@ -20,7 +20,8 @@ A change counts as better when the same sites score higher than before.
    from its saved data, with no page loads. Marks still match because ids are `<check>:<page>`, and marks on
    findings that are gone drop out of the score. After a change to the collector, run `npm run audit` again. That
    makes a new run folder, which needs its own review.
-   Then score again. Compare the precision-per-run rows (old run against new run). The per-rule table adds up
+   Then open `npm run review` and mark the new findings that have no mark yet (a re-draft can add some; a new
+   run has none). Score again and compare the precision-per-run rows (old run against new run). The per-rule table adds up
    every run, old ones included.
 
 For the skill's instructions and description, the five cases in `skill/evals/` follow the skill-creator format.

@@ -46,8 +46,14 @@ for (const [host, { origin, paths }] of byHost) {
   for (const p of paths.filter((x) => !allowed.includes(x))) console.error(`skip ${origin}${p}: ${txt === null ? "robots.txt unreachable" : "disallowed by robots.txt"}`);
   if (!allowed.length) { failed++; continue; }
 
-  let dir = path.join(RUNS, host, `${date}-${stamp.slice(0, 4)}`);
-  if (fs.existsSync(dir)) dir = path.join(RUNS, host, `${date}-${stamp}`);
+  // Claim a new folder atomically (non-recursive mkdir fails on an existing one), so this process only ever
+  // writes to, and on failure removes, a folder it created itself.
+  fs.mkdirSync(path.join(RUNS, host), { recursive: true });
+  let dir;
+  for (const name of [`${date}-${stamp.slice(0, 4)}`, `${date}-${stamp}`, ...Array.from({ length: 50 }, (_, i) => `${date}-${stamp}-${i + 2}`)]) {
+    try { fs.mkdirSync(path.join(RUNS, host, name)); dir = path.join(RUNS, host, name); break; } catch (e) { if (e.code !== "EEXIST") throw e; }
+  }
+  if (!dir) throw new Error(`no free run folder under ${path.join(RUNS, host)}`);
   const r = spawnSync(process.execPath, [path.join(ROOT, "skill/scripts/audit-pages.mjs"), "--base", origin, "--paths-json", JSON.stringify(allowed),
     "--widths", WIDTHS.join(","), "--out", dir, "--pace", String(PACE_MS)], { stdio: "inherit", cwd: ROOT });
   // A failed collector leaves a half-made folder of this run only (it is always new): remove it.

@@ -14,7 +14,7 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-test-"));
 const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
-  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG];
+  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html"];
 
 const code = await new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -71,8 +71,13 @@ assert.deepEqual(smallLabels("reveal-html").sort(), ["Far link", "Revealed link"
 // 21 Case and accent variants never share a file (macOS treats them as one), and long names are cut.
 assert.ok(files.includes("About.json") && files.some((f) => /^about-[0-9a-f]{6}\.json$/.test(f)), "case clash");
 assert.equal(files.filter((f) => f.normalize("NFC").startsWith("café")).length, 2, "accent clash");
-const long = files.find((f) => f.startsWith("ддд"));
-assert.ok(long && long.length <= 92 && read(long.slice(0, -5)).type, "long name cut and measured");
+for (const start of ["ддд", "日本語"]) {
+  const long = files.find((f) => f.startsWith(start));
+  assert.ok(long && Buffer.byteLength(long) <= 220 && read(long.slice(0, -5)).type, `long ${start} name cut and measured`);
+}
+// Review of 912dff6: a faded fixed wrapper around a nav hides its links; closed <details> and
+// hidden="until-found" content is skipped.
+assert.deepEqual(smallLabels("layers-html").filter((l) => /link/i.test(l)), ["Shown link"]);
 // 22 A load event held back by a hung picture still leaves a measured page.
 assert.ok(read("hang-html").type, "hung load not measured");
 // 23 No "(no form element)" group from hidden inputs alone.
