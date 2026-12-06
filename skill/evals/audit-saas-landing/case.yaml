@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-saas-landing
+expected_outcome: |
+  A short ranked list of fixes for a software landing page, each with evidence, a rule id with source, and a concrete fix.

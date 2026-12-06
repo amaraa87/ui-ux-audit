@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-service-tour-operator
+expected_outcome: |
+  A ranked report on a tour operator's home page, with measured findings, what works and should be kept, and rule ids with sources.

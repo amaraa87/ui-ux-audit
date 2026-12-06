@@ -1,0 +1,82 @@
+# ui-ux-audit
+
+A Claude Code skill that audits a website for UI and UX problems and writes a ranked, plain-English report:
+each finding has a measured count or value, a rule id with a source link, and a concrete fix. Around it: a
+harness to try it on any site, a review page to mark findings right or wrong, and a score that shows which
+rules to improve.
+
+## Use the skill in Claude Code
+
+The skill folder is linked into Claude Code (`~/.claude/skills/ui-ux-audit -> skill/`). Ask in plain words:
+
+```
+audit https://example.com
+check the UX of https://example.com/pricing on desktop and phone
+why does https://example.com convert badly?
+```
+
+It opens the pages read-only (no form sends, no sign-ins), measures them at 1280 and 390 px, walks the rule
+files and writes the report.
+
+## Run the harness on other websites
+
+```bash
+npm run audit -- https://example.com https://example.com/contact
+```
+
+For each host: checks robots.txt, loads each page at 1280 and 390 px with 4 s between loads, and writes
+`runs/<host>/<date>/`:
+
+- `1280/*.json`, `390/*.json`: the measurements (type, colours, contrast, radii, buttons, tap targets, headings,
+  labels, pictures, fixed bars, speed)
+- `shots/*.png`: full-page screenshots (not committed)
+- `findings.json` and `report.md`: the measured findings, each with an id such as `contrast:home`
+
+The draft holds only what can be measured. For judgement findings (menu wording, the offer, trust), ask Claude
+to "audit runs/<host>/<date> with the ui-ux-audit skill"; it adds `J01...` findings and re-renders the report.
+A page that fails to load or returns an error is listed as not audited, never measured.
+
+`npm run report -- runs/<host>/<date>` re-drafts a run from its saved measurements without loading the site,
+so you can re-score old runs after changing a check.
+
+## Review
+
+```bash
+npm run review
+```
+
+This opens a local page (http://127.0.0.1:4178). For each finding, press **Correct** or **Wrong** and add a note
+on why. Under **Missed**, write anything the audit should have found. Every mark is saved to `feedback.jsonl`
+right away; marking a finding again replaces the earlier mark.
+
+## Score
+
+```bash
+npm run score
+```
+
+Prints precision per rule (correct / (correct + wrong)), the rules that are wrong most often with your notes,
+precision per run, and the missed list. Those lines are what to fix next: see [IMPROVING.md](IMPROVING.md).
+
+## Tests
+
+`npm test` checks the robots, feedback and score logic, and runs the collector on the local pages in
+`test/fixtures/` so known collector bugs stay fixed.
+
+## Layout
+
+```
+skill/               the skill Claude Code loads
+  SKILL.md           workflow, finding style, report
+  references/        method.md and rules/*.md (one file per audit step)
+  scripts/           collect.js (in-page measuring), audit-pages.mjs (runs it), build-rules.py
+  data/rules.json    the rules source; npm run rules rebuilds references/rules/ from it
+  evals/             five test prompts with graders, in the skill-creator format
+harness/             audit, report, review page, score
+runs/                one folder per site and date
+feedback.jsonl       your review marks
+test/                collector test pages
+```
+
+The rules are paraphrased from public usability research, WCAG 2.2 and design-system practice; each rule keeps
+its source links.

@@ -1,0 +1,36 @@
+# Improving the audit
+
+## What "training" means here
+
+Claude models cannot be fine-tuned from this project. "Training" means improving what the skill gives Claude:
+the rules, the method, the instructions in SKILL.md and the measuring checks, using your marks as the data.
+A change counts as better when the same sites score higher than before.
+
+## The loop
+
+1. **Run**: `npm run audit -- <url>` (or rerun the five seeded sites), then ask Claude to audit the run folder
+   with the skill so judgement findings are added.
+2. **Review**: `npm run review`. Mark each finding Correct or Wrong, with a note on why, and add what was Missed.
+3. **Score**: `npm run score`. Start with the rules that are wrong most often and the missed list.
+4. **Change**: fix the cause, not the one site. A wrong measured finding usually means a check in
+   `harness/draft.mjs` or `skill/scripts/collect.js` is too loose (add a test page in `test/fixtures/`). A wrong
+   judgement finding means the rule text or `skill/references/method.md` needs a clearer line. A missed finding
+   means a rule is missing or the method skips a step.
+5. **Re-run**: `npm run report -- runs/*/*` re-drafts measured findings from saved data with no page loads, and
+   old marks still match because ids are `<check>:<page>`. Re-run the audit itself when the collector changed.
+   Score again and compare.
+
+For the skill's instructions and description, the five cases in `skill/evals/` follow the skill-creator format:
+ask Claude to "improve the ui-ux-audit skill with skill-creator using its evals", or run
+`claude plugin eval . --allow-tools Write,Edit,Bash` from `skill/` (real, billed model runs). Turn repeated
+review notes into new graders there.
+
+## How to add a rule
+
+1. Add an entry to `skill/data/rules.json`: `id` (`own.<area>.<short-name>`), `area` (one of the areas in
+   `skill/scripts/build-rules.py`), `title.en`, `rule` (what good looks like, in your own words), `detect.from`
+   (`dom` to measure, `spec` to read the content, `human` to judge) and `detect.how` (the pass/fail check),
+   `applies_to`, `pages`, `severity` and `sources` (links).
+2. `npm run rules` to rebuild `skill/references/rules/`.
+3. If it can be measured, add a check to `CHECKS` in `harness/draft.mjs` and a test page for it, then `npm test`.
+4. Commit, re-run, review, score.

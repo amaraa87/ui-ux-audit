@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: audit-shop-home
+expected_outcome: |
+  A ranked UI/UX report on the shop's home page at 1280 and 390 px, with measured findings, rule ids and source links, written read-only.
