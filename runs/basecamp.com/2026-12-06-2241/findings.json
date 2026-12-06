@@ -1,0 +1,194 @@
+{
+ "site": "basecamp.com",
+ "origin": "https://basecamp.com",
+ "date": "2026-12-06",
+ "widths": [
+  1280,
+  390
+ ],
+ "pages": [
+  {
+   "slug": "home",
+   "url": "https://basecamp.com/",
+   "status": 200,
+   "audited": true
+  }
+ ],
+ "findings": [
+  {
+   "id": "tap-targets:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "high",
+   "category": "Tap targets",
+   "rule": "mobile.tap-target-size",
+   "title": "Tap targets: 62 controls smaller than 44 px at 390 px, 39 of them under 24 px (the WCAG AA floor). The yardstick is 44 px.",
+   "where": "div.nav__container > div.nav__content > div.nav__logo:nth-of-type(1) > a \"Basecamp\" 40x33; div.nav__container > div.nav__content > div.nav__actions:nth-of-type(2) > button.menu-toggle \"Menu\" 36x36; main#main-content > div.site > nav.hero-nav.hero-nav--large-thumbnail > button.hero__tour-button.modal-trigger \"Take a 3-minute tour See\" 191x38; and 22 more",
+   "evidence": "targets.small at 390 px",
+   "fix": "Give each link and button at least 44 x 44 px of hit area with padding or a larger ::before, starting with the smallest.",
+   "source": "https://baymard.com/research-articles/mobile-commerce-design",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "field-font:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "medium",
+   "category": "Forms",
+   "rule": "content.readable-font-size",
+   "title": "Forms: 1 field with text under 16 px at 390 px, so iPhones zoom in when they are tapped. The yardstick is 16 px.",
+   "where": "EMAIL 11.25px",
+   "evidence": "forms[].under16px at 390 px",
+   "fix": "Set input, select and textarea font-size to 16 px on phones.",
+   "source": "https://baymard.com/blog/website-usability",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "autocomplete:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "low",
+   "category": "Forms",
+   "rule": "wcag-1.3.5",
+   "title": "Forms: 1 personal-detail field without an autocomplete hint, so browsers cannot fill them in.",
+   "where": "EMAIL",
+   "evidence": "forms[].rows autocomplete",
+   "fix": "Add autocomplete=\"name\", \"email\", \"tel\", \"postal-code\" and so on.",
+   "source": "https://www.w3.org/WAI/WCAG22/quickref/#identify-input-purpose",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "type-sizes:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "medium",
+   "category": "Type",
+   "rule": "system.type-sizes",
+   "title": "Type: 11 font sizes on the page (15.3px; 17px; 13.6px; 11.9px; 20.4px; 37.4px; 11.6px; 24.5px; and 3 more). The site's tokens define 3.",
+   "where": "https://basecamp.com/",
+   "evidence": "type.sizes at 1280 px",
+   "fix": "Map each size to the nearest step of one type scale and drop the in-between sizes.",
+   "source": "https://designsystem.digital.gov/components/typography/",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "tiny-text:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "medium",
+   "category": "Type",
+   "rule": "content.readable-font-size",
+   "title": "Type: 116 pieces of text under 12 px at 390 px (11.3px; 10px; 8.8px; and 2 more). Nothing should be under 12 px.",
+   "where": "https://basecamp.com/",
+   "evidence": "type.sizes at 390 px",
+   "fix": "Raise the smallest text to 12 px or more; body text to 16 px.",
+   "source": "https://baymard.com/blog/website-usability",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "font-weights:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "low",
+   "category": "Type",
+   "rule": "system.font-weights",
+   "title": "Type: 4 font weights (400; 500; 600; 800). The default yardstick is 2 to 3.",
+   "where": "https://basecamp.com/",
+   "evidence": "type.weights at 1280 px",
+   "fix": "Keep regular, one strong weight, and at most one more.",
+   "source": "https://designsystem.digital.gov/components/typography/",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "button-looks:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "medium",
+   "category": "Buttons",
+   "rule": "system.button-looks",
+   "title": "Buttons: 11 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
+   "where": "\"Basecamp 5 is here\" div.footer__links:nth-of-type(3) > ul > li:nth-of-type(1) > a (32px high, radius 0px, pad 10.7236px, #1476f5, 15.3194px); \"Try Basecamp free\" div.site > div.hero-grid.hero-grid--ready:nth-of-type(1) > div.hero__more:nth-of-type(3) > a.button.button--glow:nth-of-type(1) (44px high, radius 0px, pad 18.7238px, #117af3, 17.0216px); \"Breakfast with Basecamp: Chicago\" button#breakfast (597px high, radius 0px, pad 0px, no fill, 27.2346px); \"Meet Eron, our Head of Technical Ops\" button#eron (291px high, radius 0px, pad 0px, no fill, 27.2346px); and 7 more",
+   "evidence": "shape.controlLooks at 1280 px",
+   "fix": "Make every button one of three components with fixed height, radius and padding.",
+   "source": "https://ux-audit.com/ui-audit/",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "line-length:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "medium",
+   "category": "Reading",
+   "rule": "content.line-length-readable",
+   "title": "Reading: 1 paragraph running over 80 characters a line at 1280 px (longest listed 82). The yardstick is 45 to 75.",
+   "where": "body > footer.footer > div.footer__header:nth-of-type(1) > p",
+   "evidence": "type.longLines at 1280 px",
+   "fix": "Cap the text column at about 65ch.",
+   "source": "https://baymard.com/research-articles/line-length-readability",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "line-height:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "low",
+   "category": "Reading",
+   "rule": "system.line-height",
+   "title": "Reading: 2 long paragraphs with line height under 1.4 (tightest listed 1.3). The yardstick is 1.4 to 1.6.",
+   "where": "div.watch__card.card > div.headline:nth-of-type(1) > div.headline__article:nth-of-type(2) > p; body > footer.footer > div.footer__header:nth-of-type(1) > p",
+   "evidence": "type.tightBody at 1280 px",
+   "fix": "Set body line-height to 1.5.",
+   "source": "https://designsystem.digital.gov/components/typography/",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  }
+ ],
+ "passed": [
+  "contrast",
+  "sideways",
+  "headings",
+  "form-labels",
+  "img-alt",
+  "unnamed-controls",
+  "vague-links",
+  "typefaces",
+  "text-colours",
+  "radii",
+  "fixed-bars",
+  "slow-paint",
+  "layout-shift",
+  "console-errors",
+  "page-language"
+ ],
+ "notTested": [
+  "Anything that needs a form send, a sign-in, a purchase or a search (error messages, checkout, accounts).",
+  "Keyboard focus and screen-reader order (needs a person or a scripted keyboard pass).",
+  "Judgement rules: menu wording, offer on the first screen, trust, content; Claude adds these when the skill runs."
+ ]
+}

@@ -1,0 +1,491 @@
+{
+ "meta": {
+  "url": "https://www.gov.uk/",
+  "width": 1280,
+  "height": 900,
+  "title": "Welcome to GOV.UK",
+  "lang": "en",
+  "description": "GOV.UK - The best place to find government services and information.",
+  "viewportMeta": "width=device-width, initial-scale=1",
+  "pageHeight": 4874,
+  "scrollWidth": 1280,
+  "sideways": false,
+  "motionReduceRule": true,
+  "status": 200,
+  "loadMs": 424,
+  "consoleErrors": [],
+  "lcpMs": 452,
+  "cls": 0
+ },
+ "tokens": {
+  "total": 107,
+  "fontSizes": [
+   "--font-size: 16px",
+   "--tooltip-font-size: 14px",
+   "--attributions-font-size: 12px",
+   "--kbd-font-size: .825rem"
+  ],
+  "colours": [
+   "--govuk-brand-colour: #1d70b8",
+   "--govuk-text-colour: #0b0c0c",
+   "--govuk-template-background-colour: #f4f8fb",
+   "--govuk-body-background-colour: #ffffff",
+   "--govuk-print-text-colour: #000000",
+   "--govuk-secondary-text-colour: #484949",
+   "--govuk-focus-colour: #ffdd00",
+   "--govuk-focus-text-colour: #0b0c0c",
+   "--govuk-error-colour: #ca3535",
+   "--govuk-success-colour: #0f7a52",
+   "--govuk-border-colour: #cecece",
+   "--govuk-input-border-colour: #0b0c0c",
+   "--govuk-hover-colour: #cecece",
+   "--govuk-link-colour: #1a65a6",
+   "--govuk-link-visited-colour: #54319f",
+   "--govuk-link-hover-colour: #0f385c",
+   "--govuk-link-active-colour: #0b0c0c",
+   "--govuk-surface-background-colour: #f4f8fb",
+   "--govuk-surface-text-colour: #0b0c0c",
+   "--govuk-surface-border-colour: #8eb8dc",
+   "--foreground-color: #0b0c0c",
+   "--background-color: #fff",
+   "--focus-border-color: #0b0c0c",
+   "--focus-outline-color: #fd0",
+   "--button-background-color: #fff",
+   "--button-hover-color: #f3f2f1",
+   "--primary-button-color: #00703c",
+   "--primary-button-hover-color: #005a30",
+   "--tertiary-button-border-color: #505a5f",
+   "--pressed-button-foreground-color: #fff",
+   "--pressed-button-border-color: #0b0c0c",
+   "--pressed-button-background-color: #0b0c0c",
+   "--disabled-pressed-button-foreground-color: #fff",
+   "--disabled-pressed-button-background-color: #9d9e9e",
+   "--tooltip-background-color: #383f43",
+   "--tooltip-foreground-color: #fff",
+   "--tooltip-hover-color: #505a5f",
+   "--modal-background-color: #0b0c0c",
+   "--attributions-foreground-color: #0b0c0c",
+   "--attributions-background-color: #ffffff80",
+   "--fixed-foreground-color: #0b0c0c",
+   "--app-border-color: #cecece",
+   "--content-border-color: #f3f2f1",
+   "--secondary-text-color: #505a5f",
+   "--image-placeholder-color: #b1b4b6",
+   "--content-link-color: #1d70b8",
+   "--kbd-background-color: #fff",
+   "--kbd-foreground-color: #383f43"
+  ],
+  "radii": [
+   "--button-border-radius: 0px",
+   "--panel-border-radius: 0px",
+   "--tooltip-border-radius: 3px",
+   "--banner-border-radius: 0px",
+   "--kbd-border-radius: 4px"
+  ],
+  "spacing": [
+   "--primary-gap: 15px",
+   "--divider-gap: 10px",
+   "--panel-close-button-gap: 4px"
+  ],
+  "unreadableSheets": 0
+ },
+ "type": {
+  "textElements": 126,
+  "sizes": [
+   {
+    "value": "19px",
+    "n": 111
+   },
+   {
+    "value": "16px",
+    "n": 5
+   },
+   {
+    "value": "36px",
+    "n": 5
+   },
+   {
+    "value": "24px",
+    "n": 3
+   },
+   {
+    "value": "55px",
+    "n": 1
+   },
+   {
+    "value": "13.3px",
+    "n": 1
+   }
+  ],
+  "weights": [
+   {
+    "value": "400",
+    "n": 72
+   },
+   {
+    "value": "700",
+    "n": 54
+   }
+  ],
+  "families": [
+   {
+    "value": "GDS Transport",
+    "n": 125
+   },
+   {
+    "value": "Arial",
+    "n": 1
+   }
+  ],
+  "longLines": [],
+  "longLinesTotal": 0,
+  "tightBody": [],
+  "tightBodyTotal": 0
+ },
+ "colour": {
+  "text": [
+   {
+    "value": "#1a65a6",
+    "n": 76
+   },
+   {
+    "value": "#0b0c0c",
+    "n": 44
+   },
+   {
+    "value": "#ffffff",
+    "n": 5
+   },
+   {
+    "value": "#1d70b8",
+    "n": 1
+   }
+  ],
+  "surfaces": [
+   {
+    "value": "#f4f8fb",
+    "n": 3
+   },
+   {
+    "value": "#1d70b8",
+    "n": 3
+   },
+   {
+    "value": "#ffffff",
+    "n": 3
+   },
+   {
+    "value": "#0f7a52",
+    "n": 2
+   },
+   {
+    "value": "#d2e2f1",
+    "n": 1
+   }
+  ],
+  "lowContrast": [
+   {
+    "where": "div.gem-c-search.govuk-\\!-display-none-print > div.gem-c-search__item-wrapper > div.gem-c-search__item.gem-c-search__submit-wrapper:nth-of-type(2) > button.gem-c-search__submit",
+    "text": "Search GOV.UK",
+    "ratio": 3.91,
+    "need": 4.5,
+    "ink": "#1d70b8",
+    "ground": "#d2e2f1",
+    "size": "13.3333px"
+   }
+  ],
+  "lowContrastTotal": 1,
+  "textOnImage": []
+ },
+ "shape": {
+  "radii": [],
+  "controlLooks": [
+   {
+    "value": "37px high, radius 0px, pad 10px, no fill, 16px",
+    "n": 3,
+    "example": "\"Yes this page is useful\" div.gem-c-feedback__prompt-question-answer > ul.gem-c-feedback__option-list > li.gem-c-feedback__option-list-item:nth-of-type(2) > button.govuk-button.gem-c-feedback__prompt-link"
+   },
+   {
+    "value": "38px high, radius 0px, pad 10px, #0f7a52, 19px",
+    "n": 2,
+    "example": "\"Accept additional cookie\" div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(1)"
+   },
+   {
+    "value": "61px high, radius 0px, pad 0px, no fill, 16px",
+    "n": 1,
+    "example": "\"Menu\" button#super-navigation-menu-toggle"
+   },
+   {
+    "value": "61px high, radius 0px, pad 20px, no fill, 19px",
+    "n": 1,
+    "example": "\"Search GOV.UK\" button#super-search-menu-toggle"
+   },
+   {
+    "value": "50px high, radius 0px, pad 0px, #d2e2f1, 13.3333px",
+    "n": 1,
+    "example": "\"Search GOV.UK\" div.gem-c-search.govuk-\\!-display-none-print > div.gem-c-search__item-wrapper > div.gem-c-search__item.gem-c-search__submit-wrapper:nth-of-type(2) > button.gem-c-search__submit"
+   }
+  ]
+ },
+ "targets": {
+  "checked": false,
+  "small": [],
+  "smallTotal": 0,
+  "belowAATotal": 0
+ },
+ "names": {
+  "unnamed": [],
+  "unnamedTotal": 0,
+  "vagueLinks": [],
+  "vagueLinksTotal": 0
+ },
+ "headings": {
+  "h1": 1,
+  "skips": [],
+  "outline": [
+   {
+    "level": 2,
+    "text": "Cookies on GOV.UK",
+    "size": "24px"
+   },
+   {
+    "level": 1,
+    "text": "The best place to find government services and inf",
+    "size": "55px"
+   },
+   {
+    "level": 2,
+    "text": "Popular on GOV.UK",
+    "size": "36px"
+   },
+   {
+    "level": 2,
+    "text": "Services and information",
+    "size": "36px"
+   },
+   {
+    "level": 3,
+    "text": "Benefits",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Births, deaths, marriages and care",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Business and self-employed",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Childcare and parenting",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Citizenship and living in the UK",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Crime, justice and the law",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Disabled people",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Driving and transport",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Education and learning",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Employing people",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Environment and countryside",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Housing and local services",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Money and tax",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Passports, travel and living abroad",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Visas and immigration",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Working, jobs and pensions",
+    "size": "19px"
+   },
+   {
+    "level": 2,
+    "text": "Featured",
+    "size": "36px"
+   },
+   {
+    "level": 3,
+    "text": "Find a job",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "National Insurance",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Cost of living support",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Get the GOV.UK app",
+    "size": "19px"
+   },
+   {
+    "level": 2,
+    "text": "Government activity",
+    "size": "36px"
+   },
+   {
+    "level": 3,
+    "text": "Departments",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "News",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Guidance and regulation",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Research and statistics",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Policy papers and consultations",
+    "size": "19px"
+   },
+   {
+    "level": 3,
+    "text": "Transparency documents",
+    "size": "19px"
+   },
+   {
+    "level": 2,
+    "text": "More on GOV.UK",
+    "size": "36px"
+   },
+   {
+    "level": 2,
+    "text": "Is this page useful?",
+    "size": "16px"
+   },
+   {
+    "level": 2,
+    "text": "Services and information",
+    "size": "24px"
+   },
+   {
+    "level": 2,
+    "text": "Government activity",
+    "size": "24px"
+   }
+  ]
+ },
+ "forms": [
+  {
+   "where": "form#search",
+   "fields": 0,
+   "unlabelled": [],
+   "noAutocomplete": [],
+   "under16px": [],
+   "requiredMarked": 0,
+   "submit": [],
+   "rows": []
+  },
+  {
+   "where": "div.govuk-width-container > div.govuk-grid-row:nth-of-type(2) > div.homepage-header__search > form",
+   "fields": 1,
+   "unlabelled": [],
+   "noAutocomplete": [],
+   "under16px": [],
+   "requiredMarked": 0,
+   "submit": [
+    "Search GOV.UK"
+   ],
+   "rows": [
+    {
+     "where": "input#search-main-e738d952",
+     "type": "search",
+     "name": "keywords",
+     "label": "Search",
+     "placeholder": "",
+     "required": false,
+     "autocomplete": "off",
+     "inputmode": "",
+     "fontSize": "19px",
+     "height": 50
+    }
+   ]
+  },
+  {
+   "where": "form#something-is-wrong",
+   "fields": 0,
+   "unlabelled": [],
+   "noAutocomplete": [],
+   "under16px": [],
+   "requiredMarked": 0,
+   "submit": [],
+   "rows": []
+  }
+ ],
+ "images": {
+  "total": 4,
+  "noAlt": [],
+  "noAltTotal": 0,
+  "noSize": 0,
+  "oversized": [],
+  "ratios": []
+ },
+ "fixed": [],
+ "navs": [
+  {
+   "where": "div.gem-c-layout-super-navigation-header > div.gem-c-layout-super-navigation-header__nav-wrapper > div.gem-c-layout-super-navigation-header__container.govuk-width-container > nav.gem-c-layout-super-navigation-header__content.js-module-initialised",
+   "items": 28,
+   "current": false
+  }
+ ]
+}

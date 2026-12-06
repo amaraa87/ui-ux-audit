@@ -1,0 +1,676 @@
+{
+ "meta": {
+  "url": "https://basecamp.com/",
+  "width": 390,
+  "height": 844,
+  "title": "Basecamp",
+  "lang": "en",
+  "description": "Trusted by millions, Basecamp puts everything you need to get work done in one place. It’s the calm, organized way to manage projects, work with clients, and communicate company-wide.",
+  "viewportMeta": "initial-scale=1, width=device-width",
+  "pageHeight": 7404,
+  "scrollWidth": 390,
+  "sideways": false,
+  "motionReduceRule": true,
+  "status": 200,
+  "loadMs": 604,
+  "consoleErrors": [],
+  "lcpMs": 352,
+  "cls": 0
+ },
+ "tokens": {
+  "total": 178,
+  "fontSizes": [
+   "--font-size: max(1.25rem, 2.225vw)",
+   "--text-decoration-thickness: max(1px, 0.07em)",
+   "--text-underline-offset: 0.08em"
+  ],
+  "colours": [
+   "--color-black: oklch(0 0 0)",
+   "--color-blue: oklch(0.5957 0.2005 256.64)",
+   "--color-blue-deep: oklch(0.535 0.1602 254.08)",
+   "--color-blue-hover: oklch(0.5357 0.2005 256.64)",
+   "--color-blue-light: oklch(0.6761 0.1614 251.35)",
+   "--color-blue-light-deep: oklch(0.568 0.1614 251.35)",
+   "--color-link: oklch(0.535 0.1602 254.08)",
+   "--color-error: oklch(0.56 0.1701 32)",
+   "--color-canvas: oklch(0.9808 0.0091 258.34)",
+   "--color-canvas-hover: oklch(from oklch(0.9808 0.0091 258.34) c",
+   "--color-green: oklch(0.6845 0.1964 146.77)",
+   "--color-green-deep: oklch(0.541 0.1964 146.77)",
+   "--color-green-hover: oklch(0.6245 0.1964 146.77)",
+   "--color-highlight: oklch(0.9034 0.1292 91.09)",
+   "--color-ink-1: oklch(0.1891 0.0191 235.5)",
+   "--color-ink-2: oklch(0.2303 0.0211 232.9)",
+   "--color-ink-3: oklch(0.2714 0.023 230.3)",
+   "--color-ink-4: oklch(0.3209 0.0204 233.83)",
+   "--color-ink-5: oklch(0.53 0.0133 231.77)",
+   "--color-ink: oklch(0.3209 0.0204 233.83)",
+   "--color-ink-hover: oklch(0.2714 0.023 230.3)",
+   "--color-ink-inverted: oklch(0.3209 0.0204 233.83)",
+   "--color-ink-inverted-hover: oklch(0.2714 0.023 230.3)",
+   "--color-off-white: oklch(0.9197 0.0059 239.83)",
+   "--color-red: oklch(0.6525 0.221 27.25)",
+   "--color-red-deep: oklch(0.593 0.221 27.25)",
+   "--color-orange: oklch(0.7327 0.1818 50.86)",
+   "--color-orange-deep: oklch(0.582 0.1818 50.86)",
+   "--color-purple: oklch(0.629 0.2054 281.88)",
+   "--color-yellow: oklch(0.9034 0.1292 91.09)",
+   "--color-yellow-light: oklch(0.9585 0.0605 96.14)",
+   "--color-white: oklch(1 0 0)",
+   "--activity-dot: #1f7aec",
+   "--activity-land: #7d93ab",
+   "--activity-night: #0a1a2e",
+   "--activity-ocean: oklch(var(--oklch-ink-1))",
+   "--field-fill-empty: oklch(var(--oklch-white) / 0.4)",
+   "--intro-notice-background: oklch(var(--oklch-white) / 0.8)",
+   "--table-background: oklch(var(--oklch-white) / 0.5)",
+   "--table-hover: oklch(var(--oklch-ink) / 0.03)"
+  ],
+  "radii": [],
+  "spacing": [
+   "--font-family-monaspace: 'Monaspace', monospace",
+   "--letter-spacing-tight: -0.02625em",
+   "--letter-spacing: -0.01375em",
+   "--letter-spacing-loose: -0.00625em",
+   "--space-small: 0.5em",
+   "--space-medium: 1em",
+   "--space-neutral: 1.5em",
+   "--space-large: 2em",
+   "--space-x-large: 3em",
+   "--space-xx-large: 4em",
+   "--space-xxx-large: 5em",
+   "--space-xxxx-large: 6em",
+   "--intro-gap: var(--space-medium)",
+   "--spacing: 2.2em",
+   "--paths-nav-gutter: max(var(--space-medium), (100% - 36em) /",
+   "--packages-gap: var(--font-size)",
+   "--package-gap: calc(var(--font-size) * 0.55)",
+   "--package-space: calc(var(--font-size) * 1.5)",
+   "--card-gap: 1.15em",
+   "--hero-grid-gap: var(--space-neutral)"
+  ],
+  "unreadableSheets": 0
+ },
+ "type": {
+  "textElements": 202,
+  "sizes": [
+   {
+    "value": "11.3px",
+    "n": 68
+   },
+   {
+    "value": "12.5px",
+    "n": 58
+   },
+   {
+    "value": "10px",
+    "n": 27
+   },
+   {
+    "value": "15px",
+    "n": 13
+   },
+   {
+    "value": "8.8px",
+    "n": 12
+   },
+   {
+    "value": "25px",
+    "n": 8
+   },
+   {
+    "value": "8.5px",
+    "n": 6
+   },
+   {
+    "value": "18px",
+    "n": 6
+   },
+   {
+    "value": "10.9px",
+    "n": 3
+   },
+   {
+    "value": "27.5px",
+    "n": 1
+   }
+  ],
+  "weights": [
+   {
+    "value": "400",
+    "n": 72
+   },
+   {
+    "value": "600",
+    "n": 61
+   },
+   {
+    "value": "500",
+    "n": 58
+   },
+   {
+    "value": "800",
+    "n": 11
+   }
+  ],
+  "families": [
+   {
+    "value": "Graphik",
+    "n": 202
+   }
+  ],
+  "longLines": [],
+  "longLinesTotal": 0,
+  "tightBody": [
+   {
+    "where": "div.watch__card.card > div.headline:nth-of-type(1) > div.headline__article:nth-of-type(2) > p",
+    "lineHeight": 1.3
+   },
+   {
+    "where": "body > footer.footer > div.footer__header:nth-of-type(1) > p",
+    "lineHeight": 1.3
+   }
+  ],
+  "tightBodyTotal": 2
+ },
+ "colour": {
+  "text": [
+   {
+    "value": "#29353c",
+    "n": 139
+   },
+   {
+    "value": "#146dc7",
+    "n": 49
+   },
+   {
+    "value": "#ffffff",
+    "n": 14
+   }
+  ],
+  "surfaces": [
+   {
+    "value": "#ffffff",
+    "n": 41
+   },
+   {
+    "value": "#1476f5 @10%",
+    "n": 38
+   },
+   {
+    "value": "#ffdb74 @50%",
+    "n": 8
+   },
+   {
+    "value": "#e42828",
+    "n": 6
+   },
+   {
+    "value": "#117af3",
+    "n": 3
+   },
+   {
+    "value": "#0f78d1",
+    "n": 2
+   },
+   {
+    "value": "#008a10",
+    "n": 2
+   },
+   {
+    "value": "#f5f9ff",
+    "n": 1
+   },
+   {
+    "value": "#0b151b",
+    "n": 1
+   }
+  ],
+  "lowContrast": [],
+  "lowContrastTotal": 0,
+  "textOnImage": [
+   {
+    "where": "div.hero-grid.hero-grid--ready:nth-of-type(1) > div.hero__more:nth-of-type(3) > a.button.button--glow:nth-of-type(1) > span",
+    "text": "Try Basecamp free",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.hero-grid.hero-grid--ready:nth-of-type(1) > div.hero__more:nth-of-type(3) > a.button.button--glow:nth-of-type(2) > span",
+    "text": "Check out more example project",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "article > div.letter__signature.letter__signature--avatar > dl > dt",
+    "text": "Jason Fried, jason@basecamp.co",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.letter__signature.letter__signature--avatar > dl > dt > a",
+    "text": "jason@basecamp.com",
+    "colour": "#146dc7"
+   },
+   {
+    "where": "article > div.letter__signature.letter__signature--avatar > dl > dd",
+    "text": "Co-founder & CEO",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(1) > q",
+    "text": "Simply put, we get more work d",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.reviews:nth-of-type(2) > blockquote:nth-of-type(1) > q > mark",
+    "text": "Productivity is up. Errors are",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(1) > cite",
+    "text": "Patrick Sheffield, Moore Commu",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(2) > q",
+    "text": "Since using Basecamp, our comm",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.reviews:nth-of-type(2) > blockquote:nth-of-type(2) > q > mark",
+    "text": "communication is drastically b",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(2) > cite",
+    "text": "Shannon Kropf, Full Sail Unive",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(3) > q",
+    "text": "Info is flowing like water. A ",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.reviews:nth-of-type(2) > blockquote:nth-of-type(3) > q > mark",
+    "text": "Info is flowing like water. A ",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(3) > cite",
+    "text": "Aaron Bingaman, Penn State OEM",
+    "colour": "#29353c"
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > blockquote:nth-of-type(4) > q",
+    "text": "I no longer have to wonder whe",
+    "colour": "#29353c"
+   }
+  ]
+ },
+ "shape": {
+  "radii": [
+   {
+    "value": "27.5px",
+    "n": 18
+   },
+   {
+    "value": "5px",
+    "n": 6
+   }
+  ],
+  "controlLooks": [
+   {
+    "value": "24px high, radius 0px, pad 7.875px, #1476f5, 11.25px",
+    "n": 38,
+    "example": "\"Basecamp 5 is here\" div.footer__links:nth-of-type(3) > ul > li:nth-of-type(1) > a"
+   },
+   {
+    "value": "197px high, radius 0px, pad 0px, no fill, 20px",
+    "n": 4,
+    "example": "\"Breakfast with Basecamp: Chicago\" button#breakfast"
+   },
+   {
+    "value": "33px high, radius 0px, pad 13.75px, #117af3, 12.5px",
+    "n": 2,
+    "example": "\"Try Basecamp free\" div.site > div.hero-grid.hero-grid--ready:nth-of-type(1) > div.hero__more:nth-of-type(3) > a.button.button--glow:nth-of-type(1)"
+   },
+   {
+    "value": "36px high, radius 100%, pad 0px, no fill, 10px",
+    "n": 1,
+    "example": "\"Menu\" div.nav__container > div.nav__content > div.nav__actions:nth-of-type(2) > button.menu-toggle"
+   },
+   {
+    "value": "38px high, radius 0px, pad 0px, #ffffff, 20px",
+    "n": 1,
+    "example": "\"Take a 3-minute tour See\" main#main-content > div.site > nav.hero-nav.hero-nav--large-thumbnail > button.hero__tour-button.modal-trigger"
+   },
+   {
+    "value": "358px high, radius 0px, pad 0px, #ffffff, 20px",
+    "n": 1,
+    "example": "\"Big numbers. Highly trus\" main#main-content > div.site > div.live.live--headline:nth-of-type(6) > a.live__card.card"
+   },
+   {
+    "value": "28px high, radius 27.5px, pad 12.5px, #ffffff, 12.5px",
+    "n": 1,
+    "example": "\"99.99% uptime\" article > ul > li:nth-of-type(18) > a"
+   },
+   {
+    "value": "35px high, radius 0px, pad 13.75px, #117af3, 12.5px",
+    "n": 1,
+    "example": "\"Subscribe\" footer.footer > div.footer__newsletter.newsletter:nth-of-type(2) > form.field.field--group > button.button.button--glow"
+   }
+  ]
+ },
+ "targets": {
+  "checked": true,
+  "small": [
+   {
+    "where": "div.nav__container > div.nav__content > div.nav__logo:nth-of-type(1) > a",
+    "label": "Basecamp",
+    "w": 40,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.nav__container > div.nav__content > div.nav__actions:nth-of-type(2) > button.menu-toggle",
+    "label": "Menu",
+    "w": 36,
+    "h": 36,
+    "belowAA": false
+   },
+   {
+    "where": "main#main-content > div.site > nav.hero-nav.hero-nav--large-thumbnail > button.hero__tour-button.modal-trigger",
+    "label": "Take a 3-minute tour See",
+    "w": 191,
+    "h": 38,
+    "belowAA": false
+   },
+   {
+    "where": "div.site > div.hero-grid.hero-grid--ready:nth-of-type(1) > div.hero__more:nth-of-type(3) > a.button.button--glow:nth-of-type(1)",
+    "label": "Try Basecamp free",
+    "w": 135,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.site > div.hero-grid.hero-grid--ready:nth-of-type(1) > div.hero__more:nth-of-type(3) > a.button.button--glow:nth-of-type(2)",
+    "label": "Check out more example p",
+    "w": 223,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.letter__signature.letter__signature--avatar > dl > dt > a",
+    "label": "jason@basecamp.com",
+    "w": 116,
+    "h": 15,
+    "belowAA": true
+   },
+   {
+    "where": "div.testimonials__card.card > div.reviews:nth-of-type(2) > div > a",
+    "label": "Check out over 1,000 mor",
+    "w": 310,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "article > ul > li:nth-of-type(18) > a",
+    "label": "99.99% uptime",
+    "w": 111,
+    "h": 28,
+    "belowAA": false
+   },
+   {
+    "where": "div.data-classes:nth-of-type(10) > div.data-classes__card.card > div.data-classes__output:nth-of-type(2) > a.data-classes__class:nth-of-type(1)",
+    "label": "DEC 9 Intro to Basecamp ",
+    "w": 150,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.data-classes:nth-of-type(10) > div.data-classes__card.card > div.data-classes__output:nth-of-type(2) > a.data-classes__class:nth-of-type(2)",
+    "label": "DEC 11 Intro to Basecamp",
+    "w": 137,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.data-classes:nth-of-type(10) > div.data-classes__card.card > div.data-classes__output:nth-of-type(2) > a.data-classes__class:nth-of-type(3)",
+    "label": "DEC 16 Intro to Basecamp",
+    "w": 144,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.data-classes:nth-of-type(10) > div.data-classes__card.card > div.data-classes__output:nth-of-type(2) > a.data-classes__class:nth-of-type(4)",
+    "label": "DEC 16 Keeping Track Wed",
+    "w": 143,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.data-classes:nth-of-type(10) > div.data-classes__card.card > div.data-classes__output:nth-of-type(2) > a.data-classes__class:nth-of-type(5)",
+    "label": "DEC 17 Making Basecamp Y",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.data-classes:nth-of-type(10) > div.data-classes__card.card > div.data-classes__output:nth-of-type(2) > a.data-classes__class:nth-of-type(6)",
+    "label": "DEC 18 Intro to Basecamp",
+    "w": 137,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "footer.footer > div.footer__newsletter.newsletter:nth-of-type(2) > form.field.field--group > input:nth-of-type(2)",
+    "label": "Your email address",
+    "w": 265,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "footer.footer > div.footer__newsletter.newsletter:nth-of-type(2) > form.field.field--group > button.button.button--glow",
+    "label": "Subscribe",
+    "w": 86,
+    "h": 35,
+    "belowAA": false
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(1) > a",
+    "label": "Basecamp 5 is here",
+    "w": 116,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(2) > a",
+    "label": "Bring your AI agents to ",
+    "w": 192,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(3) > a",
+    "label": "Where we came from",
+    "w": 127,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(4) > a",
+    "label": "Reliable to the core",
+    "w": 116,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(5) > a",
+    "label": "Show us your Basecamp",
+    "w": 143,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(6) > a",
+    "label": "Basecamp community",
+    "w": 132,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(7) > a",
+    "label": "The people’s path to Bas",
+    "w": 178,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(8) > a",
+    "label": "Apps for every platform",
+    "w": 139,
+    "h": 24,
+    "belowAA": true
+   },
+   {
+    "where": "div.footer__links:nth-of-type(3) > ul > li:nth-of-type(9) > a",
+    "label": "Integrations",
+    "w": 79,
+    "h": 24,
+    "belowAA": true
+   }
+  ],
+  "smallTotal": 62,
+  "belowAATotal": 39
+ },
+ "names": {
+  "unnamed": [],
+  "unnamedTotal": 0,
+  "vagueLinks": [],
+  "vagueLinksTotal": 0
+ },
+ "headings": {
+  "h1": 1,
+  "skips": [],
+  "outline": [
+   {
+    "level": 1,
+    "text": "Manage any project, coordinate every team. Master ",
+    "size": "27.5px"
+   },
+   {
+    "level": 2,
+    "text": "Take a minute to meet some of our customers",
+    "size": "25px"
+   },
+   {
+    "level": 2,
+    "text": "We asked our customers: “What changed for the bett",
+    "size": "25px"
+   },
+   {
+    "level": 2,
+    "text": "How about a quick demonstration?",
+    "size": "25px"
+   },
+   {
+    "level": 2,
+    "text": "Big numbers. Highly trusted. Rugged, reliable, rea",
+    "size": "25px"
+   },
+   {
+    "level": 2,
+    "text": "Remember when companies cared about service?",
+    "size": "25px"
+   },
+   {
+    "level": 3,
+    "text": "Durable infrastructure",
+    "size": "15px"
+   },
+   {
+    "level": 3,
+    "text": "Dependable customer service",
+    "size": "15px"
+   },
+   {
+    "level": 2,
+    "text": "Want to see a live demo and ask some questions fir",
+    "size": "25px"
+   },
+   {
+    "level": 2,
+    "text": "Have an amazing day!",
+    "size": "25px"
+   }
+  ]
+ },
+ "forms": [
+  {
+   "where": "body > footer.footer > div.footer__newsletter.newsletter:nth-of-type(2) > form.field.field--group",
+   "fields": 1,
+   "unlabelled": [],
+   "noAutocomplete": [
+    "EMAIL"
+   ],
+   "under16px": [
+    "EMAIL 11.25px"
+   ],
+   "requiredMarked": 1,
+   "submit": [
+    "Subscribe"
+   ],
+   "rows": [
+    {
+     "where": "footer.footer > div.footer__newsletter.newsletter:nth-of-type(2) > form.field.field--group > input:nth-of-type(2)",
+     "type": "email",
+     "name": "EMAIL",
+     "label": "(aria) Your email address",
+     "placeholder": "julie.young@hey.com",
+     "required": true,
+     "autocomplete": "",
+     "inputmode": "",
+     "fontSize": "11.25px",
+     "height": 33
+    }
+   ]
+  }
+ ],
+ "images": {
+  "total": 11,
+  "noAlt": [],
+  "noAltTotal": 0,
+  "noSize": 0,
+  "oversized": [
+   "nav.hero-nav.hero-nav--large-thumbnail > button.hero__tour-button.modal-trigger > figure > img 1600px drawn at 67px"
+  ],
+  "ratios": [
+   "1.41",
+   "1.16",
+   "1.03",
+   "1.34",
+   "1.11",
+   "1.90",
+   "1.78"
+  ]
+ },
+ "fixed": [
+  {
+   "where": "body > div.signup:nth-of-type(3)",
+   "position": "fixed",
+   "h": 73,
+   "share": 0.09
+  }
+ ],
+ "navs": [
+  {
+   "where": "body > nav.nav.nav--slim:nth-of-type(1)",
+   "items": 4,
+   "current": false
+  },
+  {
+   "where": "main#main-content > div.site > nav.hero-nav.hero-nav--large-thumbnail",
+   "items": 7,
+   "current": false
+  }
+ ]
+}

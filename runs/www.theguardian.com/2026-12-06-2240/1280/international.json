@@ -1,0 +1,1417 @@
+{
+ "meta": {
+  "url": "https://www.theguardian.com/international",
+  "width": 1280,
+  "height": 900,
+  "title": "Latest news, sport and opinion from the Guardian",
+  "lang": "en",
+  "description": "Latest international news, sport and comment from the Guardian",
+  "viewportMeta": "width=device-width,minimum-scale=1,initial-scale=1",
+  "pageHeight": 900,
+  "scrollWidth": 1280,
+  "sideways": false,
+  "motionReduceRule": null,
+  "status": 200,
+  "loadMs": 1201,
+  "consoleErrors": [],
+  "lcpMs": 516,
+  "cls": 0.005
+ },
+ "tokens": {
+  "total": 570,
+  "fontSizes": [],
+  "colours": [
+   "--expandingWrapper--background: #F6F6F6",
+   "--expandingWrapper--border: #121212",
+   "--expandingWrapper--collapseBackground: #FFFFFF",
+   "--expandingWrapper--collapseBackgroundHover: #E5E5E5",
+   "--expandingWrapper--collapseText: #121212",
+   "--expandingWrapper--collapseTextHover: #121212",
+   "--expandingWrapper--text: #121212",
+   "--expandingWrapper--horizontalRules: #DCDCDC",
+   "--expandingWrapper--expandBackground: #121212",
+   "--expandingWrapper--expandBackgroundHover: #454545",
+   "--expandingWrapper--expandText: #FFFFFF",
+   "--tabs--background: #F6F6F6",
+   "--tabs--text: #121212",
+   "--tabs--border: #999999",
+   "--tabs--inactiveBackground: #DCDCDC",
+   "--accordion-background: #F6F6F6",
+   "--accordion-title: #121212",
+   "--accordion-title-row-background: #FFFFFF",
+   "--accordion-title-row-border-top: #DCDCDC",
+   "--accordion-title-row-fill: #707070",
+   "--ad-background: #F6F6F6",
+   "--ad-background-article-inner: #F6F6F6",
+   "--ad-border: #DCDCDC",
+   "--ad-border-article-inner: #DCDCDC",
+   "--ad-labels-text: #707070",
+   "--ad-labels-text-article-inner: #707070",
+   "--affiliate-disclaimer-background: #F6F6F6",
+   "--affiliate-disclaimer-link: #BB3B80",
+   "--affiliate-disclaimer-text: #121212",
+   "--age-warning-background: #FFE500",
+   "--age-warning-text: #121212",
+   "--apps-directory-page-nav-background: #F6F6F6",
+   "--apps-directory-page-nav-primary-link-color: #0077B6",
+   "--apps-epic-background: #F6F6F6",
+   "--apps-epic-border: #FFE500",
+   "--apps-epic-text: #121212",
+   "--apps-footer-background: #F6F6F6",
+   "--apps-footer-links-text: #121212",
+   "--apps-footer-links-text-hover: #1A1A1A",
+   "--article-background: #FFFFFF",
+   "--article-border: #DCDCDC",
+   "--article-link-border: #DCDCDC",
+   "--article-link-border-hover: #C70000",
+   "--article-link-text: #C70000",
+   "--article-link-text-hover: #C70000",
+   "--article-meta-lines: #DCDCDC",
+   "--article-section-background: #FFFFFF",
+   "--article-section-border: #DCDCDC",
+   "--article-section-link-text: #C70000",
+   "--article-section-secondary-title: #333333",
+   "--article-section-title: #121212",
+   "--article-section-title-culture: #866D50",
+   "--article-section-title-lifestyle: #BB3B80",
+   "--article-section-title-news: #121212",
+   "--article-section-title-opinion: #C74600",
+   "--article-section-title-sport: #0077B6",
+   "--article-text: #121212",
+   "--audio-atom-background: #F6F6F6",
+   "--audio-atom-border: #DCDCDC",
+   "--audio-atom-icons: #C70000",
+   "--audio-atom-kicker: #C70000",
+   "--audio-atom-progress-bar: #999999",
+   "--avatar-background: #EDEDED",
+   "--bio-link-underline: #DCDCDC",
+   "--bio-text-subdued: #707070",
+   "--block-quote-fill: #707070",
+   "--block-quote-link: #C70000",
+   "--block-quote-text: #121212",
+   "--branding-border: #DCDCDC",
+   "--branding-label-text: #333333",
+   "--branding-link-text: #C70000",
+   "--bullet-fill: #707070",
+   "--button-background-primary: #052962",
+   "--button-text-primary: #FFFFFF",
+   "--byline: #C70000",
+   "--byline-anchor: #C70000",
+   "--byline-background: #FFE500",
+   "--byline-hover: #AB0613",
+   "--callout-highlight-background: #FFE500",
+   "--callout-highlight-text: #121212",
+   "--callout-prompt: #0077B6",
+   "--callout-submit-background: #052962",
+   "--callout-submit-text: #FFFFFF",
+   "--caption-link: #C70000",
+   "--caption-main-media-text: #707070",
+   "--caption-overlay-text: #FFFFFF",
+   "--caption-text: #707070",
+   "--card-background-hover: rgba(18, 18, 18, 0.1)",
+   "--card-border-supporting: #DCDCDC",
+   "--card-border-top: #BABABA",
+   "--card-footer-text: #707070",
+   "--card-headline: #121212",
+   "--card-kicker-text: #C70000",
+   "--card-media-background: #F6F6F6",
+   "--card-media-sublinks-background: #F6F6F6",
+   "--card-media-waveform: #DCDCDC",
+   "--card-quote-icon: #C70000",
+   "--card-sublinks-background: #F6F6F6",
+   "--card-trail-text: #707070",
+   "--carousel-active-dot: #C70000",
+   "--carousel-active-dot-hover: #C70000",
+   "--carousel-arrow: #FFFFFF",
+   "--carousel-arrow-background: #000000",
+   "--carousel-arrow-background-disabled: #707070",
+   "--carousel-arrow-background-hover: #FFE500",
+   "--carousel-border: #DCDCDC",
+   "--carousel-chevron: #121212",
+   "--carousel-chevron-border: #BABABA",
+   "--carousel-chevron-border-disabled: rgba(186, 186, 186, 0.32)",
+   "--carousel-chevron-disabled: rgba(18, 18, 18, 0.32)",
+   "--carousel-chevron-hover: rgba(186, 186, 186, 0.2)",
+   "--carousel-dot: #EDEDED",
+   "--carousel-dot-hover: #DCDCDC",
+   "--carousel-text: #121212",
+   "--carousel-title-highlight: #C70000",
+   "--change-bars-axis: #707070",
+   "--change-bars-border: #DCDCDC",
+   "--change-bars-text: #121212",
+   "--click-to-view-background: #F6F6F6",
+   "--click-to-view-border: #DCDCDC",
+   "--click-to-view-button: #052962",
+   "--click-to-view-button-text: #FFFFFF",
+   "--code-block-background: #f5f2f0",
+   "--code-block-text-shadow: #FFFFFF",
+   "--comment-count-fill: #C70000",
+   "--comment-count-mobile-fill: #C70000",
+   "--comment-form-header-background: #F6F6F6",
+   "--comment-form-input-background: #FFFFFF",
+   "--cricket-scorecard-divider: #121212",
+   "--cricket-scorecard-first-team-color: #0077B6",
+   "--cricket-scorecard-first-team-lineup-color: #0077B6",
+   "--cricket-scorecard-innings-heading-text: #FFFFFF",
+   "--cricket-scorecard-second-team-color: #003C60",
+   "--cricket-scorecard-second-team-lineup-color: #003C60",
+   "--crossword-anagram-helper-background: #F6F6F6",
+   "--crossword-clues-header-border-bottom: #DCDCDC",
+   "--crossword-clues-header-border-top: #BB3B80",
+   "--crossword-text: #121212",
+   "--custom-subnav-header-text: #FF5943",
+   "--dateline: #545454",
+   "--design-tag-background: #AB0613",
+   "--design-tag-text: #FFFFFF",
+   "--discussion-accent-text: #C70000",
+   "--discussion-background: #EDEDED",
+   "--discussion-border: #DCDCDC",
+   "--discussion-button-background-hover: #C70000",
+   "--discussion-button-text: #FFFFFF",
+   "--discussion-comment-underline: #DCDCDC",
+   "--discussion-link: #0077B6",
+   "--discussion-loading-background: #EDEDED",
+   "--discussion-loading-shimmer: #DCDCDC",
+   "--discussion-pagination-background: #FFFFFF",
+   "--discussion-pagination-border: #DCDCDC",
+   "--discussion-pagination-border-hover: #999999",
+   "--discussion-pagination-text: #707070",
+   "--discussion-pick-label-text: #121212",
+   "--discussion-pre-mod: #0077B6",
+   "--discussion-preview-background: #EDEDED",
+   "--discussion-primary-button-background: #AB0613",
+   "--discussion-report-background: #FFFFFF",
+   "--discussion-report-border: #545454",
+   "--discussion-report-button: #052962",
+   "--discussion-report-error-text: #C70000",
+   "--discussion-report-label-text: #121212",
+   "--discussion-report-success-text: #22874D",
+   "--discussion-section-background: #FFFFFF",
+   "--discussion-selected-background: #F6F6F6",
+   "--discussion-staff-label-text: #052962",
+   "--discussion-subdued: #707070",
+   "--discussion-text: #121212",
+   "--discussion-top-pick-background: #EDEDED",
+   "--discussion-top-pick-link: #0077B6",
+   "--drop-cap: #8B0000",
+   "--editorial-button-background: #AB0613",
+   "--editorial-button-background-hover: #8B0000",
+   "--editorial-button-border-hover: #8B0000",
+   "--editorial-button-text: #FFFFFF",
+   "--election-tracker-border: #DCDCDC",
+   "--election-tracker-button-background: #121212",
+   "--election-tracker-button-text: #FFFFFF",
+   "--election-tracker-refresh: #545454",
+   "--email-signup-button-background: #000000",
+   "--email-signup-button-hover: #333333",
+   "--email-signup-button-text: #FFFFFF",
+   "--end-note-text-subdued: #707070",
+   "--eu-parliament-ecr: #0077B6",
+   "--eu-parliament-epp: #3DBBE2",
+   "--eu-parliament-greensefa: #39A566",
+   "--eu-parliament-ni: #333333",
+   "--eu-parliament-renew: #FF7F0F",
+   "--eu-parliament-sd: #C70000",
+   "--eu-parliament-theleft: #8B0000",
+   "--eu-parliament-unknown: #848484",
+   "--expandable-atom-background: #EDEDED",
+   "--expandable-atom-border: #DCDCDC",
+   "--expandable-atom-button: #000000",
+   "--expandable-atom-button-fill: #FFFFFF",
+   "--expandable-atom-text-hover: #C70000",
+   "--explainer-atom-accent: #121212",
+   "--explainer-atom-background: #F6F6F6",
+   "--feature-card-background: #EDEDED",
+   "--feature-card-footer-text: #DCDCDC",
+   "--feature-card-headline: #F6F6F6",
+   "--feature-card-kicker-text: #FFF4F2",
+   "--feature-card-quote-icon: #FFF4F2",
+   "--feature-card-trail-text: #DCDCDC",
+   "--filter-key-events-toggle-border-top: #DCDCDC",
+   "--follow-icon-background: #FFFFFF",
+   "--follow-icon-fill: #C70000",
+   "--follow-text: #121212",
+   "--football-competition-select-text: #121212",
+   "--football-form-draw: #707070",
+   "--football-form-loss: #C70000",
+   "--football-form-win: #3DB540",
+   "--football-live-blog-background: #F6F6F6",
+   "--football-match-header-fixture-result-background: #005689",
+   "--football-match-header-fixture-result-border: #FFFFFF33",
+   "--football-match-header-fixture-result-primary-text: #FFFFFF",
+   "--football-match-header-fixture-result-score-secondary-text: #FFFFFF99",
+   "--football-match-header-fixture-result-secondary-text: #D8F1FF",
+   "--football-match-header-fixture-result-selected: #90DCFF",
+   "--football-match-header-live-background: #FFE500",
+   "--football-match-header-live-border: #12121233",
+   "--football-match-header-live-primary-text: #121212",
+   "--football-match-header-live-score-secondary-text: #121212ab",
+   "--football-match-header-live-selected: #121212",
+   "--football-match-hover: #EDEDED",
+   "--football-match-info-background: #FFFFFF",
+   "--football-match-info-team-number: #707070",
+   "--football-match-list-error: #C70000",
+   "--football-match-list-live-status: #00B2FF",
+   "--football-match-stat-border: #DCDCDC",
+   "--football-match-stat-button-background: #0077B6",
+   "--football-match-stat-button-background-hover: #00679E",
+   "--football-match-stat-text: #121212",
+   "--football-match-substitution-icon: #707070",
+   "--football-pre-match-background: #F1F8FC",
+   "--football-pre-match-button: #0077B6",
+   "--football-pre-match-button-hover: #c8e4f3",
+   "--football-pre-match-kickoff: #0077B6",
+   "--football-score-border: #121212",
+   "--football-sub-text: #707070",
+   "--football-table-divider: #121212",
+   "--footer-border: #DCDCDC",
+   "--front-container-background: #FFFFFF",
+   "--front-page-background: #FFFFFF",
+   "--heading-line: #8B0000",
+   "--headline-blog-background: #FFFFFF",
+   "--headline-border: #DCDCDC",
+   "--headline-colour: #121212",
+   "--headline-match-colour: #C70000",
+   "--highlights-card-background: #FFF4F2",
+   "--highlights-card-headline: #C70000",
+   "--highlights-card-kicker-text: #121212",
+   "--highlights-card-quote-icon: #C70000",
+   "--highlights-container-background: #FFFFFF",
+   "--highlights-container-border: #999999",
+   "--highlights-container-end-fade: rgba(255, 255, 255, 0)",
+   "--highlights-container-mid-fade: rgba(255, 255, 255, 0.6)",
+   "--highlights-container-separator: #DCDCDC",
+   "--highlights-container-start-fade: #FFFFFF",
+   "--image-title-background: #C70000",
+   "--immersive-grid-headline-colour: #121212",
+   "--interactive-block-background: #FFFFFF",
+   "--interactive-block-background-datawrapper: #FFFFFF",
+   "--interactive-contents-hover: #EDEDED",
+   "--key-event-background: #F6F6F6",
+   "--key-event-background-desktop: #EDEDED",
+   "--key-event-border: #707070",
+   "--key-event-bullet: #AB0613",
+   "--key-event-bullet-hover: #8B0000",
+   "--key-event-button: #121212",
+   "--key-event-button-fill: #FFFFFF",
+   "--key-event-button-hover: #FFD900",
+   "--key-event-text: #AB0613",
+   "--key-event-title: #121212",
+   "--kicker-background-live: #C70000",
+   "--kicker-pulsing-dot-live: rgba(246, 246, 246, 0.75)",
+   "--kicker-text-live: #F6F6F6",
+   "--labs-about-dropdown-background: #EDEDED",
+   "--labs-about-dropdown-link: #0C7A73",
+   "--labs-about-dropdown-text: #121212",
+   "--labs-header-background: #F3FBFB",
+   "--labs-header-label-text: #09615B",
+   "--labs-header-title: #000000",
+   "--labs-logo-background: #09615B",
+   "--labs-logo-text: #FFFFFF",
+   "--last-updated-text: #000000",
+   "--latest-links-dotted-line: #999999",
+   "--lightbox-divider: #C70000",
+   "--link-kicker-text: #C70000",
+   "--listen-to-article-button-background: #FFFFFF",
+   "--listen-to-article-button-fill: #C70000",
+   "--listen-to-article-waveform: #DCDCDC",
+   "--live-block-border-bottom: #DCDCDC",
+   "--live-block-border-top: #C70000",
+   "--live-block-container-background: #FFFFFF",
+   "--live-block-datetime-text: #545454",
+   "--live-block-datetime-text-hover: #333333",
+   "--masthead-nav-background: #052962",
+   "--masthead-nav-border: #506991",
+   "--masthead-nav-lines: #506991",
+   "--masthead-nav-link-text: #FFFFFF",
+   "--masthead-nav-link-text-hover: #FFE500",
+   "--masthead-top-bar-background: #041F4A",
+   "--masthead-top-bar-link-text: #FFFFFF",
+   "--masthead-top-bar-text: #FFFFFF",
+   "--masthead-top-bar-vertical-divider: #506991",
+   "--masthead-veggie-burger-background: #FFE500",
+   "--masthead-veggie-burger-background-hover: #FFD900",
+   "--masthead-veggie-burger-icon: #052962",
+   "--match-nav-background: #FFE500",
+   "--match-nav-text: #121212",
+   "--match-stats-background: #d9edf6",
+   "--match-tab-border: #DCDCDC",
+   "--match-tab-border-active: #005689",
+   "--most-viewed-description: #707070",
+   "--most-viewed-footer-hover: #F6F6F6",
+   "--most-viewed-headline: #121212",
+   "--most-viewed-tab-border: #AB0613",
+   "--multi-byline-non-linked-text: #707070",
+   "--nav-reader-revenue-link-text: #FFE500",
+   "--nav-search-bar-background: rgba(255, 255, 255, 0.1)",
+   "--nav-search-bar-icon: #FFFFFF",
+   "--nav-search-bar-text: #FFFFFF",
+   "--newsletter-browse-more-button-border: #052962",
+   "--newsletter-browse-more-button-hover: #C1D8FC",
+   "--newsletter-browse-more-button-text: #052962",
+   "--newsletter-card-background: #F3F7FF",
+   "--newsletter-card-badge-background: #052962",
+   "--newsletter-card-badge-icon: #FFFFFF",
+   "--newsletter-card-description: #333333",
+   "--newsletter-card-divider: #BABABA",
+   "--newsletter-card-frequency-tag: #052962",
+   "--newsletter-card-title: #121212",
+   "--newsletter-highlights-card-headline: #052962",
+   "--newsletter-signup-input-background: #FFFFFF",
+   "--newsletter-signup-input-text: #121212",
+   "--newsletter-signup-submit-background: #052962",
+   "--newsletter-signup-submit-background-hover: #506991",
+   "--newsletter-signup-submit-text: #FFFFFF",
+   "--newsletter-signup-toggle-text: #333333",
+   "--numbered-list-heading: #121212",
+   "--numbered-list-links: #C70000",
+   "--numbered-list-number: #707070",
+   "--numbered-list-title: #C70000",
+   "--onward-background: #FFFFFF",
+   "--onward-content-border: #DCDCDC",
+   "--onward-content-top-border: #BABABA",
+   "--onward-more-galleries-card-background: #F6F6F6",
+   "--onward-text: #121212",
+   "--pagination-text: #C70000",
+   "--pill-background: rgba(18, 18, 18, 0.7)",
+   "--pill-bullet: #FF5943",
+   "--pill-divider: rgba(255, 255, 255, 0.5)",
+   "--pill-text: #FFFFFF",
+   "--pinned-post-background: #FFFFFF",
+   "--pinned-post-border: #AB0613",
+   "--podcast-meta-button-background: #333333",
+   "--podcast-meta-button-background-hover: #1A1A1A",
+   "--podcast-meta-button-text: #DCDCDC",
+   "--podcast-meta-title: #F6F6F6",
+   "--preferred-source-button-border: #DCDCDC",
+   "--preferred-source-button-hover: #F6F6F6",
+   "--preferred-source-button-text: #545454",
+   "--privacy-text-regular: #121212",
+   "--privacy-text-supporting: #000000",
+   "--privacy-text-supporting-subdued: #707070",
+   "--product-button-primary-background: #7D0068",
+   "--product-button-primary-background-hover: #660055",
+   "--product-button-primary-text: #FFFFFF",
+   "--product-button-tertiary-background-hover: rgba(125, 0, 104, 0.1)",
+   "--product-card-background: #F6F6F6",
+   "--product-card-border: #7D0068",
+   "--product-card-border-neutral: #DCDCDC",
+   "--product-card-count: #707070",
+   "--product-card-headline: #7D0068",
+   "--product-card-read-more: #BB3B80",
+   "--product-card-read-more-decoration: #DCDCDC",
+   "--product-carousel-card-border: #DCDCDC",
+   "--product-carousel-card-counter: #707070",
+   "--pullquote-background: #FFFFFF",
+   "--pullquote-border: #DCDCDC",
+   "--pullquote-icon: #999999",
+   "--pullquote-text: #121212",
+   "--quiz-atom-answers-background: #F6F6F6",
+   "--quiz-atom-answers-hover: #DCDCDC",
+   "--quiz-atom-button-background: #052962",
+   "--quiz-atom-button-background-hover: #234B8A",
+   "--quiz-atom-button-text: #FFFFFF",
+   "--quiz-atom-check-mark: #000000",
+   "--quiz-atom-incorrect-answer-background: #C70000",
+   "--quiz-atom-results-background: #EDEDED",
+   "--quiz-atom-results-border: #EDEDED",
+   "--quiz-atom-results-number: #052962",
+   "--quiz-atom-results-text: #121212",
+   "--quote-icon-fill: #C70000",
+   "--recaptcha-border: #121212",
+   "--recaptcha-button: #000000",
+   "--recaptcha-button-hover: #333333",
+   "--recaptcha-button-text: #FFFFFF",
+   "--recommendation-count: #F6F6F6",
+   "--recommendation-count-arrow: #707070",
+   "--recommendation-count-arrow-selected: #FFFFFF",
+   "--recommendation-count-selected: #052962",
+   "--rich-link-background: #F6F6F6",
+   "--rich-link-background-hover: #EDEDED",
+   "--rich-link-border: #C70000",
+   "--rich-link-branding-text: #707070",
+   "--rich-link-fill: #C70000",
+   "--rich-link-header: #000000",
+   "--rich-link-text: #C70000",
+   "--section-border: #DCDCDC",
+   "--section-border-culture: #866D50",
+   "--section-border-lifestyle: #BB3B80",
+   "--section-border-news: #333333",
+   "--section-border-opinion: #E05E00",
+   "--section-border-primary: #333333",
+   "--section-border-secondary: #BABABA",
+   "--section-border-sport: #0077B6",
+   "--section-date: #C70000",
+   "--section-description: #707070",
+   "--section-toggle-button: #707070",
+   "--section-toggle-button-hover: #121212",
+   "--series-title-match-text: #C70000",
+   "--series-title-text: #C70000",
+   "--share-button: #C70000",
+   "--share-button-border: #DCDCDC",
+   "--share-button-border-meta: #DCDCDC",
+   "--share-button-copied: #121212",
+   "--share-button-hover: #FFFFFF",
+   "--share-button-liveblog-mobile-meta: #8B0000",
+   "--share-button-xsmall-border: #DCDCDC",
+   "--sign-in-link: #AB0613",
+   "--sign-in-link-underline: #DCDCDC",
+   "--slideshow-caption: #FFFFFF",
+   "--slideshow-navigation-background: #F6F6F6",
+   "--slideshow-pagination-dot: rgba(18, 18, 18, 0.2)",
+   "--slideshow-pagination-dot-active: #121212",
+   "--speech-bubble-background: #C70000",
+   "--sport-competition-text: #005689",
+   "--sport-list-background: #F6F6F6",
+   "--sport-list-border: #EDEDED",
+   "--sport-top-border: #00B2FF",
+   "--stacked-progress-background: #DCDCDC",
+   "--stacked-progress-excluded-background: #FFFFFF",
+   "--stacked-progress-to-win: #121212",
+   "--staff-contributor-badge: #052962",
+   "--staff-contributor-badge-text: #FFFFFF",
+   "--staff-pick-badge: #121212",
+   "--staff-pick-badge-text: #FFFFFF",
+   "--standfirst-background: #FFFFFF",
+   "--standfirst-border: #DCDCDC",
+   "--standfirst-bullet: #DCDCDC",
+   "--standfirst-link-border: #DCDCDC",
+   "--standfirst-link-text: #C70000",
+   "--standfirst-text: #000000",
+   "--standfirst-text-immersive: #121212",
+   "--star-rating-background: #FFE500",
+   "--star-rating-empty-alt-background: #999999",
+   "--star-rating-empty-background: #DCDCDC",
+   "--star-rating-fill: #121212",
+   "--storylines-active-tab: #999999",
+   "--storylines-background: #EDEDED",
+   "--storylines-border: #DCDCDC",
+   "--storylines-inactive-tab: #545454",
+   "--storylines-titles: #052962",
+   "--straight-lines: #DCDCDC",
+   "--stuck-background: #FFFFFF",
+   "--sub-meta-background: #FFFFFF",
+   "--sub-meta-label-text: #707070",
+   "--sub-meta-text: #C70000",
+   "--sub-meta-text-hover: #FFFFFF",
+   "--sub-nav-border: #C70000",
+   "--subheading-level-3-text: #8B0000",
+   "--subheading-text: #121212",
+   "--summary-event-bullet: #C70000",
+   "--summary-event-bullet-hover: #8B0000",
+   "--syndication-button-border: #DCDCDC",
+   "--syndication-button-hover: #DCDCDC",
+   "--syndication-button-text: #707070",
+   "--table-block-background: #F6F6F6",
+   "--table-block-border-top: #0077B6",
+   "--table-block-stripe: #EDEDED",
+   "--table-block-text: #121212",
+   "--table-block-text-first-column: #707070",
+   "--table-of-contents: #121212",
+   "--table-of-contents-accent: #C70000",
+   "--table-of-contents-background: #F6F6F6",
+   "--table-of-contents-border: #DCDCDC",
+   "--table-of-contents-horizontal-background: #FFF4F2",
+   "--table-of-contents-horizontal-border: #C70000",
+   "--table-of-contents-horizontal-text: #AB0613",
+   "--table-of-contents-horizontal-text-active: #660505",
+   "--table-of-contents-horizontal-text-hover: #660505",
+   "--table-of-contents-hover: #EDEDED",
+   "--tabs-input: #FFFFFF",
+   "--tag-page-chevron: #000000",
+   "--textblock-bullet-background: #C70000",
+   "--timeline-atom-bullet: #121212",
+   "--timeline-atom-highlight-text: #000000",
+   "--timeline-atom-highlight-text-background: #FFE500",
+   "--timeline-bullet: #8B0000",
+   "--timeline-event-border: #DCDCDC",
+   "--treat-background: #000000",
+   "--treat-text: #F6F6F6",
+   "--trending-topics-background: #FFFFFF",
+   "--trending-topics-separator: #DCDCDC",
+   "--trending-topics-text: #333333",
+   "--uk-elections-alba: #2F3192",
+   "--uk-elections-alliance: #C9BB19",
+   "--uk-elections-conservative: #0077B6",
+   "--uk-elections-democratic-unionist-party: #8B0000",
+   "--uk-elections-green: #39A566",
+   "--uk-elections-labour: #C70000",
+   "--uk-elections-liberal-democrat: #E05E00",
+   "--uk-elections-others: #848484",
+   "--uk-elections-plaid-cymru: #135E58",
+   "--uk-elections-reform-uk: #3DBBE2",
+   "--uk-elections-scottish-national-party: #F5DC00",
+   "--uk-elections-sinn-féin: #22874D",
+   "--uk-elections-social-democratic-and-labour-party: #23B4A9",
+   "--uk-elections-ulster-unionist-party: #004975",
+   "--uk-elections-workers-party-of-britain: #7D0068",
+   "--us-elections-democrats: #093CA3",
+   "--us-elections-democrats-alt: #DAD7F5",
+   "--us-elections-others: #848484",
+   "--us-elections-republicans: #C70000",
+   "--us-elections-republicans-alt: #FFDBD4",
+   "--values-with-change-border: #DCDCDC",
+   "--values-with-change-change: #606060",
+   "--values-with-change-value: #121212",
+   "--versus-banner-background: #707070",
+   "--versus-banner-border: #121212",
+   "--versus-banner-text: #FFFFFF",
+   "--versus-change: #606060",
+   "--versus-text: #121212",
+   "--versus-text-faded: #707070",
+   "--video-background: #EDEDED",
+   "--video-fullscreen-background: #000000",
+   "--video-icon: #FFFFFF",
+   "--video-icon-background: rgba(18, 18, 18, 0.7)",
+   "--video-icon-border: #999999",
+   "--video-progress-bar-background: rgba(18, 18, 18, 0.7)",
+   "--video-progress-bar-interactive-background: rgba(255, 255, 255, 0.5)",
+   "--video-progress-bar-interactive-value: #FFFFFF",
+   "--video-progress-bar-value: #DCDCDC",
+   "--video-subtitle-background: rgba(18, 18, 18, 0.7)",
+   "--video-subtitle-text: #FFFFFF",
+   "--witness-title-author: #C70000",
+   "--witness-title-icon: #C70000",
+   "--witness-title-text: #C70000",
+   "--youtube-overlay-kicker: #FF5943"
+  ],
+  "radii": [],
+  "spacing": [
+   "--grid-spacing-bottom: 24px"
+  ],
+  "unreadableSheets": 1
+ },
+ "type": {
+  "textElements": 468,
+  "sizes": [
+   {
+    "value": "15px",
+    "n": 106
+   },
+   {
+    "value": "17px",
+    "n": 96
+   },
+   {
+    "value": "20px",
+    "n": 84
+   },
+   {
+    "value": "14px",
+    "n": 74
+   },
+   {
+    "value": "12px",
+    "n": 64
+   },
+   {
+    "value": "24px",
+    "n": 27
+   },
+   {
+    "value": "28px",
+    "n": 16
+   },
+   {
+    "value": "34px",
+    "n": 1
+   }
+  ],
+  "weights": [
+   {
+    "value": "400",
+    "n": 205
+   },
+   {
+    "value": "500",
+    "n": 146
+   },
+   {
+    "value": "700",
+    "n": 117
+   }
+  ],
+  "families": [
+   {
+    "value": "GuardianTextSans",
+    "n": 298
+   },
+   {
+    "value": "GH Guardian Headline",
+    "n": 170
+   }
+  ],
+  "longLines": [],
+  "longLinesTotal": 0,
+  "tightBody": [],
+  "tightBodyTotal": 0
+ },
+ "colour": {
+  "text": [
+   {
+    "value": "#121212",
+    "n": 154
+   },
+   {
+    "value": "#ffffff",
+    "n": 70
+   },
+   {
+    "value": "#707070",
+    "n": 57
+   },
+   {
+    "value": "#c70000",
+    "n": 42
+   },
+   {
+    "value": "#866d50",
+    "n": 30
+   },
+   {
+    "value": "#333333",
+    "n": 27
+   },
+   {
+    "value": "#bb3b80",
+    "n": 23
+   },
+   {
+    "value": "#0077b6",
+    "n": 22
+   },
+   {
+    "value": "#f6f6f6",
+    "n": 13
+   },
+   {
+    "value": "#c74600",
+    "n": 9
+   },
+   {
+    "value": "#dcdcdc",
+    "n": 6
+   },
+   {
+    "value": "#fff4f2",
+    "n": 6
+   },
+   {
+    "value": "#545454",
+    "n": 2
+   },
+   {
+    "value": "#1a1a1a",
+    "n": 2
+   },
+   {
+    "value": "#e7d4b9",
+    "n": 2
+   },
+   {
+    "value": "#000000",
+    "n": 1
+   },
+   {
+    "value": "#fec8d3",
+    "n": 1
+   },
+   {
+    "value": "#052962",
+    "n": 1
+   }
+  ],
+  "surfaces": [
+   {
+    "value": "#ffffff",
+    "n": 40
+   },
+   {
+    "value": "#ffe500",
+    "n": 24
+   },
+   {
+    "value": "#f6f6f6",
+    "n": 22
+   },
+   {
+    "value": "#ededed",
+    "n": 16
+   },
+   {
+    "value": "#052962",
+    "n": 15
+   },
+   {
+    "value": "#121212 @70%",
+    "n": 10
+   },
+   {
+    "value": "#dcdcdc",
+    "n": 8
+   },
+   {
+    "value": "#fff4f2",
+    "n": 3
+   },
+   {
+    "value": "#041f4a",
+    "n": 2
+   },
+   {
+    "value": "#1a1a1a",
+    "n": 2
+   },
+   {
+    "value": "#0077b6",
+    "n": 2
+   },
+   {
+    "value": "#fbf6ef",
+    "n": 1
+   }
+  ],
+  "lowContrast": [
+   {
+    "where": "div.dcr-15mmvml:nth-of-type(2) > div.dcr-79elbk:nth-of-type(1) > h3.card-headline.dcr-1jtgk98 > span.show-underline.headline-text",
+    "text": "‘You choose a side – darkness ",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "28px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text",
+    "text": "At 69, I’m exactly the age at ",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "24px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text",
+    "text": "Apocalypse chow! Nigella Lawso",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "24px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text",
+    "text": "The best books of 2026",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "24px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text",
+    "text": "‘I’m greying. My muscles aren’",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "24px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text",
+    "text": "‘A holiday from tinsel, tradit",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "24px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text",
+    "text": "The Anti-Gentrification Coffee",
+    "ratio": 1.08,
+    "need": 3,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "24px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-1q21ff > span.show-underline.headline-text",
+    "text": "‘Trump loves a bad boy’: why s",
+    "ratio": 1.08,
+    "need": 4.5,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "20px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-1q21ff > span.show-underline.headline-text",
+    "text": "Several recent cases of filici",
+    "ratio": 1.08,
+    "need": 4.5,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "20px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-1q21ff > span.show-underline.headline-text",
+    "text": "City of broken glass: Kharkiv’",
+    "ratio": 1.08,
+    "need": 4.5,
+    "ink": "#f6f6f6",
+    "ground": "#ededed",
+    "size": "20px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > div.dcr-1kw5ykz",
+    "text": "Society",
+    "ratio": 1.09,
+    "need": 4.5,
+    "ink": "#fff4f2",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > div.dcr-1kw5ykz",
+    "text": "Prepping",
+    "ratio": 1.09,
+    "need": 4.5,
+    "ink": "#fff4f2",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > div.dcr-1kw5ykz",
+    "text": "Memphis",
+    "ratio": 1.09,
+    "need": 4.5,
+    "ink": "#fff4f2",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-1q21ff > div.dcr-1kw5ykz",
+    "text": "US",
+    "ratio": 1.09,
+    "need": 4.5,
+    "ink": "#fff4f2",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-1q21ff > div.dcr-1kw5ykz",
+    "text": "Australia",
+    "ratio": 1.09,
+    "need": 4.5,
+    "ink": "#fff4f2",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-1q21ff > div.dcr-1kw5ykz",
+    "text": "Ukraine",
+    "ratio": 1.09,
+    "need": 4.5,
+    "ink": "#fff4f2",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-s80v9t:nth-of-type(2) > span.dcr-qda0hp > div.dcr-9ydnjz > div",
+    "text": "Mikhail Kokorich’s startup mad",
+    "ratio": 1.17,
+    "need": 4.5,
+    "ink": "#dcdcdc",
+    "ground": "#ededed",
+    "size": "14px"
+   },
+   {
+    "where": "footer.dcr-kwnnv > span.dcr-huy46 > gu-island > time",
+    "text": "8h ago",
+    "ratio": 1.17,
+    "need": 4.5,
+    "ink": "#dcdcdc",
+    "ground": "#ededed",
+    "size": "12px"
+   },
+   {
+    "where": "footer.dcr-kwnnv > span.dcr-huy46 > gu-island > time",
+    "text": "2h ago",
+    "ratio": 1.17,
+    "need": 4.5,
+    "ink": "#dcdcdc",
+    "ground": "#ededed",
+    "size": "12px"
+   },
+   {
+    "where": "footer.dcr-kwnnv > span.dcr-huy46 > gu-island > time",
+    "text": "8h ago",
+    "ratio": 1.17,
+    "need": 4.5,
+    "ink": "#dcdcdc",
+    "ground": "#ededed",
+    "size": "12px"
+   },
+   {
+    "where": "footer.dcr-kwnnv > span.dcr-huy46 > gu-island > time",
+    "text": "7h ago",
+    "ratio": 1.17,
+    "need": 4.5,
+    "ink": "#dcdcdc",
+    "ground": "#ededed",
+    "size": "12px"
+   },
+   {
+    "where": "footer.dcr-kwnnv > span.dcr-huy46 > gu-island > time",
+    "text": "2h ago",
+    "ratio": 1.17,
+    "need": 4.5,
+    "ink": "#dcdcdc",
+    "ground": "#ededed",
+    "size": "12px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > div.dcr-1kw5ykz",
+    "text": "2026 in culture",
+    "ratio": 1.24,
+    "need": 4.5,
+    "ink": "#e7d4b9",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > div.dcr-1kw5ykz",
+    "text": "Idris Elba",
+    "ratio": 1.24,
+    "need": 4.5,
+    "ink": "#e7d4b9",
+    "ground": "#ededed",
+    "size": "15px"
+   },
+   {
+    "where": "div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > div.dcr-1kw5ykz",
+    "text": "Spain holidays",
+    "ratio": 1.24,
+    "need": 4.5,
+    "ink": "#fec8d3",
+    "ground": "#ededed",
+    "size": "15px"
+   }
+  ],
+  "lowContrastTotal": 25,
+  "textOnImage": [
+   {
+    "where": "div.cover-drop-thrasher-8qdcu2-Container > div.cover-drop-thrasher-12w3hvr-Columns > div.cover-drop-thrasher-1unfw6g-Column:nth-of-type(1) > div.cover-drop-thrasher-1vkcwdq-Component",
+    "text": "Tip us off",
+    "colour": "#1a1a1a"
+   },
+   {
+    "where": "p#coverdrop-thrasher-copy",
+    "text": "Share stories with the Guardia",
+    "colour": "#1a1a1a"
+   },
+   {
+    "where": "div.dcr-xa2ko9 > ul.dcr-1a9r2bu > li:nth-of-type(1) > a.dcr-1uev81p",
+    "text": "Europe",
+    "colour": "#333333"
+   },
+   {
+    "where": "div.dcr-xa2ko9 > ul.dcr-1a9r2bu > li:nth-of-type(2) > a.dcr-1uev81p",
+    "text": "Russia",
+    "colour": "#333333"
+   },
+   {
+    "where": "div.dcr-xa2ko9 > ul.dcr-1a9r2bu > li:nth-of-type(3) > a.dcr-1uev81p",
+    "text": "Christmas",
+    "colour": "#333333"
+   },
+   {
+    "where": "div.dcr-xa2ko9 > ul.dcr-1a9r2bu > li:nth-of-type(4) > a.dcr-1uev81p",
+    "text": "Food",
+    "colour": "#333333"
+   },
+   {
+    "where": "div.dcr-xa2ko9 > ul.dcr-1a9r2bu > li:nth-of-type(5) > a.dcr-1uev81p",
+    "text": "Ukraine",
+    "colour": "#333333"
+   }
+  ]
+ },
+ "shape": {
+  "radii": [
+   {
+    "value": "50%",
+    "n": 32
+   },
+   {
+    "value": "40px",
+    "n": 10
+   },
+   {
+    "value": "100%",
+    "n": 8
+   },
+   {
+    "value": "12px",
+    "n": 5
+   },
+   {
+    "value": "36px",
+    "n": 2
+   },
+   {
+    "value": "44px",
+    "n": 2
+   }
+  ],
+  "controlLooks": [
+   {
+    "value": "52px high, radius 0px, pad 6px, #052962, 24px",
+    "n": 8,
+    "example": "\"Opinion\" div.dcr-1ol5284:nth-of-type(3) > ul.dcr-13jzq1 > li.dcr-1bet492:nth-of-type(2) > a.dcr-1lb40gj"
+   },
+   {
+    "value": "52px high, radius 0px, pad 0px, #052962, 24px",
+    "n": 2,
+    "example": "\"News\" a#navigation"
+   },
+   {
+    "value": "36px high, radius 36px, pad 0px, #052962, 17px",
+    "n": 1,
+    "example": "\"Move highlight stories forwards\" div.dcr-1c6gnzc > span.dcr-qda0hp > div.dcr-vbq6c6 > button.dcr-1qr4kco"
+   },
+   {
+    "value": "28px high, radius 0px, pad 0px, no fill, 17px",
+    "n": 1,
+    "example": "\"Int\" nav.dcr-lypmm > div.dcr-1qwi0bi:nth-of-type(1) > div.dcr-1abk4gn > button.dcr-y0z16u"
+   },
+   {
+    "value": "40px high, radius 0px, pad 0px, no fill, 16px",
+    "n": 1,
+    "example": "\"Show more\" label#header-veggie-burger"
+   },
+   {
+    "value": "44px high, radius 44px, pad 20px, #ffffff, 17px",
+    "n": 1,
+    "example": "\"Sign up to be the first \" div.grid > div.atom__body:nth-of-type(3) > div.atom__cta-group:nth-of-type(2) > a.src-button.atom__cta:nth-of-type(1)"
+   },
+   {
+    "value": "44px high, radius 44px, pad 20px, #1a1a1a, 17px",
+    "n": 1,
+    "example": "\"Watch the trailer\" div.grid > div.atom__body:nth-of-type(3) > div.atom__cta-group:nth-of-type(2) > a.src-button.src-button--tertiary:nth-of-type(2)"
+   },
+   {
+    "value": "56px high, radius 50%, pad 0px, #121212, 13.3333px",
+    "n": 1,
+    "example": "\"\" div.dcr-l97w7y > div.dcr-179wty7 > div.controls-container.dcr-1b9w9mp > button.play-pause-icon.dcr-19641bk"
+   },
+   {
+    "value": "36px high, radius 36px, pad 16px, #ffffff, 17px",
+    "n": 1,
+    "example": "\"Sign up for our email\" div.dcr-7atlmw > div.dcr-vyckrf:nth-of-type(2) > div.dcr-1htnp2d:nth-of-type(1) > a.dcr-1thlqdz"
+   }
+  ]
+ },
+ "targets": {
+  "checked": false,
+  "small": [],
+  "smallTotal": 0,
+  "belowAATotal": 0
+ },
+ "names": {
+  "unnamed": [
+   {
+    "where": "video#video-collection-6-standard-6",
+    "tag": "video"
+   },
+   {
+    "where": "div.dcr-l97w7y > div.dcr-179wty7 > div.controls-container.dcr-1b9w9mp > button.play-pause-icon.dcr-19641bk",
+    "tag": "button"
+   },
+   {
+    "where": "video#video-collection-18-feature-0",
+    "tag": "video"
+   }
+  ],
+  "unnamedTotal": 3,
+  "vagueLinks": [
+   {
+    "where": "section.dcr-sy35mr:nth-of-type(2) > div.dcr-5rfkd6 > div.dcr-n69vb5 > a.dcr-1hmjp3l",
+    "text": "Learn more",
+    "href": "https://www.theguardian.com/info/2024/feb/28/what-is-the-deeply-read-list"
+   }
+  ],
+  "vagueLinksTotal": 1
+ },
+ "headings": {
+  "h1": 0,
+  "skips": [],
+  "outline": [
+   {
+    "level": 3,
+    "text": "Breaking the wave? Latin America’s ‘orange’ tide o",
+    "size": "17px"
+   },
+   {
+    "level": 3,
+    "text": "‘Violent, absolutely. But a madman?’ The man who s",
+    "size": "17px"
+   },
+   {
+    "level": 3,
+    "text": "Death I’m exactly the age at which my mother, fath",
+    "size": "17px"
+   },
+   {
+    "level": 3,
+    "text": "Apocalypse chow! Top foodies reveal their stockpil",
+    "size": "17px"
+   },
+   {
+    "level": 2,
+    "text": "News",
+    "size": "28px"
+   },
+   {
+    "level": 3,
+    "text": "Israel Israeli ultra-Orthodox leaders discuss join",
+    "size": "28px"
+   },
+   {
+    "level": 3,
+    "text": "British foreign policyUK’s Israel sanctions will n",
+    "size": "14px"
+   },
+   {
+    "level": 3,
+    "text": "US politics Chuck Schumer to step aside in 2028 af",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Russia-Ukraine war Putin unlikely to consider Ukra",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Ukraine war briefingMore than 600,000 Russian troo",
+    "size": "14px"
+   },
+   {
+    "level": 3,
+    "text": "UkraineRussian drones target people gathering roun",
+    "size": "14px"
+   },
+   {
+    "level": 3,
+    "text": "United Arab Emirates British businessman released ",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Divorce Indian divorce ruling raises fears of biga",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Reform UK Banning Meghan from UK is not Reform pol",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Gaza ‘No one feels safe’: doctors at one of Gaza’s",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Myanmar UK prosecution of ousted Myanmar ambassado",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Spain Madrid’s Palacio del Capricho opens to publi",
+    "size": "20px"
+   },
+   {
+    "level": 2,
+    "text": "The Sunday read",
+    "size": "28px"
+   },
+   {
+    "level": 3,
+    "text": "‘You choose a side – darkness or light’: the Russi",
+    "size": "28px"
+   },
+   {
+    "level": 2,
+    "text": "In focus",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "The age of extinction ‘Dying a silent death’: the ",
+    "size": "24px"
+   },
+   {
+    "level": 3,
+    "text": "Latin America Breaking the wave? Latin America’s ‘",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Auto industry Why are Europe’s carmakers scramblin",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Award-winning film will stream on the Guardian fro",
+    "size": "24px"
+   },
+   {
+    "level": 2,
+    "text": "Features",
+    "size": "28px"
+   },
+   {
+    "level": 3,
+    "text": "Society At 69, I’m exactly the age at which my mot",
+    "size": "24px"
+   },
+   {
+    "level": 3,
+    "text": "Prepping Apocalypse chow! Nigella Lawson, Jamie Ol",
+    "size": "24px"
+   },
+   {
+    "level": 2,
+    "text": "More features",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Food How to make the perfect chocolate salami – re",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Culture Key players: from Behemoth! to Wicker the ",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "This is how we do it This is how we do it: ‘Three ",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Books ‘Violent, absolutely. But a madman?’: the ma",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Music ‘I Believe in a Thing Called Love paid for m",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "Our rivers Bringing London’s rivers back: the driv",
+    "size": "20px"
+   },
+   {
+    "level": 3,
+    "text": "The Close Up Netflix’s Pride and Prejudice v the C",
+    "size": "24px"
+   },
+   {
+    "level": 2,
+    "text": "Sport",
+    "size": "28px"
+   },
+   {
+    "level": 3,
+    "text": "Formula One live Abu Dhabi Grand Prix – updates fr",
+    "size": "34px"
+   },
+   {
+    "level": 3,
+    "text": "Qualifying reportHadjar dominates to claim maiden ",
+    "size": "14px"
+   },
+   {
+    "level": 3,
+    "text": "Giles RichardsVerstappen’s rollercoaster ride ends",
+    "size": "14px"
+   },
+   {
+    "level": 3,
+    "text": "Football live Newcastle v Sunderland – Premier Lea",
+    "size": "24px"
+   }
+  ]
+ },
+ "forms": [
+  {
+   "where": "ul.dcr-k9l4gc > span.dcr-1wrshbb > li > form.dcr-l5bz30",
+   "fields": 0,
+   "unlabelled": [],
+   "noAutocomplete": [],
+   "under16px": [],
+   "requiredMarked": 0,
+   "submit": [],
+   "rows": []
+  },
+  {
+   "where": "div.dcr-izfcjo > ul.dcr-k9l4gc > li.dcr-r65df2:nth-of-type(7) > form.dcr-l5bz30",
+   "fields": 0,
+   "unlabelled": [],
+   "noAutocomplete": [],
+   "under16px": [],
+   "requiredMarked": 0,
+   "submit": [],
+   "rows": []
+  }
+ ],
+ "images": {
+  "total": 106,
+  "noAlt": [],
+  "noAltTotal": 0,
+  "noSize": 106,
+  "oversized": [],
+  "ratios": [
+   "1.25",
+   "1.67",
+   "1.78",
+   "1.72",
+   "3.74",
+   "0.80",
+   "1.00"
+  ]
+ },
+ "fixed": [
+  {
+   "where": "div#bannerandheader > div.dcr-1acu569",
+   "position": "sticky",
+   "h": 295,
+   "share": 0.33
+  },
+  {
+   "where": "div.dcr-1s8spa1 > div.dcr-iivl6f > span.dcr-qda0hp > div.top-banner-ad-container.dcr-1ob3oxu",
+   "position": "sticky",
+   "h": 295,
+   "share": 0.33
+  },
+  {
+   "where": "div#sp_message_container_1533645",
+   "position": "fixed",
+   "h": 900,
+   "share": 1
+  }
+ ],
+ "navs": [
+  {
+   "where": "div#bannerandheader > header > gu-island > nav.dcr-lypmm",
+   "items": 102,
+   "current": false
+  }
+ ]
+}

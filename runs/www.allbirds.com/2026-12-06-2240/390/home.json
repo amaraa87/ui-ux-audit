@@ -1,0 +1,801 @@
+{
+ "meta": {
+  "url": "https://www.allbirds.com/",
+  "width": 390,
+  "height": 844,
+  "title": "Allbirds: Comfortable, Sustainable Shoes & Apparel",
+  "lang": "en-US",
+  "description": "Allbirds: The world’s most comfortable shoes, flats, and clothing made with natural materials like merino wool and eucalyptus. FREE shipping & returns.",
+  "viewportMeta": "width=device-width,initial-scale=1",
+  "pageHeight": 4627,
+  "scrollWidth": 390,
+  "sideways": false,
+  "motionReduceRule": true,
+  "status": 200,
+  "loadMs": 1999,
+  "consoleErrors": [
+   "Framing 'https://shop.app/' violates the following Content Security Policy directive: \"frame-ancestors 'self' https://shop.app https://shop.com https://admin.sh",
+   "Failed to load resource: the server responded with a status of 403 ()"
+  ],
+  "lcpMs": 984,
+  "cls": 0
+ },
+ "tokens": {
+  "total": 249,
+  "fontSizes": [
+   "--text-xs: .75rem",
+   "--text-sm: .875rem",
+   "--text-base: 1rem",
+   "--text-lg: 1.125rem",
+   "--text-xl: 1.25rem",
+   "--text-2xl: 1.5rem",
+   "--text-3xl: 1.875rem",
+   "--text-4xl: 2.25rem",
+   "--text-fluid-xs: clamp(.7rem,.6627rem + .312vw,.884rem)",
+   "--text-fluid-sm: clamp(.875rem,.7991rem + .5443vw,1.25rem",
+   "--text-fluid-md: clamp(1.0938rem,.9573rem + .8988vw,1.767",
+   "--text-fluid-lg: clamp(1.3672rem,1.1379rem + 1.4323vw,2.4",
+   "--text-fluid-xl: clamp(1.709rem,1.3394rem + 2.2266vw,3.53"
+  ],
+  "colours": [
+   "--tw-gradient-from: rgba(0, 0, 0, 0)",
+   "--tw-gradient-via: rgba(0, 0, 0, 0)",
+   "--tw-gradient-to: rgba(0, 0, 0, 0)",
+   "--tw-ring-offset-color: #fff",
+   "--color-red-500: oklch(63.7% .237 25.331)",
+   "--color-red-600: oklch(57.7% .245 27.325)",
+   "--color-red-700: oklch(50.5% .213 27.518)",
+   "--color-orange-500: oklch(70.5% .213 47.604)",
+   "--color-amber-100: oklch(96.2% .059 95.617)",
+   "--color-amber-800: oklch(47.3% .137 46.201)",
+   "--color-yellow-50: oklch(98.7% .026 102.212)",
+   "--color-yellow-400: oklch(85.2% .199 91.936)",
+   "--color-yellow-500: oklch(79.5% .184 86.047)",
+   "--color-yellow-700: oklch(55.4% .135 66.442)",
+   "--color-yellow-800: oklch(47.6% .114 61.907)",
+   "--color-green-500: oklch(72.3% .219 149.579)",
+   "--color-green-600: oklch(62.7% .194 149.214)",
+   "--color-blue-500: oklch(62.3% .214 259.815)",
+   "--color-blue-600: oklch(54.6% .245 262.881)",
+   "--color-purple-500: oklch(62.7% .265 303.9)",
+   "--color-pink-300: oklch(82.3% .12 346.018)",
+   "--color-gray-100: oklch(96.7% .003 264.542)",
+   "--color-gray-200: oklch(92.8% .006 264.531)",
+   "--color-gray-300: oklch(87.2% .01 258.338)",
+   "--color-gray-400: oklch(70.7% .022 261.325)",
+   "--color-gray-500: oklch(55.1% .027 264.364)",
+   "--color-gray-600: oklch(44.6% .03 256.802)",
+   "--color-gray-700: oklch(37.3% .034 259.733)",
+   "--color-gray-900: oklch(21% .034 264.665)",
+   "--color-neutral-500: oklch(55.6% 0 0)",
+   "--color-neutral-600: oklch(43.9% 0 0)",
+   "--color-neutral-800: oklch(26.9% 0 0)",
+   "--color-neutral-900: oklch(20.5% 0 0)",
+   "--color-black: #212121",
+   "--color-white: #fff",
+   "--color-natural-white: #e0dacf",
+   "--color-natural-white-60: #ece9e2",
+   "--color-natural-white-25: #f5f4f1",
+   "--color-natural-white-60-0.5: #ece9e250",
+   "--color-midnight: #03143b",
+   "--color-charcoal: #52525b",
+   "--color-light-charcoal: #575757",
+   "--color-light-charcoal-0.3: #57575730",
+   "--color-light-charcoal-0.7: #575757b3",
+   "--color-red: #9c0f0f",
+   "--color-stroke: #cdcdcd",
+   "--color-khaki: #443828",
+   "--color-green: #10714e",
+   "--tw-prose-body: oklch(37.3% .034 259.733)",
+   "--tw-prose-headings: oklch(21% .034 264.665)",
+   "--tw-prose-lead: oklch(44.6% .03 256.802)",
+   "--tw-prose-links: oklch(21% .034 264.665)",
+   "--tw-prose-bold: oklch(21% .034 264.665)",
+   "--tw-prose-counters: oklch(55.1% .027 264.364)",
+   "--tw-prose-bullets: oklch(87.2% .01 258.338)",
+   "--tw-prose-hr: oklch(92.8% .006 264.531)",
+   "--tw-prose-quotes: oklch(21% .034 264.665)",
+   "--tw-prose-quote-borders: oklch(92.8% .006 264.531)",
+   "--tw-prose-captions: oklch(55.1% .027 264.364)",
+   "--tw-prose-kbd: oklch(21% .034 264.665)",
+   "--tw-prose-kbd-shadows: oklab(21% -.00316127 -.0338527/.1)",
+   "--tw-prose-code: oklch(21% .034 264.665)",
+   "--tw-prose-pre-code: oklch(92.8% .006 264.531)",
+   "--tw-prose-pre-bg: oklch(27.8% .033 256.848)",
+   "--tw-prose-th-borders: oklch(87.2% .01 258.338)",
+   "--tw-prose-td-borders: oklch(92.8% .006 264.531)",
+   "--tw-prose-invert-body: oklch(87.2% .01 258.338)",
+   "--tw-prose-invert-headings: #fff",
+   "--tw-prose-invert-lead: oklch(70.7% .022 261.325)",
+   "--tw-prose-invert-links: #fff",
+   "--tw-prose-invert-bold: #fff",
+   "--tw-prose-invert-counters: oklch(70.7% .022 261.325)",
+   "--tw-prose-invert-bullets: oklch(44.6% .03 256.802)",
+   "--tw-prose-invert-hr: oklch(37.3% .034 259.733)",
+   "--tw-prose-invert-quotes: oklch(96.7% .003 264.542)",
+   "--tw-prose-invert-quote-borders: oklch(37.3% .034 259.733)",
+   "--tw-prose-invert-captions: oklch(70.7% .022 261.325)",
+   "--tw-prose-invert-kbd: #fff",
+   "--tw-prose-invert-kbd-shadows: #ffffff1a",
+   "--tw-prose-invert-code: #fff",
+   "--tw-prose-invert-pre-code: oklch(87.2% .01 258.338)",
+   "--tw-prose-invert-pre-bg: #00000080",
+   "--tw-prose-invert-th-borders: oklch(44.6% .03 256.802)",
+   "--tw-prose-invert-td-borders: oklch(37.3% .034 259.733)",
+   "--swiper-theme-color: #007aff",
+   "--swiper-preloader-color: #fff",
+   "--ab-qa-ink: #212121",
+   "--ab-qa-muted: #575757",
+   "--ab-qa-badge: #e0dacf",
+   "--ab-qa-divider: #ece9e2",
+   "--ab-qa-border: #cdcdcd"
+  ],
+  "radii": [
+   "--radius-xs: .125rem",
+   "--radius-sm: .25rem",
+   "--radius-md: .375rem",
+   "--radius-lg: .5rem",
+   "--radius-xl: .75rem",
+   "--radius-2xl: 1rem",
+   "--radius-3xl: 1.5rem",
+   "--radius: 20px"
+  ],
+  "spacing": [
+   "--tw-space-y-reverse: 0",
+   "--spacing: .25rem"
+  ],
+  "unreadableSheets": 2
+ },
+ "type": {
+  "textElements": 59,
+  "sizes": [
+   {
+    "value": "12px",
+    "n": 41
+   },
+   {
+    "value": "10px",
+    "n": 6
+   },
+   {
+    "value": "14px",
+    "n": 4
+   },
+   {
+    "value": "30px",
+    "n": 3
+   },
+   {
+    "value": "18px",
+    "n": 3
+   },
+   {
+    "value": "24px",
+    "n": 2
+   }
+  ],
+  "weights": [
+   {
+    "value": "400",
+    "n": 32
+   },
+   {
+    "value": "500",
+    "n": 24
+   },
+   {
+    "value": "700",
+    "n": 3
+   }
+  ],
+  "families": [
+   {
+    "value": "Geograph",
+    "n": 46
+   },
+   {
+    "value": "Akkurat Mono",
+    "n": 10
+   },
+   {
+    "value": "Self Modern",
+    "n": 3
+   }
+  ],
+  "longLines": [],
+  "longLinesTotal": 0,
+  "tightBody": [],
+  "tightBodyTotal": 0
+ },
+ "colour": {
+  "text": [
+   {
+    "value": "#ffffff",
+    "n": 35
+   },
+   {
+    "value": "#000000",
+    "n": 17
+   },
+   {
+    "value": "#212121",
+    "n": 5
+   },
+   {
+    "value": "#9c0f0f",
+    "n": 1
+   },
+   {
+    "value": "#101828",
+    "n": 1
+   }
+  ],
+  "surfaces": [
+   {
+    "value": "#ffffff",
+    "n": 13
+   },
+   {
+    "value": "#212121",
+    "n": 2
+   },
+   {
+    "value": "#000000 @15%",
+    "n": 2
+   },
+   {
+    "value": "#e0dacf",
+    "n": 2
+   },
+   {
+    "value": "#ffffff @95%",
+    "n": 2
+   },
+   {
+    "value": "#222222 @50%",
+    "n": 1
+   }
+  ],
+  "lowContrast": [
+   {
+    "where": "form#contact_form > div.relative.flex > button.btn.btn-outline",
+    "text": "SIGN UP",
+    "ratio": 1,
+    "need": 4.5,
+    "ink": "#212121",
+    "ground": "#212121",
+    "size": "12px"
+   },
+   {
+    "where": "ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > p.z-content.relative",
+    "text": "THE SEASON OF GIVING",
+    "ratio": 1.21,
+    "need": 4.5,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "12px"
+   },
+   {
+    "where": "ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > h1.z-content.relative",
+    "text": "Gifts they'll actually wear.",
+    "ratio": 1.21,
+    "need": 3,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "24px"
+   },
+   {
+    "where": "ul.swiper-wrapper > li.swiper-slide.category-row-item:nth-of-type(1) > span.absolute.inset-0:nth-of-type(2) > h2.category-row-item-title.btn",
+    "text": "NEW ARRIVALS",
+    "ratio": 1.21,
+    "need": 4.5,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "12px"
+   },
+   {
+    "where": "li.swiper-slide.category-row-item:nth-of-type(1) > span.absolute.inset-0:nth-of-type(2) > span.category-row-item-cta-buttons.m-auto > a.category-row-item-cta-button.btn:nth-of-type(1)",
+    "text": "SHOP MEN",
+    "ratio": 1.21,
+    "need": 4.5,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "12px"
+   },
+   {
+    "where": "li.swiper-slide.category-row-item:nth-of-type(1) > span.absolute.inset-0:nth-of-type(2) > span.category-row-item-cta-buttons.m-auto > a.category-row-item-cta-button.btn:nth-of-type(2)",
+    "text": "SHOP WOMEN",
+    "ratio": 1.21,
+    "need": 4.5,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "12px"
+   },
+   {
+    "where": "ul.swiper-wrapper > li.swiper-slide.category-row-item:nth-of-type(2) > span.absolute.inset-0:nth-of-type(2) > h2.category-row-item-title.btn",
+    "text": "MENS",
+    "ratio": 1.21,
+    "need": 4.5,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "12px"
+   },
+   {
+    "where": "li.swiper-slide.category-row-item:nth-of-type(2) > span.absolute.inset-0:nth-of-type(2) > span.category-row-item-cta-buttons.m-auto > a.category-row-item-cta-button.btn",
+    "text": "SHOP MEN",
+    "ratio": 1.21,
+    "need": 4.5,
+    "ink": "#ffffff",
+    "ground": "#ece9e2",
+    "size": "12px"
+   }
+  ],
+  "lowContrastTotal": 8,
+  "textOnImage": [
+   {
+    "where": "div.group.relative:nth-of-type(1) > div.absolute.inset-0 > div.flex.flex-col:nth-of-type(1) > h2.font-serif.select-none",
+    "text": "Terralux™ Collection",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(1) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(1)",
+    "text": "SHOP MEN",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(1) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(2)",
+    "text": "SHOP WOMEN",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(2) > div.absolute.inset-0 > div.flex.flex-col:nth-of-type(1) > h2.font-serif.select-none",
+    "text": "New Arrivals",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(2) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(1)",
+    "text": "SHOP MEN",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(2) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(2)",
+    "text": "SHOP WOMEN",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(3) > div.absolute.inset-0 > div.flex.flex-col:nth-of-type(1) > h2.font-serif.select-none",
+    "text": "All-Weather",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(3) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(1)",
+    "text": "SHOP MEN",
+    "colour": "#ffffff"
+   },
+   {
+    "where": "div.group.relative:nth-of-type(3) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(2)",
+    "text": "SHOP WOMEN",
+    "colour": "#ffffff"
+   }
+  ]
+ },
+ "shape": {
+  "radii": [
+   {
+    "value": "full",
+    "n": 22
+   },
+   {
+    "value": "16px",
+    "n": 5
+   },
+   {
+    "value": "24px",
+    "n": 3
+   },
+   {
+    "value": "12px",
+    "n": 1
+   },
+   {
+    "value": "8px",
+    "n": 1
+   }
+  ],
+  "controlLooks": [
+   {
+    "value": "24px high, radius 0px, pad 0px, no fill, 16px",
+    "n": 3,
+    "example": "\"\" section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1)"
+   },
+   {
+    "value": "60px high, radius 0px, pad 0px, no fill, 18px",
+    "n": 3,
+    "example": "\"HELP +\" div.mb-10.grid:nth-of-type(1) > div.col-span-1:nth-of-type(2) > div.col-span-1.border-neutral-600:nth-of-type(1) > button.flex.w-full"
+   },
+   {
+    "value": "32px high, radius 0px, pad 0px, no fill, 12px",
+    "n": 3,
+    "example": "\"Refund policy\" footer.bg-black.px-5 > div.border-t.border-neutral-500:nth-of-type(3) > div.grid.justify-center > a.cursor-pointer:nth-of-type(1)"
+   },
+   {
+    "value": "33px high, radius full, pad 16px, #ffffff, 12px",
+    "n": 2,
+    "example": "\"SHOP MEN\" li.swiper-slide.text-white > div.pointer-events-none.absolute > div.z-content.pointer-events-auto > a.btn.btn-primary:nth-of-type(1)"
+   },
+   {
+    "value": "36px high, radius 0px, pad 12px, #ffffff, 16px",
+    "n": 2,
+    "example": "\"ADD\" div.swiper-wrapper > div.swiper-slide.swiper-slide-active:nth-of-type(4) > div.group.relative > button.ab-qa-bar.ab-qa-bar--home"
+   },
+   {
+    "value": "16px high, radius 0px, pad 0px, no fill, 12px",
+    "n": 2,
+    "example": "\"Privacy policy\" footer.bg-black.px-5 > div.border-t.border-neutral-500:nth-of-type(3) > div.grid.justify-center > a.cursor-pointer:nth-of-type(2)"
+   },
+   {
+    "value": "131px high, radius 0px, pad 0px, no fill, 16px",
+    "n": 2,
+    "example": "\"US\" div > div.mt-3.flex > div.mt-4.flex:nth-of-type(1) > button:nth-of-type(1)"
+   },
+   {
+    "value": "24px high, radius 6px, pad 0px, no fill, 16px",
+    "n": 1,
+    "example": "\"Open main menu\" div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex"
+   },
+   {
+    "value": "22px high, radius 0px, pad 0px, no fill, 14px",
+    "n": 1,
+    "example": "\"BEST SELLERS\" div.relative.my-10 > div.mb-6.flex:nth-of-type(1) > div.scrollbar-hidden.relative:nth-of-type(1) > button.transition-border-color.pointer-events-auto"
+   },
+   {
+    "value": "31px high, radius full, pad 16px, no fill, 12px",
+    "n": 1,
+    "example": "\"SIGN UP\" form#contact_form > div.relative.flex > button.btn.btn-outline"
+   },
+   {
+    "value": "48px high, radius 0px, pad 0px, no fill, 16px",
+    "n": 1,
+    "example": "\"Close\" div.fixed.inset-0 > div.flex.min-h-screen > div.relative.inline-flex:nth-of-type(2) > button.z-content.absolute"
+   }
+  ]
+ },
+ "targets": {
+  "checked": true,
+  "small": [
+   {
+    "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1)",
+    "label": "",
+    "w": 24,
+    "h": 24,
+    "belowAA": false
+   },
+   {
+    "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2)",
+    "label": "",
+    "w": 24,
+    "h": 24,
+    "belowAA": false
+   },
+   {
+    "where": "div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex",
+    "label": "Open main menu",
+    "w": 24,
+    "h": 24,
+    "belowAA": false
+   },
+   {
+    "where": "div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.absolute.inset-0:nth-of-type(2) > a.flex.items-center",
+    "label": "",
+    "w": 74,
+    "h": 24,
+    "belowAA": false
+   },
+   {
+    "where": "div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(3) > a",
+    "label": "Search",
+    "w": 24,
+    "h": 24,
+    "belowAA": false
+   },
+   {
+    "where": "div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(3) > div.relative > button.relative.flex",
+    "label": "0",
+    "w": 24,
+    "h": 24,
+    "belowAA": false
+   },
+   {
+    "where": "li.swiper-slide.text-white > div.pointer-events-none.absolute > div.z-content.pointer-events-auto > a.btn.btn-primary:nth-of-type(1)",
+    "label": "SHOP MEN",
+    "w": 122,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "li.swiper-slide.text-white > div.pointer-events-none.absolute > div.z-content.pointer-events-auto > a.btn.btn-primary:nth-of-type(2)",
+    "label": "SHOP WOMEN",
+    "w": 122,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "li.swiper-slide.category-row-item:nth-of-type(1) > span.absolute.inset-0:nth-of-type(2) > span.category-row-item-cta-buttons.m-auto > a.category-row-item-cta-button.btn:nth-of-type(1)",
+    "label": "SHOP MEN",
+    "w": 122,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "li.swiper-slide.category-row-item:nth-of-type(1) > span.absolute.inset-0:nth-of-type(2) > span.category-row-item-cta-buttons.m-auto > a.category-row-item-cta-button.btn:nth-of-type(2)",
+    "label": "SHOP WOMEN",
+    "w": 122,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "li.swiper-slide.category-row-item:nth-of-type(2) > span.absolute.inset-0:nth-of-type(2) > span.category-row-item-cta-buttons.m-auto > a.category-row-item-cta-button.btn",
+    "label": "SHOP MEN",
+    "w": 100,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.relative.my-10 > div.mb-6.flex:nth-of-type(1) > div.scrollbar-hidden.relative:nth-of-type(1) > button.transition-border-color.pointer-events-auto",
+    "label": "BEST SELLERS",
+    "w": 113,
+    "h": 22,
+    "belowAA": true
+   },
+   {
+    "where": "div.swiper-wrapper > div.swiper-slide.swiper-slide-active:nth-of-type(4) > div.group.relative > button.ab-qa-bar.ab-qa-bar--home",
+    "label": "ADD",
+    "w": 290,
+    "h": 36,
+    "belowAA": false
+   },
+   {
+    "where": "div.swiper-wrapper > div.swiper-slide.swiper-slide-next:nth-of-type(5) > div.group.relative > button.ab-qa-bar.ab-qa-bar--home",
+    "label": "ADD",
+    "w": 290,
+    "h": 36,
+    "belowAA": false
+   },
+   {
+    "where": "div.group.relative:nth-of-type(1) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(1)",
+    "label": "SHOP MEN",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.group.relative:nth-of-type(1) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(2)",
+    "label": "SHOP WOMEN",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.group.relative:nth-of-type(2) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(1)",
+    "label": "SHOP MEN",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.group.relative:nth-of-type(2) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(2)",
+    "label": "SHOP WOMEN",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.group.relative:nth-of-type(3) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(1)",
+    "label": "SHOP MEN",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "div.group.relative:nth-of-type(3) > div.absolute.inset-0 > div.absolute.right-2\\.5:nth-of-type(2) > a.btn.btn-outline-white:nth-of-type(2)",
+    "label": "SHOP WOMEN",
+    "w": 170,
+    "h": 33,
+    "belowAA": false
+   },
+   {
+    "where": "form#contact_form > div.relative.flex > button.btn.btn-outline",
+    "label": "SIGN UP",
+    "w": 82,
+    "h": 31,
+    "belowAA": false
+   },
+   {
+    "where": "input#Email",
+    "label": "",
+    "w": 350,
+    "h": 42,
+    "belowAA": false
+   },
+   {
+    "where": "div.mb-10.grid:nth-of-type(1) > div.mb-10.flex:nth-of-type(3) > div.flex.justify-center > a.social-icon:nth-of-type(1)",
+    "label": "Instagram",
+    "w": 42,
+    "h": 42,
+    "belowAA": false
+   },
+   {
+    "where": "div.mb-10.grid:nth-of-type(1) > div.mb-10.flex:nth-of-type(3) > div.flex.justify-center > a.social-icon:nth-of-type(2)",
+    "label": "Pinterest",
+    "w": 42,
+    "h": 42,
+    "belowAA": false
+   },
+   {
+    "where": "div.mb-10.grid:nth-of-type(1) > div.mb-10.flex:nth-of-type(3) > div.flex.justify-center > a.social-icon:nth-of-type(3)",
+    "label": "Facebook",
+    "w": 42,
+    "h": 42,
+    "belowAA": false
+   }
+  ],
+  "smallTotal": 35,
+  "belowAATotal": 4
+ },
+ "names": {
+  "unnamed": [
+   {
+    "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1)",
+    "tag": "button"
+   },
+   {
+    "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2)",
+    "tag": "button"
+   }
+  ],
+  "unnamedTotal": 2,
+  "vagueLinks": [],
+  "vagueLinksTotal": 0
+ },
+ "headings": {
+  "h1": 1,
+  "skips": [],
+  "outline": [
+   {
+    "level": 1,
+    "text": "Gifts they'll actually wear.",
+    "size": "24px"
+   },
+   {
+    "level": 2,
+    "text": "NEW ARRIVALS",
+    "size": "12px"
+   },
+   {
+    "level": 2,
+    "text": "MENS",
+    "size": "12px"
+   },
+   {
+    "level": 2,
+    "text": "Terralux™ Collection",
+    "size": "30px"
+   },
+   {
+    "level": 2,
+    "text": "New Arrivals",
+    "size": "30px"
+   },
+   {
+    "level": 2,
+    "text": "All-Weather",
+    "size": "30px"
+   },
+   {
+    "level": 3,
+    "text": "FOLLOW THE FLOCK",
+    "size": "12px"
+   },
+   {
+    "level": 3,
+    "text": "Where are we shipping to?",
+    "size": "24px"
+   }
+  ]
+ },
+ "forms": [
+  {
+   "where": "form#contact_form",
+   "fields": 1,
+   "unlabelled": [
+    "input#Email (placeholder only: \"Email Address\")"
+   ],
+   "noAutocomplete": [
+    "contact[email]"
+   ],
+   "under16px": [],
+   "requiredMarked": 1,
+   "submit": [
+    "SIGN UP"
+   ],
+   "rows": [
+    {
+     "where": "input#Email",
+     "type": "email",
+     "name": "contact[email]",
+     "label": "",
+     "placeholder": "Email Address",
+     "required": true,
+     "autocomplete": "",
+     "inputmode": "",
+     "fontSize": "16px",
+     "height": 42
+    }
+   ]
+  },
+  {
+   "where": "(no form element)",
+   "fields": 1,
+   "unlabelled": [],
+   "noAutocomplete": [],
+   "under16px": [],
+   "requiredMarked": 0,
+   "submit": [],
+   "rows": [
+    {
+     "where": "select#country-selector",
+     "type": "select-one",
+     "name": "",
+     "label": "(aria) Select country",
+     "placeholder": "",
+     "required": false,
+     "autocomplete": "",
+     "inputmode": "",
+     "fontSize": "16px",
+     "height": 32
+    }
+   ]
+  }
+ ],
+ "images": {
+  "total": 11,
+  "noAlt": [],
+  "noAltTotal": 0,
+  "noSize": 0,
+  "oversized": [],
+  "ratios": [
+   "0.56",
+   "0.77",
+   "1.00",
+   "0.70",
+   "1.33"
+  ]
+ },
+ "fixed": [
+  {
+   "where": "section#shopify-section-sections--16476871000144__global-banner",
+   "position": "sticky",
+   "h": 46,
+   "share": 0.05
+  },
+  {
+   "where": "header#shopify-section-sections--16476871000144__header > div > nav.relative > div.header-mobile-menu.pointer-events-none:nth-of-type(3)",
+   "position": "fixed",
+   "h": 798,
+   "share": 0.95
+  },
+  {
+   "where": "div#shopify-section-sections--16476870967376__geofencing > div.section-sections--16476870967376__geofencing > div.fixed.inset-0",
+   "position": "fixed",
+   "h": 844,
+   "share": 1
+  },
+  {
+   "where": "div.section-sections--16476870967376__geofencing > div.fixed.inset-0 > div.flex.min-h-screen > div.bg-opacity-90.fixed:nth-of-type(1)",
+   "position": "fixed",
+   "h": 844,
+   "share": 1
+  }
+ ],
+ "navs": []
+}
