@@ -36,13 +36,14 @@ counting. They apply to any site; a rule's "fits" line says which site types and
 4. **Write findings** in the house style below, rank them, and write the report with the template in
    `references/method.md` section 6. Save it where the user asked, or print it.
 
-**Reviewable runs.** This skill lives in a project with a harness (the folder above this one, with `harness/`
-and `package.json`). When the user wants the audit kept for review or scoring, measure with
-`npm run audit -- <url> [more urls]` from that folder instead of step 2: it writes `runs/<host>/<date>/` with
-the measurements, screenshots, a `findings.json` of measured findings and a drafted `report.md`. Add your
-judgement findings to the `findings` array in `findings.json` with ids `J01`, `J02`... and `"origin": "judgement"`
-(same fields: severity, category, rule, title, where, evidence, fix), then run `npm run report -- runs/<host>/<date>`
-to re-render `report.md`. The owner marks findings in `npm run review`; `npm run score` turns the marks into
+**Reviewable runs.** This skill lives in a project with a harness at `~/Documents/me/ui-ux-audit` (`harness/`,
+`package.json`). When the user wants the audit kept for review or scoring, measure with
+`cd ~/Documents/me/ui-ux-audit && npm run audit -- <url> [more urls]` instead of step 2: it writes
+`runs/<host>/<date>/` with the measurements, screenshots, a `findings.json` of measured findings and a drafted
+`report.md`. Add your judgement findings to the `findings` array in `findings.json` with ids `J01`, `J02`... and
+`"origin": "judgement"`, with the same fields as the measured ones: severity, category, rule, title, where,
+evidence, fix, and `source` (one link; left empty, it is filled from the rule id for rule-file, `wcag-*` and
+`rams-*` ids). Then run `npm run report -- runs/<host>/<date>` to re-render `report.md`. The owner marks findings in `npm run review`; `npm run score` turns the marks into
 precision per rule.
 
 ## Finding style

@@ -20,10 +20,14 @@ A change counts as better when the same sites score higher than before.
    old marks still match because ids are `<check>:<page>`. Re-run the audit itself when the collector changed.
    Score again and compare.
 
-For the skill's instructions and description, the five cases in `skill/evals/` follow the skill-creator format:
-ask Claude to "improve the ui-ux-audit skill with skill-creator using its evals", or run
-`claude plugin eval . --allow-tools Write,Edit,Bash` from `skill/` (real, billed model runs). Turn repeated
-review notes into new graders there.
+For the skill's instructions and description, the five cases in `skill/evals/` follow the skill-creator format.
+The path that works: ask Claude to "improve the ui-ux-audit skill with skill-creator using its evals". It runs
+each case with the skill and without it (or with the old version), grades the graders, and opens a viewer to
+compare. Turn repeated review notes into new graders there.
+
+`claude plugin eval` (checked on Claude Code 2.1.337) finds and parses these cases from `skill/`, but it expects
+a plugin. It may not load a bare skill folder like this one as the skill under test, and that was not
+confirmed with a paid run, so use the skill-creator path until someone checks it.
 
 ## How to add a rule
 

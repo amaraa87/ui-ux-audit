@@ -18,6 +18,15 @@ why does https://example.com convert badly?
 It opens the pages read-only (no form sends, no sign-ins), measures them at 1280 and 390 px, walks the rule
 files and writes the report.
 
+## Setup
+
+Node 20 or later, then:
+
+```bash
+npm install
+npx playwright install chromium   # optional: without it, the harness uses your installed Google Chrome
+```
+
 ## Run the harness on other websites
 
 ```bash
@@ -56,12 +65,14 @@ npm run score
 ```
 
 Prints precision per rule (correct / (correct + wrong)), the rules that are wrong most often with your notes,
-precision per run, and the missed list. Those lines are what to fix next: see [IMPROVING.md](IMPROVING.md).
+precision per run, and the missed list. Marks on findings a run no longer produces (after a check was fixed
+and the run re-drafted) are left out, so a fix shows up as better precision. Those lines are what to fix next: see [IMPROVING.md](IMPROVING.md).
 
 ## Tests
 
-`npm test` checks the robots, feedback and score logic, and runs the collector on the local pages in
-`test/fixtures/` so known collector bugs stay fixed.
+`npm test` checks the robots, feedback and score logic, runs the harness and the review page against a local
+test server, and runs the collector on the pages in `test/fixtures/` so known bugs stay fixed. It opens no
+outside site.
 
 ## Layout
 
