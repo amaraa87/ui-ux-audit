@@ -1,0 +1,5 @@
+backup-original/
+node_modules/
+runs/**/shots/
+ui-ux-audit-workspace/
+.DS_Store

@@ -1,0 +1,246 @@
+// Measures the page that is open, at the current window width, the way a UI audit counts it.
+// Read-only: it clicks nothing, types nothing and sends nothing.
+//
+// The file is one function expression, so it runs anywhere a page can evaluate code:
+//   Playwright MCP:  browser_evaluate with function = the contents of this file
+//   Node Playwright: await page.evaluate(`(${fs.readFileSync("collect.js", "utf8")})()`)
+//   DevTools:        paste it, then call the result: (<paste>)()
+// It returns plain JSON. scripts/audit-pages.mjs runs it over many pages and widths.
+() => {
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const cs = (el, p) => getComputedStyle(el, p);
+  // Drawn for a sighted visitor: not hidden, not inert or aria-hidden (an embedded preview), not a 1 px
+  // screen-reader-only label, and not parked off-screen (a skip link before it is focused).
+  const visible = (el) => {
+    const s = cs(el);
+    if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false;
+    if (el.closest('[inert], [aria-hidden="true"]')) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1) return false;
+    // A fixed element's box is relative to the window, so the scroll offset does not apply to it.
+    const [dy, dx] = s.position === "fixed" ? [0, 0] : [scrollY, scrollX];
+    return r.bottom + dy > 0 && r.right + dx > 0;
+  };
+  // A short selector a reader can paste into DevTools: tag#id, or tag.class chain under the nearest id.
+  const sel = (el) => {
+    const part = (e) => {
+      if (e.id) return `${e.tagName.toLowerCase()}#${CSS.escape(e.id)}`;
+      const cls = [...e.classList].filter((c) => !/[:[\]/]/.test(c)).slice(0, 2).map((c) => "." + CSS.escape(c)).join("");
+      const sib = e.parentElement ? [...e.parentElement.children].filter((x) => x.tagName === e.tagName) : [];
+      return e.tagName.toLowerCase() + cls + (sib.length > 1 ? `:nth-of-type(${sib.indexOf(e) + 1})` : "");
+    };
+    const path = [];
+    for (let e = el; e && e.nodeType === 1 && path.length < 4; e = e.parentElement) {
+      path.unshift(part(e));
+      if (e.id || e === document.body) break;
+    }
+    return path.join(" > ");
+  };
+  const text = (el, n = 40) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
+  const sorted = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]).map(([value, n]) => ({ value, n }));
+
+  // Colours: computed values may be rgb(), oklab(), color(srgb ...). Paint one pixel to normalise them.
+  const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+  const memo = new Map();
+  const rgba = (c) => {
+    if (memo.has(c)) return memo.get(c);
+    let out;
+    const m = c.match(/^rgba?\(([^)]+)\)$/);
+    if (m) {
+      const p = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+      out = [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]];
+    } else {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = "rgba(0,0,0,0)";
+      ctx.fillStyle = c;
+      ctx.fillRect(0, 0, 1, 1);
+      const d = ctx.getImageData(0, 0, 1, 1).data;
+      out = [d[0], d[1], d[2], d[3] / 255];
+    }
+    memo.set(c, out);
+    return out;
+  };
+  const hex = (c) => "#" + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+  const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const ratio = (a, b) => {
+    const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+  const over = (top, under) => [0, 1, 2].map((i) => top[3] * top[i] + (1 - top[3]) * under[i]).concat(1);
+  // The colour behind an element: see-through layers flattened down to the first solid one.
+  // A background picture or gradient makes the answer unknown; such text is listed apart, not judged.
+  const ground = (el) => {
+    const layers = [];
+    for (let e = el; e; e = e.parentElement) {
+      const s = cs(e);
+      if (s.backgroundImage !== "none") return { image: true };
+      // A photo laid under the content: an absolutely placed img/video/picture sibling that covers the text.
+      const r = el.getBoundingClientRect();
+      const photo = [...e.children].some((c) => c !== el && !c.contains(el) && (/^(IMG|VIDEO|PICTURE)$/.test(c.tagName) || c.querySelector?.("img, video")) && cs(c).position === "absolute" && (({ left, top, right, bottom }) => left <= r.left + 1 && top <= r.top + 1 && right >= r.right - 1 && bottom >= r.bottom - 1)(c.getBoundingClientRect()));
+      if (photo) return { image: true };
+      const c = rgba(s.backgroundColor);
+      if (c[3] > 0) layers.push(c);
+      if (c[3] >= 0.999) break;
+    }
+    return { rgb: layers.reduceRight((under, top) => over(top, under), [255, 255, 255, 1]) };
+  };
+
+  // What the system defines: custom properties declared in same-origin style sheets.
+  const tokens = { total: 0, fontSizes: [], colours: [], radii: [], spacing: [], unreadableSheets: 0 };
+  const rootStyle = cs(document.documentElement);
+  const seenTok = new Set();
+  const walk = (rules) => {
+    for (const r of rules) {
+      if (r.cssRules) walk(r.cssRules);
+      if (!r.style) continue;
+      for (const prop of r.style) {
+        if (!prop.startsWith("--") || seenTok.has(prop)) continue;
+        seenTok.add(prop);
+        const v = (rootStyle.getPropertyValue(prop) || r.style.getPropertyValue(prop)).trim();
+        const entry = `${prop}: ${v.slice(0, 40)}`;
+        if (/^(#[0-9a-f]{3,8}|rgba?\(|hsla?\(|oklch\(|oklab\(|color\()/i.test(v)) tokens.colours.push(entry);
+        else if (/(font|text)[-_]?(size|xs|sm|base|lg|xl)|--text-/i.test(prop) && /(px|rem|em|clamp)/.test(v)) tokens.fontSizes.push(entry);
+        else if (/radius|rounded/i.test(prop)) tokens.radii.push(entry);
+        else if (/space|spacing|gap|gutter/i.test(prop)) tokens.spacing.push(entry);
+      }
+    }
+  };
+  for (const sheet of document.styleSheets) {
+    try { walk(sheet.cssRules); } catch { tokens.unreadableSheets++; }
+  }
+  tokens.total = seenTok.size;
+
+  const sizes = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
+  const lowContrast = [], textOnImage = [], longLines = [], tightBody = [];
+  let textNodes = 0;
+  const all = [...document.body.querySelectorAll("*")].filter((el) => !el.closest("svg, noscript, template") && visible(el));
+  for (const el of all) {
+    const s = cs(el);
+    const bg = rgba(s.backgroundColor);
+    if (bg[3] > 0) count(surfaces, hex(bg) + (bg[3] < 1 ? ` @${Math.round(bg[3] * 100)}%` : ""));
+    const rad = s.borderTopLeftRadius;
+    if (rad !== "0px" && (bg[3] > 0 || s.borderTopWidth !== "0px" || el.tagName === "IMG")) count(radii, parseFloat(rad) >= 999 ? "full" : rad);
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own) continue;
+    textNodes++;
+    const px = parseFloat(s.fontSize);
+    count(sizes, `${Math.round(px * 10) / 10}px`);
+    count(weights, s.fontWeight);
+    count(families, s.fontFamily.split(",")[0].replace(/["']/g, "").trim());
+    const ink = rgba(s.color);
+    count(inks, hex(ink));
+    const g = ground(el);
+    const large = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700);
+    if (g.image) {
+      if (textOnImage.length < 15) textOnImage.push({ where: sel(el), text: text(el, 30), colour: hex(ink) });
+    } else {
+      const r = ratio(over(ink, g.rgb), g.rgb);
+      if (r < (large ? 3 : 4.5)) lowContrast.push({ where: sel(el), text: text(el, 30), ratio: +r.toFixed(2), need: large ? 3 : 4.5, ink: hex(ink), ground: hex(g.rgb), size: s.fontSize });
+    }
+    // Reading comfort on long paragraphs: characters per line and line height.
+    if (el.tagName === "P" && text(el, 2000).length > 160) {
+      const lh = s.lineHeight === "normal" ? px * 1.2 : parseFloat(s.lineHeight);
+      const lines = Math.max(1, Math.round(el.getBoundingClientRect().height / lh));
+      const cpl = Math.round(text(el, 5000).length / lines);
+      if (cpl > 80 && longLines.length < 10) longLines.push({ where: sel(el), charsPerLine: cpl });
+      if (lh / px < 1.4 && tightBody.length < 10) tightBody.push({ where: sel(el), lineHeight: +(lh / px).toFixed(2) });
+    }
+  }
+
+  // Controls: every distinct button look, and tap targets on narrow screens.
+  const tappables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [tabindex]:not([tabindex="-1"])')].filter(visible);
+  const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [];
+  for (const el of tappables) {
+    const s = cs(el);
+    const r = el.getBoundingClientRect();
+    const isButtonLike = el.tagName === "BUTTON" || el.getAttribute("role") === "button" || (el.tagName === "A" && rgba(s.backgroundColor)[3] > 0) || ["submit", "button"].includes(el.type);
+    if (isButtonLike) {
+      const look = `${Math.round(r.height)}px high, radius ${parseFloat(s.borderTopLeftRadius) >= 999 ? "full" : s.borderTopLeftRadius}, pad ${s.paddingLeft}, ${rgba(s.backgroundColor)[3] ? hex(rgba(s.backgroundColor)) : "no fill"}, ${s.fontSize}`;
+      count(controlLooks, look);
+      if (!lookExample.has(look)) lookExample.set(look, `"${text(el, 24) || el.getAttribute("aria-label") || ""}" ${sel(el)}`);
+    }
+    // A link inside running text is exempt (WCAG 2.5.8). A ::before/::after laid absolutely past the edges
+    // widens the hit area; its offsets start inside the border.
+    const inSentence = el.tagName === "A" && !!el.closest("p");
+    const reach = (side) => Math.max(0, ...["::before", "::after"].map((p) => cs(el, p)).filter((p) => p.content !== "none" && p.position === "absolute").map((p) => (-parseFloat(p[side]) || 0) - parseFloat(s[`border${side[0].toUpperCase()}${side.slice(1)}Width`])));
+    const tw = r.width + reach("left") + reach("right"), th = r.height + reach("top") + reach("bottom");
+    if (W <= 480 && !inSentence && (tw < 44 || th < 44)) {
+      small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
+    }
+    const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.value || "").trim();
+    if (!name && !["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) unnamed.push({ where: sel(el), tag: el.tagName.toLowerCase() });
+    if (el.tagName === "A" && /^(click here|here|read more|more|learn more|details|link|энд дарна уу|дэлгэрэнгүй|цааш унших)$/i.test(name)) vague.push({ where: sel(el), text: name, href: el.getAttribute("href") });
+  }
+
+  // Headings: order, skipped levels, main heading count.
+  const heads = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].filter(visible).map((h) => ({ level: +(h.getAttribute("aria-level") || h.tagName[1]), text: text(h, 50), size: cs(h).fontSize }));
+  const skips = [];
+  heads.forEach((h, i) => { if (i && h.level > heads[i - 1].level + 1) skips.push(`h${heads[i - 1].level} -> h${h.level} at "${h.text}"`); });
+
+  // Forms: label coverage, placeholder-only fields, field purpose hints.
+  const forms = [...document.querySelectorAll("form")].concat(document.querySelector("input, select, textarea") && !document.querySelector("form") ? [document.body] : []);
+  const formReport = forms.map((f) => {
+    const fields = [...f.querySelectorAll("input, select, textarea")].filter((x) => !["hidden", "submit", "button", "reset", "image"].includes(x.type) && visible(x));
+    const rows = fields.map((x) => {
+      const lab = (x.id && document.querySelector(`label[for="${CSS.escape(x.id)}"]`)) || x.closest("label");
+      const aria = x.getAttribute("aria-label") || (x.getAttribute("aria-labelledby") && document.getElementById(x.getAttribute("aria-labelledby").split(" ")[0])?.textContent);
+      return {
+        where: sel(x), type: x.type || x.tagName.toLowerCase(), name: x.name || "",
+        // The label's own words, without the options of a select it wraps.
+        label: lab ? (() => { const c = lab.cloneNode(true); c.querySelectorAll("input, select, textarea").forEach((n) => n.remove()); return c.textContent.replace(/\s+/g, " ").trim().slice(0, 40); })() : aria ? `(aria) ${String(aria).slice(0, 40)}` : "",
+        placeholder: x.placeholder || "", required: x.required || x.getAttribute("aria-required") === "true",
+        autocomplete: x.getAttribute("autocomplete") || "", inputmode: x.getAttribute("inputmode") || "",
+        fontSize: cs(x).fontSize, height: Math.round(x.getBoundingClientRect().height),
+      };
+    });
+    return {
+      where: f === document.body ? "(no form element)" : sel(f), fields: rows.length,
+      unlabelled: rows.filter((r) => !r.label).map((r) => r.where + (r.placeholder ? ` (placeholder only: "${r.placeholder}")` : "")),
+      noAutocomplete: rows.filter((r) => ["email", "tel", "text"].includes(r.type) && !r.autocomplete).map((r) => r.name || r.where),
+      under16px: rows.filter((r) => parseFloat(r.fontSize) < 16).map((r) => `${r.name || r.where} ${r.fontSize}`),
+      requiredMarked: rows.filter((r) => r.required).length,
+      submit: [...f.querySelectorAll('button, input[type=submit]')].filter(visible).map((b) => text(b, 30) || b.value),
+      rows,
+    };
+  });
+
+  // Pictures: alt text, reserved size, oversized files.
+  const imgs = [...document.images].filter(visible);
+  const images = {
+    total: imgs.length,
+    noAlt: imgs.filter((i) => !i.hasAttribute("alt")).map((i) => sel(i)).slice(0, 15),
+    noSize: imgs.filter((i) => !(i.getAttribute("width") && i.getAttribute("height")) && cs(i).aspectRatio === "auto").length,
+    oversized: imgs.filter((i) => i.naturalWidth > 2.5 * i.getBoundingClientRect().width * devicePixelRatio && i.naturalWidth > 800).map((i) => `${sel(i)} ${i.naturalWidth}px drawn at ${Math.round(i.getBoundingClientRect().width)}px`).slice(0, 10),
+    ratios: [...new Set(imgs.filter((i) => i.getBoundingClientRect().width > 120).map((i) => { const r = i.getBoundingClientRect(); return (r.width / r.height).toFixed(2); }))],
+  };
+
+  // Fixed and sticky bars: how much of the screen they take.
+  const fixed = all.filter((el) => ["fixed", "sticky"].includes(cs(el).position)).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { where: sel(el), position: cs(el).position, h: Math.round(r.height), share: +((r.height * Math.min(r.width, W)) / (W * H)).toFixed(2) };
+  }).filter((x) => x.h > 0);
+
+  const navs = [...document.querySelectorAll("nav, [role=navigation]")].filter(visible).map((n) => ({ where: sel(n), items: n.querySelectorAll("a[href], button").length, current: !!n.querySelector("[aria-current]") }));
+  const meta = {
+    url: location.href, width: W, height: H, title: document.title, lang: document.documentElement.lang || "",
+    description: document.querySelector('meta[name="description"]')?.content || "",
+    viewportMeta: document.querySelector('meta[name="viewport"]')?.content || "",
+    pageHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth,
+    sideways: document.documentElement.scrollWidth > W + 1,
+    motionReduceRule: [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText)); } catch { return false; } }),
+  };
+
+  return {
+    meta, tokens,
+    type: { textElements: textNodes, sizes: sorted(sizes), weights: sorted(weights), families: sorted(families), longLines, tightBody },
+    colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage },
+    shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
+    targets: { checked: W <= 480, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },
+    names: { unnamed: unnamed.slice(0, 15), vagueLinks: vague.slice(0, 15) },
+    headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
+    forms: formReport, images, fixed, navs,
+  };
+}
