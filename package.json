@@ -8,7 +8,10 @@
     "report": "node harness/draft.mjs",
     "review": "node harness/review.mjs",
     "score": "node harness/score.mjs",
-    "test": "node harness/test.mjs && node test/collector.mjs",
+    "test": "node harness/test.mjs && node test/harness.mjs && node test/collector.mjs",
     "rules": "python3 skill/scripts/build-rules.py"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }

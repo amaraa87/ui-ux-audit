@@ -42,12 +42,23 @@
 let runs = [];
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+// Saves one mark and returns the saved line, or null. Only the marked card is updated afterwards, so notes typed
+// on other cards and not yet saved stay where they are.
 const post = async (body) => {
-  const r = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-  const out = await r.json();
-  $("#status").textContent = r.ok ? `Saved: ${out.verdict} ${out.verdict === "missed" ? "" : out.id}` : `Not saved: ${out.error}`;
-  if (r.ok) await load($("#run").value);
+  try {
+    const r = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const out = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+    if (!r.ok) throw new Error(out.error || `HTTP ${r.status}`);
+    $("#status").style.color = "#1a7f37";
+    $("#status").textContent = `Saved: ${out.verdict} ${out.verdict === "missed" ? "" : out.id}`;
+    return out;
+  } catch (e) {
+    $("#status").style.color = "#cf222e";
+    $("#status").textContent = `Not saved: ${e.message}`;
+    return null;
+  }
 };
+const current = () => runs.find((r) => r.run === $("#run").value);
 function render() {
   const run = runs.find((r) => r.run === $("#run").value);
   if (!run) { $("#list").innerHTML = "<p>No runs yet. Run <code>npm run audit -- &lt;url&gt;</code> first.</p>"; return; }
@@ -76,14 +87,22 @@ async function load(keep) {
   render();
 }
 $("#run").addEventListener("change", render);
-$("#list").addEventListener("click", (e) => {
+$("#list").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-v]");
   if (!b) return;
   const card = b.closest(".card");
-  post({ run: $("#run").value, id: card.dataset.id, rule: card.dataset.rule, verdict: b.dataset.v, note: card.querySelector("input").value });
+  const saved = await post({ run: $("#run").value, id: card.dataset.id, rule: card.dataset.rule, verdict: b.dataset.v, note: card.querySelector("input").value });
+  if (!saved) return;
+  current().verdicts[saved.id] = saved;
+  card.classList.remove("correct", "wrong");
+  card.classList.add(saved.verdict);
+  card.querySelectorAll("button[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === saved.verdict)));
 });
-$("#missed-add").addEventListener("click", () => {
-  post({ run: $("#run").value, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
+$("#missed-add").addEventListener("click", async () => {
+  const saved = await post({ run: $("#run").value, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
+  if (!saved) return; // keep what was typed so it can be fixed and sent again
+  current().missed.push(saved);
+  $("#missed-list").insertAdjacentHTML("beforeend", `<li>${saved.rule ? `[${esc(saved.rule)}] ` : ""}${esc(saved.note)}</li>`);
   $("#missed-note").value = ""; $("#missed-rule").value = "";
 });
 load();

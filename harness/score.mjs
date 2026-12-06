@@ -1,12 +1,17 @@
 // npm run score: precision per rule from feedback.jsonl, the rules that fire wrongly most, and "missed" notes.
-import { FEEDBACK, readJsonl, latestVerdicts, score, listRuns } from "./lib.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { FEEDBACK, RUNS, readJsonl, latestVerdicts, keepCurrent, score, listRuns } from "./lib.mjs";
 
-const verdicts = latestVerdicts(readJsonl(FEEDBACK));
+const idsByRun = new Map(listRuns().map((r) => [r, new Set(JSON.parse(fs.readFileSync(path.join(RUNS, r, "findings.json"), "utf8")).findings.map((f) => f.id))]));
+const all = latestVerdicts(readJsonl(FEEDBACK));
+const verdicts = keepCurrent(all, idsByRun);
 if (!verdicts.length) {
   console.log(`No feedback yet. Run \`npm run review\` and mark some findings (runs: ${listRuns().length}).`);
   process.exit(0);
 }
 const s = score(verdicts);
+if (all.length > verdicts.length) console.log(`(${all.length - verdicts.length} marks are on findings the runs no longer produce; left out.)\n`);
 const pct = (p) => (Number.isNaN(p) ? "-" : `${Math.round(p * 100)}%`);
 const table = (head, rows) => [`| ${head.join(" | ")} |`, `|${head.map(() => "---").join("|")}|`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n");
 

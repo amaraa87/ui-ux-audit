@@ -30,7 +30,10 @@ export const ruleInfo = (id) => {
   const r = RULES.get(id);
   if (r) return { title: r.title.en, source: bestSource(id, r.sources) };
   const o = OTHER[id];
-  return o ? { title: o[0], source: o[1] } : { title: id, source: "" };
+  if (o) return { title: o[0], source: o[1] };
+  if (/^rams-\d+$/.test(id)) return { title: `Dieter Rams, principle ${id.slice(5)}`, source: "https://www.vitsoe.com/us/about/good-design" };
+  if (/^wcag-/.test(id)) return { title: `WCAG 2.2 ${id.slice(5)}`, source: "https://www.w3.org/WAI/WCAG22/quickref/" };
+  return { title: id, source: "" };
 };
 
 const list = (xs, n = 3) => xs.slice(0, n).join("; ") + (xs.length > n ? `; and ${xs.length - n} more` : "");
@@ -96,23 +99,24 @@ const CHECKS = [
   }],
   ["img-alt", (d) => {
     const i = d[1280]?.images;
-    if (!i?.noAlt.length) return null;
+    const total = i?.noAltTotal ?? i?.noAlt.length;
+    if (!total) return null;
     return { severity: "medium", category: "Pictures", rule: "accessibility.meaningful-images-have-text",
-      title: `Pictures: ${i.noAlt.length} of ${i.total} pictures have no alt attribute. Every picture needs one (empty for decoration).`,
+      title: `Pictures: ${total} of ${i.total} pictures have no alt attribute. Every picture needs one (empty for decoration).`,
       where: list(i.noAlt), evidence: "images.noAlt at 1280 px", fix: 'Describe meaningful pictures in alt; give decorative ones alt="".' };
   }],
   ["unnamed-controls", (d) => {
-    const u = d[1280]?.names.unnamed || [];
-    if (!u.length) return null;
+    const u = d[1280]?.names.unnamed || [], total = d[1280]?.names.unnamedTotal ?? u.length;
+    if (!total) return null;
     return { severity: "high", category: "Names", rule: "accessibility.controls-and-fields-have-names",
-      title: `Names: ${n(u.length, "link or button")} without text or label a screen reader can read.`,
+      title: `Names: ${n(total, "link or button")} without text or label a screen reader can read.`,
       where: list(u.map((x) => x.where)), evidence: "names.unnamed at 1280 px", fix: "Add visible text or an aria-label that says what each one does." };
   }],
   ["vague-links", (d) => {
-    const v = d[1280]?.names.vagueLinks || [];
-    if (!v.length) return null;
+    const v = d[1280]?.names.vagueLinks || [], total = d[1280]?.names.vagueLinksTotal ?? v.length;
+    if (!total) return null;
     return { severity: "medium", category: "Links", rule: "accessibility.link-text-names-destination",
-      title: `Links: ${n(v.length, "link")} saying only "${v[0].text}" or similar, not where they lead.`,
+      title: `Links: ${n(total, "link")} saying only "${v[0].text}" or similar, not where they lead.`,
       where: list(v.map((x) => `${x.where} -> ${x.href}`)), evidence: "names.vagueLinks", fix: 'Name the destination: "Read the delivery terms", not "Read more".' };
   }],
   ["type-sizes", (d) => {
@@ -194,15 +198,15 @@ const CHECKS = [
       where: "html", evidence: "meta.lang", fix: 'Add lang="en" (or the page\'s language) to <html>.' };
   }],
   ["line-length", (d) => {
-    const l = d[1280]?.type.longLines || [];
-    return l.length > 0 && { severity: "medium", category: "Reading", rule: "content.line-length-readable",
-      title: `Reading: ${n(l.length, "paragraph")} running over 80 characters a line at 1280 px (longest ${Math.max(...l.map((x) => x.charsPerLine))}). The yardstick is 45 to 75.`,
+    const l = d[1280]?.type.longLines || [], total = d[1280]?.type.longLinesTotal ?? l.length;
+    return total > 0 && { severity: "medium", category: "Reading", rule: "content.line-length-readable",
+      title: `Reading: ${n(total, "paragraph")} running over 80 characters a line at 1280 px (longest listed ${Math.max(...l.map((x) => x.charsPerLine))}). The yardstick is 45 to 75.`,
       where: list(l.map((x) => x.where)), evidence: "type.longLines at 1280 px", fix: "Cap the text column at about 65ch." };
   }],
   ["line-height", (d) => {
-    const t = d[1280]?.type.tightBody || [];
-    return t.length > 0 && { severity: "low", category: "Reading", rule: "system.line-height",
-      title: `Reading: ${n(t.length, "long paragraph")} with line height under 1.4 (tightest ${Math.min(...t.map((x) => x.lineHeight))}). The yardstick is 1.4 to 1.6.`,
+    const t = d[1280]?.type.tightBody || [], total = d[1280]?.type.tightBodyTotal ?? t.length;
+    return total > 0 && { severity: "low", category: "Reading", rule: "system.line-height",
+      title: `Reading: ${n(total, "long paragraph")} with line height under 1.4 (tightest listed ${Math.min(...t.map((x) => x.lineHeight))}). The yardstick is 1.4 to 1.6.`,
       where: list(t.map((x) => x.where)), evidence: "type.tightBody at 1280 px", fix: "Set body line-height to 1.5." };
   }],
 ];
@@ -282,6 +286,7 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390] }) {
 if (process.argv[1] && import.meta.url.endsWith(path.basename(process.argv[1]))) {
   for (const arg of process.argv.slice(2)) {
     const dir = path.resolve(arg);
+    if (!fs.existsSync(path.join(dir, "findings.json"))) { console.error(`skip ${arg}: no findings.json (run npm run audit first)`); continue; }
     const old = JSON.parse(fs.readFileSync(path.join(dir, "findings.json"), "utf8"));
     const { measured, kept } = writeRun(dir, old);
     console.log(`${path.relative(ROOT, dir)}: ${measured} measured, ${kept} judgement findings`);

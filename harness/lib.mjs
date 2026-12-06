@@ -4,12 +4,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const RUNS = path.join(ROOT, "runs");
-export const FEEDBACK = path.join(ROOT, "feedback.jsonl");
+// The env overrides exist for the tests, so they never touch the real runs or marks.
+export const RUNS = path.resolve(process.env.UXA_RUNS || path.join(ROOT, "runs"));
+export const FEEDBACK = path.resolve(process.env.UXA_FEEDBACK || path.join(ROOT, "feedback.jsonl"));
 export const AGENT = "ui-ux-audit";
+
+// Rules and paths compared in one form: non-ASCII percent-encoded as UTF-8, %xx in upper case.
+const encodePath = (p) => p.replace(/[^\x00-\x7F]+/g, (c) => encodeURIComponent(c)).replace(/%[0-9a-f]{2}/gi, (m) => m.toUpperCase());
 
 // robots.txt: use the group naming our agent, else the "*" group; the longest matching rule wins, Allow on a tie.
 export function robotsAllows(txt, urlPath, agent = AGENT) {
+  urlPath = encodePath(urlPath);
   const groups = [];
   let cur = null, lastWasAgent = false;
   for (const raw of txt.split(/\r?\n/)) {
@@ -23,7 +28,7 @@ export function robotsAllows(txt, urlPath, agent = AGENT) {
       lastWasAgent = true;
     } else {
       lastWasAgent = false;
-      if (cur && (key === "allow" || key === "disallow") && val) cur.rules.push({ allow: key === "allow", val });
+      if (cur && (key === "allow" || key === "disallow") && val) cur.rules.push({ allow: key === "allow", val: encodePath(val) });
     }
   }
   const mine = groups.filter((g) => g.agents.some((a) => a !== "*" && agent.toLowerCase().includes(a)));
@@ -43,6 +48,11 @@ export function latestVerdicts(lines) {
   for (const l of lines) byKey.set(l.verdict === "missed" ? `${l.run}#missed#${l.at}` : `${l.run}#${l.id}`, l);
   return [...byKey.values()];
 }
+
+// Keep only marks on findings the runs still produce (missed notes always stay): after a check is fixed and the
+// runs re-drafted, its old wrong marks drop out, so the improvement shows in the score.
+export const keepCurrent = (verdicts, idsByRun) =>
+  verdicts.filter((v) => v.verdict === "missed" || idsByRun.get(v.run)?.has(v.id));
 
 // Precision per rule = correct / (correct + wrong). Missed notes are listed apart: they are rules the audit lacks.
 export function score(verdicts) {

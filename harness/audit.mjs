@@ -2,11 +2,12 @@
 // Per host: checks robots.txt, runs the skill's page collector at 1280 and 390 (read-only: it never clicks, types
 // or sends), then drafts runs/<host>/<date>/findings.json and report.md from the measurements.
 import path from "node:path";
+import fs from "node:fs";
 import { spawnSync } from "node:child_process";
 import { ROOT, RUNS, AGENT, robotsAllows } from "./lib.mjs";
 import { writeRun } from "./draft.mjs";
 
-const PACE_MS = 4000; // between page loads on one host, and between hosts
+const PACE_MS = Number(process.env.UXA_PACE_MS ?? 4000); // between page loads on one host, and between hosts
 const WIDTHS = [1280, 390];
 const urls = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 if (!urls.length) {
@@ -42,7 +43,9 @@ for (const [host, { origin, paths }] of byHost) {
   if (!allowed.length) { failed++; continue; }
 
   const dir = path.join(RUNS, host, date);
-  const r = spawnSync(process.execPath, [path.join(ROOT, "skill/scripts/audit-pages.mjs"), "--base", origin, "--paths", allowed.join(","),
+  // A re-run the same day replaces the measurements, so pages from an earlier run never mix into this report.
+  for (const sub of [...WIDTHS.map(String), "shots"]) fs.rmSync(path.join(dir, sub), { recursive: true, force: true });
+  const r = spawnSync(process.execPath, [path.join(ROOT, "skill/scripts/audit-pages.mjs"), "--base", origin, "--paths-json", JSON.stringify(allowed),
     "--widths", WIDTHS.join(","), "--out", dir, "--pace", String(PACE_MS)], { stdio: "inherit", cwd: ROOT });
   if (r.status !== 0) { console.error(`collector failed for ${host}`); failed++; continue; }
 
