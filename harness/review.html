@@ -103,10 +103,15 @@ $("#list").addEventListener("click", async (e) => {
 $("#missed-add").addEventListener("click", async () => {
   const run = current();
   if (!run) { $("#status").style.color = "#cf222e"; $("#status").textContent = "Not saved: no run selected"; return; }
-  const saved = await post({ run: run.run, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
+  const note = $("#missed-note").value, rule = $("#missed-rule").value, add = $("#missed-add");
+  add.disabled = true; // one save at a time: a double click would file the note twice
+  const saved = await post({ run: run.run, verdict: "missed", note, rule });
+  add.disabled = false;
   if (!saved) return; // keep what was typed so it can be fixed and sent again
   run.missed.push(saved);
-  $("#missed-note").value = ""; $("#missed-rule").value = "";
+  // clear only what was sent: text typed meanwhile (for another run, say) stays
+  if ($("#missed-note").value === note) $("#missed-note").value = "";
+  if ($("#missed-rule").value === rule) $("#missed-rule").value = "";
   if (current() !== run) return;
   $("#missed-list").insertAdjacentHTML("beforeend", `<li>${saved.rule ? `[${esc(saved.rule)}] ` : ""}${esc(saved.note)}</li>`);
 });
