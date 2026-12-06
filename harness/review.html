@@ -91,17 +91,21 @@ $("#list").addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-v]");
   if (!b) return;
   const card = b.closest(".card");
-  const saved = await post({ run: $("#run").value, id: card.dataset.id, rule: card.dataset.rule, verdict: b.dataset.v, note: card.querySelector("input").value });
+  const run = current(); // taken before the await: the selection may change while saving
+  const saved = await post({ run: run.run, id: card.dataset.id, rule: card.dataset.rule, verdict: b.dataset.v, note: card.querySelector("input").value });
   if (!saved) return;
-  current().verdicts[saved.id] = saved;
+  run.verdicts[saved.id] = saved;
+  if (current() !== run) return; // another run is shown now; it re-renders from the updated data when picked again
   card.classList.remove("correct", "wrong");
   card.classList.add(saved.verdict);
   card.querySelectorAll("button[data-v]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === saved.verdict)));
 });
 $("#missed-add").addEventListener("click", async () => {
-  const saved = await post({ run: $("#run").value, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
+  const run = current();
+  const saved = await post({ run: run.run, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
   if (!saved) return; // keep what was typed so it can be fixed and sent again
-  current().missed.push(saved);
+  run.missed.push(saved);
+  if (current() !== run) return;
   $("#missed-list").insertAdjacentHTML("beforeend", `<li>${saved.rule ? `[${esc(saved.rule)}] ` : ""}${esc(saved.note)}</li>`);
   $("#missed-note").value = ""; $("#missed-rule").value = "";
 });

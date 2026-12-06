@@ -33,8 +33,8 @@ npx playwright install chromium   # optional: without it, the harness uses your 
 npm run audit -- https://example.com https://example.com/contact
 ```
 
-For each host: checks robots.txt, loads each page at 1280 and 390 px with 4 s between loads, and writes
-`runs/<host>/<date>/`:
+For each host: checks robots.txt, loads each page at 1280 and 390 px with 4 s between loads, and writes a new
+folder per run, `runs/<host>/<run>/` (`<run>` is the date and time, such as `2026-12-06-2315`):
 
 - `1280/*.json`, `390/*.json`: the measurements (type, colours, contrast, radii, buttons, tap targets, headings,
   labels, pictures, fixed bars, speed)
@@ -42,10 +42,10 @@ For each host: checks robots.txt, loads each page at 1280 and 390 px with 4 s be
 - `findings.json` and `report.md`: the measured findings, each with an id such as `contrast:home`
 
 The draft holds only what can be measured. For judgement findings (menu wording, the offer, trust), ask Claude
-to "audit runs/<host>/<date> with the ui-ux-audit skill"; it adds `J01...` findings and re-renders the report.
+to "audit runs/<host>/<run> with the ui-ux-audit skill"; it adds `J01...` findings and re-renders the report.
 A page that fails to load or returns an error is listed as not audited, never measured.
 
-`npm run report -- runs/<host>/<date>` re-drafts a run from its saved measurements without loading the site,
+`npm run report -- runs/<host>/<run>` re-drafts a run from its saved measurements without loading the site,
 so you can re-score old runs after changing a check.
 
 ## Review

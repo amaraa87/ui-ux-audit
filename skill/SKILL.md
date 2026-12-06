@@ -39,11 +39,11 @@ counting. They apply to any site; a rule's "fits" line says which site types and
 **Reviewable runs.** This skill lives in a project with a harness at `~/Documents/me/ui-ux-audit` (`harness/`,
 `package.json`). When the user wants the audit kept for review or scoring, measure with
 `cd ~/Documents/me/ui-ux-audit && npm run audit -- <url> [more urls]` instead of step 2: it writes
-`runs/<host>/<date>/` with the measurements, screenshots, a `findings.json` of measured findings and a drafted
+`runs/<host>/<run>/` with the measurements, screenshots, a `findings.json` of measured findings and a drafted
 `report.md`. Add your judgement findings to the `findings` array in `findings.json` with ids `J01`, `J02`... and
-`"origin": "judgement"`, with the same fields as the measured ones: severity, category, rule, title, where,
-evidence, fix, and `source` (one link; left empty, it is filled from the rule id for rule-file, `wcag-*` and
-`rams-*` ids). Then run `npm run report -- runs/<host>/<date>` to re-render `report.md`. The owner marks findings in `npm run review`; `npm run score` turns the marks into
+`"origin": "judgement"`, with the same fields as the measured ones: page (the page slug, as in the file names),
+severity, category, rule, title, where, evidence, fix, and `source` (one link; left empty, it is filled from the rule id for rule-file, `wcag-*` and
+`rams-*` ids). Then run `npm run report -- runs/<host>/<run>` to re-render `report.md`. The owner marks findings in `npm run review`; `npm run score` turns the marks into
 precision per rule.
 
 ## Finding style

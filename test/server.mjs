@@ -28,7 +28,7 @@ export async function startServer() {
 
 // Playwright the way audit-pages.mjs finds it: the project, else a global @playwright/mcp install.
 export function playwright() {
-  for (const from of [process.cwd() + "/", path.join(execSync("npm root -g").toString().trim(), "@playwright/mcp") + "/"]) {
+  for (const from of [import.meta.url, process.cwd() + "/", path.join(execSync("npm root -g").toString().trim(), "@playwright/mcp") + "/"]) {
     try { return createRequire(from)("playwright"); } catch {}
   }
   throw new Error("Playwright not found");

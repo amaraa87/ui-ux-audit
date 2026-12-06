@@ -30,7 +30,8 @@ const pace = Number(arg("pace", 0)); // pause between page loads, to stay polite
 let loads = 0;
 
 const load = () => {
-  const tries = [process.cwd() + "/", path.join(execSync("npm root -g").toString().trim(), "@playwright/mcp") + "/"];
+  // This project's own copy first (from any working folder), then the working folder's, then a global one.
+  const tries = [import.meta.url, process.cwd() + "/", path.join(execSync("npm root -g").toString().trim(), "@playwright/mcp") + "/"];
   for (const from of tries) {
     try { return createRequire(from)("playwright"); } catch {}
   }

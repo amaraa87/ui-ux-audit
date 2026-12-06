@@ -74,7 +74,7 @@ export function score(verdicts) {
 export const readJsonl = (file) =>
   fs.existsSync(file) ? fs.readFileSync(file, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
 
-// Every run folder (runs/<host>/<date>) that has a findings.json.
+// Every run folder (runs/<host>/<run>) that has a findings.json.
 export const listRuns = () =>
   fs.existsSync(RUNS)
     ? fs.readdirSync(RUNS).flatMap((h) => fs.statSync(path.join(RUNS, h)).isDirectory() ? fs.readdirSync(path.join(RUNS, h)).map((d) => `${h}/${d}`) : [])
