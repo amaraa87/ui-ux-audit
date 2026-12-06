@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review audit findings</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 60rem; padding: 1.5rem; color: #1f2328; }
+  h1 { font-size: 1.5rem; margin: 0 0 1rem; }
+  select, input, textarea, button { font: inherit; }
+  label { display: block; font-weight: 600; margin-bottom: .25rem; }
+  .bar { display: flex; gap: 1rem; flex-wrap: wrap; align-items: end; margin-bottom: 1rem; }
+  .card { border: 1px solid #d0d7de; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+  .card.correct { border-left: 6px solid #1a7f37; } .card.wrong { border-left: 6px solid #cf222e; }
+  .meta { color: #57606a; font-size: .875rem; word-break: break-word; }
+  .sev { font-weight: 700; text-transform: uppercase; font-size: .75rem; margin-right: .5rem; }
+  .row { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+  .row input { flex: 1 1 16rem; min-height: 44px; padding: 0 .5rem; border: 1px solid #8c959f; border-radius: 6px; }
+  button { min-height: 44px; padding: 0 1rem; border: 1px solid #8c959f; border-radius: 6px; background: #f6f8fa; cursor: pointer; }
+  button[aria-pressed="true"] { background: #1f2328; color: #fff; }
+  textarea { width: 100%; min-height: 5rem; box-sizing: border-box; padding: .5rem; border: 1px solid #8c959f; border-radius: 6px; }
+  #status { min-height: 1.5rem; color: #1a7f37; }
+</style>
+</head>
+<body>
+<h1>Review audit findings</h1>
+<div class="bar">
+  <div><label for="run">Run</label><select id="run"></select></div>
+  <div id="links" class="meta"></div>
+</div>
+<p class="meta">Mark each finding <b>Correct</b> or <b>Wrong</b> (a note on why helps most). Add anything the audit should have found under <b>Missed</b>. Every mark is saved to feedback.jsonl at once; marking again replaces the earlier mark.</p>
+<div id="status" role="status"></div>
+<div id="list"></div>
+<section class="card">
+  <h2 style="font-size:1.125rem;margin:0 0 .5rem">Missed</h2>
+  <label for="missed-note">What should the audit have found?</label>
+  <textarea id="missed-note"></textarea>
+  <div class="row"><input id="missed-rule" aria-label="Rule id, if you know one (optional)" placeholder="rule id, optional, e.g. home.first-screen-says-what-you-offer"><button id="missed-add">Add missed finding</button></div>
+  <ul id="missed-list" class="meta"></ul>
+</section>
+<script>
+let runs = [];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const post = async (body) => {
+  const r = await fetch("/api/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  const out = await r.json();
+  $("#status").textContent = r.ok ? `Saved: ${out.verdict} ${out.verdict === "missed" ? "" : out.id}` : `Not saved: ${out.error}`;
+  if (r.ok) await load($("#run").value);
+};
+function render() {
+  const run = runs.find((r) => r.run === $("#run").value);
+  if (!run) { $("#list").innerHTML = "<p>No runs yet. Run <code>npm run audit -- &lt;url&gt;</code> first.</p>"; return; }
+  $("#links").innerHTML = `<a href="/runs/${run.run}/report.md" target="_blank">report.md</a> · ` +
+    run.pages.flatMap((p) => run.widths.map((w) => `<a href="/runs/${run.run}/shots/${p.slug}-${w}.png" target="_blank">${esc(p.slug)} ${w}</a>`)).join(" · ");
+  const order = { high: 0, medium: 1, low: 2 };
+  $("#list").innerHTML = [...run.findings].sort((a, b) => order[a.severity] - order[b.severity]).map((f) => {
+    const v = run.verdicts[f.id];
+    return `<article class="card ${v ? v.verdict : ""}" data-id="${esc(f.id)}" data-rule="${esc(f.rule)}">
+      <div><span class="sev">${esc(f.severity)}</span>${esc(f.title)}</div>
+      <div class="meta">${esc(f.id)} · ${esc(f.origin)} · rule <a href="${esc(f.source)}" target="_blank">${esc(f.rule)}</a></div>
+      <div class="meta">Where: ${esc(f.where)}</div>
+      <div class="meta">Fix: ${esc(f.fix)}</div>
+      <div class="row">
+        <button data-v="correct" aria-pressed="${v?.verdict === "correct"}">Correct</button>
+        <button data-v="wrong" aria-pressed="${v?.verdict === "wrong"}">Wrong</button>
+        <input aria-label="Note for ${esc(f.id)}" placeholder="note, optional" value="${esc(v?.note)}">
+      </div></article>`;
+  }).join("") || "<p>No findings in this run.</p>";
+  $("#missed-list").innerHTML = run.missed.map((m) => `<li>${m.rule ? `[${esc(m.rule)}] ` : ""}${esc(m.note)}</li>`).join("");
+}
+async function load(keep) {
+  runs = await (await fetch("/api/runs")).json();
+  $("#run").innerHTML = runs.map((r) => `<option>${esc(r.run)}</option>`).join("");
+  if (keep) $("#run").value = keep;
+  render();
+}
+$("#run").addEventListener("change", render);
+$("#list").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-v]");
+  if (!b) return;
+  const card = b.closest(".card");
+  post({ run: $("#run").value, id: card.dataset.id, rule: card.dataset.rule, verdict: b.dataset.v, note: card.querySelector("input").value });
+});
+$("#missed-add").addEventListener("click", () => {
+  post({ run: $("#run").value, verdict: "missed", note: $("#missed-note").value, rule: $("#missed-rule").value });
+  $("#missed-note").value = ""; $("#missed-rule").value = "";
+});
+load();
+</script>
+</body>
+</html>

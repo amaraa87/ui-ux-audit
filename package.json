@@ -1,0 +1,14 @@
+{
+  "name": "ui-ux-audit",
+  "private": true,
+  "type": "module",
+  "description": "A Claude Code skill that audits websites for UI and UX problems, with a test harness, a review page and scoring.",
+  "scripts": {
+    "audit": "node harness/audit.mjs",
+    "report": "node harness/draft.mjs",
+    "review": "node harness/review.mjs",
+    "score": "node harness/score.mjs",
+    "test": "node harness/test.mjs && node test/collector.mjs",
+    "rules": "python3 skill/scripts/build-rules.py"
+  }
+}
