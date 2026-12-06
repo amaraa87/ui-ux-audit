@@ -8,6 +8,9 @@ Contents: 1 Steps in order, 2 Visual system yardsticks, 3 Rams as heuristics, 4 
 Walk the site in this order. Each step names what to inspect, what to measure, and the rule file to open.
 `collect.js` returns most of the numbers below (field names in brackets). Anything it cannot see, measure by
 hand in Playwright with `getComputedStyle`, `getBoundingClientRect` and `querySelectorAll(...).length`.
+`meta.status`, `meta.lcpMs`, `meta.cls` and `meta.consoleErrors` come from `audit-pages.mjs` only; on the
+Playwright MCP path, measure speed by hand (a `largest-contentful-paint` and `layout-shift` observer read right
+after the page loads, before scrolling) and read the console with `browser_console_messages`.
 
 | # | Step | Inspect | Measure | Rules |
 |---|---|---|---|---|
@@ -21,7 +24,7 @@ hand in Playwright with `getComputedStyle`, `getBoundingClientRect` and `querySe
 | 8 | Accessibility | Contrast, headings, names, alt text, keyboard, focus, motion | [colour.lowContrast], [headings.h1, skips], [names.unnamed], [images.noAlt], `lang` [meta.lang], reduced-motion rule [meta.motionReduceRule]; Tab through the page once and watch the focus ring | accessibility.md |
 | 9 | Trust and content | Contact details, prices, policies, reviews, about page, headings that say something, placeholder text left in | count of pages with contact info; generic link text [names.vagueLinks]; sample text like "Lorem" | trust-content.md |
 | 10 | Visual system | Type, colour, surfaces, radii, buttons, spacing, icons, pictures | [type.sizes], [type.weights], [type.families], [colour.text], [colour.surfaces], [shape.radii], [shape.controlLooks]; defined values in [tokens] | section 2 below |
-| – | Speed | Largest paint, layout shift, page weight | [meta.lcpMs], [meta.cls], console errors [meta.consoleErrors] | performance-method.md |
+| – | Speed | Largest paint, layout shift, page weight | [meta.lcpMs], [meta.cls], console errors [meta.consoleErrors]: audit-pages.mjs only, by hand on the MCP path | performance-method.md |
 
 Small sites skip what they do not have: a site without search marks the search step "not judged".
 Audit at 1280 and 390 at least. Take a full-page screenshot of every page at both widths; point to it in findings.

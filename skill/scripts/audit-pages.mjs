@@ -1,12 +1,14 @@
 // Visit pages at several widths, run collect.js on each, save the measurements and a full-page screenshot.
 // Read-only: it opens pages and scrolls; it never clicks, types or sends a form.
 //
-//   node audit-pages.mjs --base https://example.com --paths /,/about,/contact --widths 1280,390 --out ./audit [--get-only]
+//   node audit-pages.mjs --base https://example.com --paths /,/about,/contact --widths 1280,390 --out ./audit [--get-only] [--pace ms]
 //
 // Writes <out>/<width>/<slug>.json and <out>/shots/<slug>-<width>.png, then prints one summary line per page.
+// A page that fails to load or answers 400+ gets a JSON with only meta (status, error) and is not measured.
 // Playwright is taken from the project (node_modules), else from a global @playwright/mcp install.
 import { createRequire } from "node:module";
 import { execSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +25,8 @@ if (!base) {
 const paths = arg("paths", "/").split(",");
 const widths = arg("widths", "1280,390").split(",").map(Number);
 const out = path.resolve(arg("out", "./ui-ux-audit-out"));
+const pace = Number(arg("pace", 0)); // pause between page loads, to stay polite on live sites
+let loads = 0;
 
 const load = () => {
   const tries = [process.cwd() + "/", path.join(execSync("npm root -g").toString().trim(), "@playwright/mcp") + "/"];
@@ -37,43 +41,68 @@ const collect = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta
 // The bundled browser can lag the library version; installed Google Chrome is the fallback.
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: "chrome" }));
 fs.mkdirSync(path.join(out, "shots"), { recursive: true });
+// File names: Unicode letters and digits kept; a path whose name is already taken (/a/b and /a-b) gets a short hash.
+const slugs = [];
+for (const p of paths) {
+  const slug = p.replace(/^\/|\/$/g, "").replace(/[^\p{L}\p{N}]+/gu, "-") || "home";
+  slugs.push(slugs.includes(slug) ? `${slug}-${createHash("sha1").update(p).digest("hex").slice(0, 6)}` : slug);
+}
+// Speed is read as the page loads, before the scroll pass: scrolling brings lazy pictures into view and would
+// count them (and anything they push around) as the largest paint and as layout shift.
+const vitalsInit = () => {
+  window.__uxaVitals = { lcp: 0, cls: 0 };
+  try {
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.__uxaVitals.lcp = e.startTime))).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver((l) => l.getEntries().forEach((e) => !e.hadRecentInput && (window.__uxaVitals.cls += e.value))).observe({ type: "layout-shift", buffered: true });
+  } catch {}
+};
 for (const width of widths) {
   const ctx = await browser.newContext({ viewport: { width, height: width <= 480 ? 844 : 900 }, deviceScaleFactor: width <= 480 ? 2 : 1, isMobile: width <= 480, hasTouch: width <= 480 });
-  const page = await ctx.newPage();
+  await ctx.addInitScript(vitalsInit);
   // The page's own background requests run as they would for any visitor. --get-only refuses all but GET/HEAD,
   // which can break demos and widgets that fetch with POST: a failure seen only under --get-only is not a finding.
-  if (process.argv.includes("--get-only")) await page.route("**/*", (route) => (["GET", "HEAD"].includes(route.request().method()) ? route.continue() : route.abort()));
-  const errors = [];
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 160)));
-  page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+  if (process.argv.includes("--get-only")) await ctx.route("**/*", (route) => (["GET", "HEAD"].includes(route.request().method()) ? route.continue() : route.abort()));
   fs.mkdirSync(path.join(out, String(width)), { recursive: true });
-  for (const p of paths) {
-    errors.length = 0;
-    const slug = p.replace(/^\/|\/$/g, "").replace(/[^a-z0-9]+/gi, "-") || "home";
-    const started = Date.now();
-    const res = await page.goto(new URL(p, base).href, { waitUntil: "networkidle", timeout: 45000 }).catch((e) => ({ status: () => String(e).slice(0, 80) }));
-    const loadMs = Date.now() - started;
-    // Lazy pictures: load them all (in this tab only) so measurements and full-page shots are complete.
-    await page.evaluate(async () => {
-      for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
-      scrollTo(0, 0);
-      document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager"));
-      await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
-    });
-    await page.waitForLoadState("networkidle").catch(() => {});
-    await page.waitForTimeout(800);
-    const data = await page.evaluate(`(${collect})()`);
-    const vitals = await page.evaluate(() => new Promise((done) => {
-      let lcp = 0, cls = 0;
-      new PerformanceObserver((l) => l.getEntries().forEach((e) => (lcp = e.startTime))).observe({ type: "largest-contentful-paint", buffered: true });
-      new PerformanceObserver((l) => l.getEntries().forEach((e) => !e.hadRecentInput && (cls += e.value))).observe({ type: "layout-shift", buffered: true });
-      setTimeout(() => done({ lcpMs: Math.round(lcp), cls: +cls.toFixed(3) }), 300);
-    }));
-    Object.assign(data.meta, { status: res?.status?.(), loadMs, consoleErrors: [...errors], ...vitals });
-    fs.writeFileSync(path.join(out, String(width), slug + ".json"), JSON.stringify(data, null, 1));
-    await page.screenshot({ path: path.join(out, "shots", `${slug}-${width}.png`), fullPage: true });
-    const m = data.meta;
-    console.log(`${width} ${p} status=${m.status} sizes=${data.type.sizes.length} textColours=${data.colour.text.length} surfaces=${data.colour.surfaces.length} radii=${data.shape.radii.length} buttons=${data.shape.controlLooks.length} lowContrast=${data.colour.lowContrastTotal} smallTargets=${data.targets.smallTotal} h1=${data.headings.h1} sideways=${m.sideways} lcp=${m.lcpMs}ms cls=${m.cls} tokens=${data.tokens.total}`);
+  for (const [i, p] of paths.entries()) {
+    const slug = slugs[i], url = new URL(p, base).href;
+    const file = path.join(out, String(width), slug + ".json"), shot = path.join(out, "shots", `${slug}-${width}.png`);
+    if (pace && loads++) await new Promise((r) => setTimeout(r, pace));
+    // A fresh tab per page, so a crashed or hung page cannot take the rest of the run with it.
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on("console", (m) => m.type() === "error" && errors.push(m.text().slice(0, 160)));
+    page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+    try {
+      const started = Date.now();
+      const res = await page.goto(url, { waitUntil: "load", timeout: 45000 });
+      const loadMs = Date.now() - started;
+      // An error page or a failed load is not the site: save its status and screenshot, measure nothing.
+      if (!res || res.status() >= 400) throw Object.assign(new Error(`status ${res ? res.status() : "none"}`), { status: res?.status() ?? null });
+      await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+      const vitals = await page.evaluate(() => ({ lcpMs: Math.round(window.__uxaVitals?.lcp || 0), cls: +(window.__uxaVitals?.cls || 0).toFixed(3) }));
+      // Lazy pictures: load them all (in this tab only) so measurements and full-page shots are complete. The cap
+      // of 20 screens stops pages that keep growing as you scroll.
+      await page.evaluate(async () => {
+        for (let y = 0; y < Math.min(document.documentElement.scrollHeight, 20 * innerHeight); y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
+        scrollTo(0, 0);
+        document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager"));
+        await Promise.race([Promise.all([...document.images].map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]);
+      });
+      await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(800);
+      const data = await page.evaluate(`(${collect})()`);
+      Object.assign(data.meta, { status: res.status(), loadMs, consoleErrors: [...errors], ...vitals });
+      fs.writeFileSync(file, JSON.stringify(data, null, 1));
+      await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));
+      const m = data.meta;
+      console.log(`${width} ${p} status=${m.status} sizes=${data.type.sizes.length} textColours=${data.colour.text.length} surfaces=${data.colour.surfaces.length} radii=${data.shape.radii.length} buttons=${data.shape.controlLooks.length} lowContrast=${data.colour.lowContrastTotal} smallTargets=${data.targets.smallTotal} h1=${data.headings.h1} sideways=${m.sideways} lcp=${m.lcpMs}ms cls=${m.cls} tokens=${data.tokens.total}`);
+    } catch (e) {
+      const status = e.status !== undefined ? e.status : String(e.message || e).split("\n")[0].slice(0, 120);
+      fs.writeFileSync(file, JSON.stringify({ meta: { url, width, status, error: String(e.message || e).split("\n")[0].slice(0, 200), consoleErrors: [...errors] } }, null, 1));
+      await page.screenshot({ path: shot, timeout: 15000 }).catch(() => {});
+      console.log(`${width} ${p} not measured: ${status}`);
+    }
+    await page.close().catch(() => {});
   }
   await ctx.close();
 }

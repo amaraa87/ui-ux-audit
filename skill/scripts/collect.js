@@ -12,15 +12,18 @@
   const cs = (el, p) => getComputedStyle(el, p);
   // Drawn for a sighted visitor: not hidden, not inert or aria-hidden (an embedded preview), not a 1 px
   // screen-reader-only label, and not parked off-screen (a skip link before it is focused).
+  // checkVisibility also catches a hidden, transparent or display:none ancestor (a closed menu), and the
+  // right-edge test catches drawers parked off-screen to the right.
   const visible = (el) => {
     const s = cs(el);
-    if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false;
+    if (el.checkVisibility ? !el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })
+      : s.display === "none" || s.visibility === "hidden" || +s.opacity === 0) return false;
     if (el.closest('[inert], [aria-hidden="true"]')) return false;
     const r = el.getBoundingClientRect();
     if (r.width <= 1 || r.height <= 1) return false;
     // A fixed element's box is relative to the window, so the scroll offset does not apply to it.
     const [dy, dx] = s.position === "fixed" ? [0, 0] : [scrollY, scrollX];
-    return r.bottom + dy > 0 && r.right + dx > 0;
+    return r.bottom + dy > 0 && r.right + dx > 0 && r.left + dx < W;
   };
   // A short selector a reader can paste into DevTools: tag#id, or tag.class chain under the nearest id.
   const sel = (el) => {
@@ -92,10 +95,19 @@
   const tokens = { total: 0, fontSizes: [], colours: [], radii: [], spacing: [], unreadableSheets: 0 };
   const rootStyle = cs(document.documentElement);
   const seenTok = new Set();
-  const walk = (rules) => {
+  // One walk over every rule: nested @media/@supports/@layer blocks and @import-ed sheets included.
+  let unreadableSheets = 0;
+  const eachRule = (rules, visit) => {
     for (const r of rules) {
-      if (r.cssRules) walk(r.cssRules);
-      if (!r.style) continue;
+      visit(r);
+      if (r.styleSheet) { try { eachRule(r.styleSheet.cssRules, visit); } catch { unreadableSheets++; } }
+      if (r.cssRules) eachRule(r.cssRules, visit);
+    }
+  };
+  let motionReduceRule = false;
+  const visitRule = (r) => {
+      if (r.media && /prefers-reduced-motion/.test(r.media.mediaText)) motionReduceRule = true;
+      if (!r.style) return;
       for (const prop of r.style) {
         if (!prop.startsWith("--") || seenTok.has(prop)) continue;
         seenTok.add(prop);
@@ -106,12 +118,12 @@
         else if (/radius|rounded/i.test(prop)) tokens.radii.push(entry);
         else if (/space|spacing|gap|gutter/i.test(prop)) tokens.spacing.push(entry);
       }
-    }
   };
   for (const sheet of document.styleSheets) {
-    try { walk(sheet.cssRules); } catch { tokens.unreadableSheets++; }
+    try { eachRule(sheet.cssRules, visitRule); } catch { unreadableSheets++; }
   }
   tokens.total = seenTok.size;
+  tokens.unreadableSheets = unreadableSheets;
 
   const sizes = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
   const lowContrast = [], textOnImage = [], longLines = [], tightBody = [];
@@ -162,15 +174,33 @@
       count(controlLooks, look);
       if (!lookExample.has(look)) lookExample.set(look, `"${text(el, 24) || el.getAttribute("aria-label") || ""}" ${sel(el)}`);
     }
-    // A link inside running text is exempt (WCAG 2.5.8). A ::before/::after laid absolutely past the edges
-    // widens the hit area; its offsets start inside the border.
+    // A link inside running text is exempt (WCAG 2.5.8). An absolutely placed ::before/::after widens the hit
+    // area. Its offsets count from the padding box of its containing block: the control itself when positioned,
+    // else the nearest positioned ancestor (a "stretched link" whose ::after covers the whole card).
     const inSentence = el.tagName === "A" && !!el.closest("p");
-    const reach = (side) => Math.max(0, ...["::before", "::after"].map((p) => cs(el, p)).filter((p) => p.content !== "none" && p.position === "absolute").map((p) => (-parseFloat(p[side]) || 0) - parseFloat(s[`border${side[0].toUpperCase()}${side.slice(1)}Width`])));
-    const tw = r.width + reach("left") + reach("right"), th = r.height + reach("top") + reach("bottom");
+    let box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+    for (const p of ["::before", "::after"].map((x) => cs(el, x)).filter((x) => x.content !== "none" && x.position === "absolute")) {
+      let cb = el;
+      if (s.position === "static" && s.transform === "none") {
+        cb = el.parentElement;
+        while (cb && cb !== document.body && cs(cb).position === "static" && cs(cb).transform === "none") cb = cb.parentElement;
+        cb = cb || document.body;
+      }
+      const cr = cb.getBoundingClientRect(), c = cs(cb);
+      const pad = { left: cr.left + parseFloat(c.borderLeftWidth), top: cr.top + parseFloat(c.borderTopWidth), right: cr.right - parseFloat(c.borderRightWidth), bottom: cr.bottom - parseFloat(c.borderBottomWidth) };
+      const [L, T, R, B, PW, PH] = ["left", "top", "right", "bottom", "width", "height"].map((k) => parseFloat(p[k]));
+      const x1 = !isNaN(L) ? pad.left + L : !isNaN(R) && !isNaN(PW) ? pad.right - R - PW : NaN;
+      const x2 = !isNaN(R) ? pad.right - R : !isNaN(x1) && !isNaN(PW) ? x1 + PW : NaN;
+      const y1 = !isNaN(T) ? pad.top + T : !isNaN(B) && !isNaN(PH) ? pad.bottom - B - PH : NaN;
+      const y2 = !isNaN(B) ? pad.bottom - B : !isNaN(y1) && !isNaN(PH) ? y1 + PH : NaN;
+      if ([x1, x2, y1, y2].some(isNaN)) continue;
+      box = { left: Math.min(box.left, x1), top: Math.min(box.top, y1), right: Math.max(box.right, x2), bottom: Math.max(box.bottom, y2) };
+    }
+    const tw = box.right - box.left, th = box.bottom - box.top;
     if (W <= 480 && !inSentence && (tw < 44 || th < 44)) {
       small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
     }
-    const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.value || "").trim();
+    const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.querySelector("[aria-label]")?.getAttribute("aria-label") || el.querySelector("svg title")?.textContent || el.value || "").trim();
     if (!name && !["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) unnamed.push({ where: sel(el), tag: el.tagName.toLowerCase() });
     if (el.tagName === "A" && /^(click here|here|read more|more|learn more|details|link|энд дарна уу|дэлгэрэнгүй|цааш унших)$/i.test(name)) vague.push({ where: sel(el), text: name, href: el.getAttribute("href") });
   }
@@ -181,9 +211,11 @@
   heads.forEach((h, i) => { if (i && h.level > heads[i - 1].level + 1) skips.push(`h${heads[i - 1].level} -> h${h.level} at "${h.text}"`); });
 
   // Forms: label coverage, placeholder-only fields, field purpose hints.
-  const forms = [...document.querySelectorAll("form")].concat(document.querySelector("input, select, textarea") && !document.querySelector("form") ? [document.body] : []);
-  const formReport = forms.map((f) => {
-    const fields = [...f.querySelectorAll("input, select, textarea")].filter((x) => !["hidden", "submit", "button", "reset", "image"].includes(x.type) && visible(x));
+  // Fields outside any <form> are grouped as "(no form element)", whether or not the page also has forms.
+  const loose = [...document.querySelectorAll("input, select, textarea")].filter((x) => !x.closest("form"));
+  const forms = [...document.querySelectorAll("form")].map((f) => [f, [...f.querySelectorAll("input, select, textarea")]]).concat(loose.length ? [[document.body, loose]] : []);
+  const formReport = forms.map(([f, all]) => {
+    const fields = all.filter((x) => !["hidden", "submit", "button", "reset", "image"].includes(x.type) && visible(x));
     const rows = fields.map((x) => {
       const lab = (x.id && document.querySelector(`label[for="${CSS.escape(x.id)}"]`)) || x.closest("label");
       const aria = x.getAttribute("aria-label") || (x.getAttribute("aria-labelledby") && document.getElementById(x.getAttribute("aria-labelledby").split(" ")[0])?.textContent);
@@ -202,7 +234,7 @@
       noAutocomplete: rows.filter((r) => ["email", "tel", "text"].includes(r.type) && !r.autocomplete).map((r) => r.name || r.where),
       under16px: rows.filter((r) => parseFloat(r.fontSize) < 16).map((r) => `${r.name || r.where} ${r.fontSize}`),
       requiredMarked: rows.filter((r) => r.required).length,
-      submit: [...f.querySelectorAll('button, input[type=submit]')].filter(visible).map((b) => text(b, 30) || b.value),
+      submit: f === document.body ? [] : [...f.querySelectorAll('button, input[type=submit]')].filter(visible).map((b) => text(b, 30) || b.value),
       rows,
     };
   });
@@ -230,7 +262,8 @@
     viewportMeta: document.querySelector('meta[name="viewport"]')?.content || "",
     pageHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth,
     sideways: document.documentElement.scrollWidth > W + 1,
-    motionReduceRule: [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.media && /prefers-reduced-motion/.test(r.media.mediaText)); } catch { return false; } }),
+    // null = unknown: no rule found, but some style sheets (other origins) could not be read.
+    motionReduceRule: motionReduceRule || (unreadableSheets ? null : false),
   };
 
   return {

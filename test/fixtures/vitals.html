@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Vitals</title>
+<style>body { overflow-anchor: none; } .band { height: 500px; } .band:nth-child(odd) { background: #c33; } .band:nth-child(even) { background: #36c; }</style></head>
+<body><h1>Small first view</h1><p>Short text at the top.</p>
+<div id="bands"><div class="band"></div><div class="band"></div><div class="band"></div><div class="band"></div><div class="band"></div><div class="band"></div></div>
+<div id="late"></div>
+<script>
+  // Only a scroll brings in the big picture, and pushes the coloured bands down three times.
+  addEventListener("scroll", () => {
+    if (scrollY < 1000) return;
+    if (!window.done) { window.done = true; late.innerHTML = '<img src="noise.png" width="200" height="200" alt="Noise">'; }
+    if ((window.pushes = (window.pushes || 0) + 1) <= 3) bands.insertAdjacentHTML("afterbegin", "<div style=\"height:150px\"></div>");
+  });
+</script></body></html>

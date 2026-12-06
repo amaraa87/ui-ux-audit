@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Infinite</title></head>
+<body><h1>Keeps growing</h1><div id="feed"></div>
+<script>
+  // Every scroll adds another screen, like an endless news feed.
+  const add = () => { const d = document.createElement("p"); d.style.height = "1200px"; d.textContent = "More"; feed.append(d); };
+  add(); addEventListener("scroll", add);
+</script></body></html>
