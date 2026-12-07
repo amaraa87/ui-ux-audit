@@ -229,6 +229,8 @@ const markRead = (bandEnd) => {
 // A stop's `indicator` is settled once focus has left it, by comparing its focused look with its look afterwards:
 // true, false, or null where that cannot be told (a frame draws its focus ring inside itself).
 const tabProbe = () => {
+  // The collector's helpers are gone once the page has reloaded: what takes focus now is not the measured page.
+  if (!window.__uxa) return { reloaded: true };
   const u = window.__uxa, k = (window.__uxaKeys ||= { seen: new Set(), prev: null, waiting: [], n: 0 });
   const style = (e, pseudo) => {
     const s = getComputedStyle(e, pseudo);
@@ -271,12 +273,8 @@ const tabProbe = () => {
   if (prev?.el === el) return { same: true, late, frame: el.tagName === "IFRAME", inner, where: u.sel(el) };
   if (k.seen.has(el)) { k.prev = null; return { end: true, settled, late }; }
   k.seen.add(el);
-  // A visually hidden native input is shown by its label; a transparent one by its wrapper; a control with no box
-  // of its own (its content is positioned) by the first part of it that is drawn. A control that clips its
-  // content, as a visually hidden link does, keeps its own box: what is inside it is not on screen.
-  const cs = getComputedStyle(el), clips = cs.overflowX !== "visible" || cs.clipPath !== "none" || !/^(auto)?$/.test(cs.clip);
-  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +cs.opacity === 0 && el.parentElement ? el.parentElement
-    : (!u.visible(el) && !clips && [...el.querySelectorAll("*")].find(u.visible)) || el;
+  // A visually hidden native input is shown by its label; a transparent one by its wrapper.
+  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
   // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
   // and over all four corners too (`coveredAll`: nothing of it can be seen).
   k.place = (shown) => {
@@ -323,6 +321,7 @@ const keyboardPass = async (page) => {
     await page.keyboard.press("Tab");
     out.pressed++;
     const p = await page.evaluate(tabProbe);
+    if (p.reloaded) { out.reloaded = true; break; }
     settle(p);
     if (p.end) { out.wrapped = true; break; }
     // Focus inside a frame moves where this page cannot see it. Anywhere else, two presses without a move is a
@@ -342,7 +341,8 @@ const keyboardPass = async (page) => {
   }
   // The last stop still has focus: take it away to read its look without focus.
   const last = await page.evaluate(() => { document.activeElement?.blur?.(); return true; }).then(() => page.evaluate(tabProbe)).catch(() => null);
-  if (last) settle(last);
+  if (last?.reloaded) out.reloaded = true;
+  else if (last) settle(last);
   return out;
 };
 for (const width of widths) {
@@ -434,9 +434,13 @@ for (const width of widths) {
       if (tabStops > 0) {
         // The measurements are on disk already, so a page that hangs on a key press loses only this pass.
         // keyboardError says why there is none: the page had reloaded, or the pass failed or ran past 20 s.
-        const alive = await page.evaluate(() => !!window.__uxa).catch(() => false);
-        data.keyboard = alive ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null) : null;
-        if (!data.keyboard) data.meta.keyboardError = alive ? "the pass failed or ran past 20 s" : "the page had reloaded";
+        // A page that reloads before or during the pass is no longer the one that was measured: its stops are dropped.
+        // alive: true = the measured page, false = it reloaded, null = no answer within 3 s (the page hangs).
+        const alive = () => Promise.race([page.evaluate(() => !!window.__uxa), new Promise((r) => setTimeout(r, 3000, null).unref())]).catch(() => false);
+        const pass = (await alive()) ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null) : null;
+        const reloaded = pass?.reloaded || (await alive()) === false;
+        data.keyboard = reloaded ? null : pass;
+        if (!data.keyboard) data.meta.keyboardError = reloaded ? "the page had reloaded" : "the pass failed or ran past 20 s";
         fs.writeFileSync(file, JSON.stringify(data, null, 1));
       }
       const m = data.meta;

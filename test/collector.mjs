@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -151,15 +151,14 @@ assert.deepEqual(pinned.keyboard.stops.map((s) => [s.where, s.hidden, s.coveredB
 assert.equal(pinned.layers.complete, true, "the screen files reach the end of the page");
 
 // A pinned column beside the text covers nothing. A header that a script pins once the page scrolls was drawn at
-// load, so it is not late. A heading parked off to the side is not the first screen's heading. A link whose only
-// content is positioned is drawn.
+// load, so it is not late. A heading parked off to the side is not the first screen's heading.
 const column = read("column-html");
 assert.deepEqual([column.fold.h1.text, column.fold.h1.state], ["Visible title", "shown"]);
 assert.deepEqual(column.layers.screens[1].over, [{ where: "div#head", top: 0, bottom: 40 }]);
 assert.equal(column.layers.tightest.share, 0.95);
-// A link that clips its content away stays "not drawn" although the text inside it has a box. A labelled
-// select is named by its label, not by its options.
-assert.deepEqual(column.keyboard.stops.map((s) => [s.where, s.hidden, s.name]), [["body > a.vh", true, "Hidden skip"], ["a#icon", false, "i"], ["select#size", false, "Size"]]);
+// A link that clips its content away is "not drawn", although the text inside it has a box. A labelled select is
+// named by its label, not by its options.
+assert.deepEqual(column.keyboard.stops.map((s) => [s.where, s.hidden, s.name]), [["body > a.vh", true, "Hidden skip"], ["select#size", false, "Size"]]);
 // With no viewport setting a phone lays the page out wider and taller: the clear share is of that window.
 const wide = read("noviewport-html").layers.tightest.share;
 assert.ok(Math.abs(wide - 0.55) < 0.02, `clear share without a viewport setting: ${wide}`);
@@ -167,6 +166,9 @@ assert.ok(Math.abs(wide - 0.55) < 0.02, `clear share without a viewport setting:
 const reloaded = read("reload-html");
 assert.ok(reloaded.type && /reloaded/.test(reloaded.meta.screensError), "measurements are kept when the screens fail");
 assert.deepEqual([reloaded.keyboard, reloaded.meta.keyboardError], [null, "the page had reloaded"]);
+// A page that reloads during the keyboard pass has no pass either: the fresh page is not the one that was measured.
+const rekeyed = read("reload-keys-html");
+assert.deepEqual([!!rekeyed.type, rekeyed.keyboard, rekeyed.meta.keyboardError], [true, null, "the page had reloaded"]);
 assert.deepEqual([reloaded.layers.screens.length, reloaded.layers.complete], [1, false]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being

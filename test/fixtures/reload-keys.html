@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reloads on Tab</title>
+<body>
+<h1>Reloads on Tab</h1>
+<a href="/a">First</a> <a href="/b">Second</a>
+<script>
+  // Reloads once, on the first Tab press: the keyboard pass must not take the fresh page for the measured one.
+  addEventListener("keydown", (e) => { if (e.key === "Tab" && !sessionStorage.tabbed) { sessionStorage.tabbed = 1; location.reload(); } });
+</script>
+</body>
+</html>
