@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reloads while scrolled</title>
+<style>
+  body { margin: 0; }
+  main { height: 3000px; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: #222; }
+</style>
+<body>
+<main><h1>Reloads</h1><p>Text passes under the bar.</p></main>
+<div id="bar"></div>
+<script>
+  // Reloads once: the second time the page is scrolled down, after a return to the top.
+  let tops = 0, down = false;
+  addEventListener("scroll", () => {
+    if (scrollY === 0 && down) { tops++; down = false; }
+    if (scrollY > 0) { down = true; if (tops && !sessionStorage.reloaded) { sessionStorage.reloaded = 1; location.reload(); } }
+  });
+</script>
+</body>
+</html>

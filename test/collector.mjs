@@ -14,7 +14,8 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-test-"));
 const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
-  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html"];
+  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
+  "/column.html", "/noviewport.html", "/reload.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -148,6 +149,22 @@ assert.deepEqual(pinned.keyboard.stops.map((s) => [s.where, s.hidden, s.coveredB
   [["a#slide", false, "", undefined], ["button#far", false, "", undefined], ["button#size", false, "div#pin", true],
     ["button#tab", false, "", undefined], ["button#buy", false, "", undefined]]);
 assert.equal(pinned.layers.complete, true, "the screen files reach the end of the page");
+
+// A pinned column beside the text covers nothing. A header that a script pins once the page scrolls was drawn at
+// load, so it is not late. A heading parked off to the side is not the first screen's heading. A link whose only
+// content is positioned is drawn.
+const column = read("column-html");
+assert.deepEqual([column.fold.h1.text, column.fold.h1.state], ["Visible title", "shown"]);
+assert.deepEqual(column.layers.screens[1].over, [{ where: "div#head", top: 0, bottom: 40 }]);
+assert.equal(column.layers.tightest.share, 0.95);
+assert.deepEqual(column.keyboard.stops.map((s) => [s.where, s.hidden]), [["a#icon", false]]);
+// With no viewport setting a phone lays the page out wider and taller: the clear share is of that window.
+const wide = read("noviewport-html").layers.tightest.share;
+assert.ok(Math.abs(wide - 0.55) < 0.02, `clear share without a viewport setting: ${wide}`);
+// A page that reloads while it is scrolled keeps its measurements, and the screen files stop there.
+const reloaded = read("reload-html");
+assert.ok(reloaded.type && reloaded.meta.screensError, "measurements are kept when the screens fail");
+assert.deepEqual([reloaded.layers.screens.length, reloaded.layers.complete], [1, false]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being
 // settled. A field keeps its wrapper's :focus-within look while focus is on a button in a shadow root beside it.

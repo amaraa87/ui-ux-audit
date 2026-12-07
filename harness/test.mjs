@@ -66,6 +66,7 @@ assert.match(crowded[2].title, /“Add To My Bag” but not the price \(¥293,70
 assert.deepEqual(layered({ fold: { h1: { text: "Blog", where: "h1", state: "shown", top: 120 }, price: { text: "$5", where: "p", state: "below", top: 900 }, buttons: ["Read more"] },
   layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] }], tightest: { y: 0, px: 784, share: 0.93 } } }), []);
 assert.deepEqual(layered({ fixed: [{ where: "div#cookie", share: 0.4, pointerEvents: "auto" }] }).map((f) => f.id), ["fixed-bars:p"]);
+assert.deepEqual(layered({ fixed: [{ where: "div#veil", share: 1, pointerEvents: "none" }] }), [], "a layer that ignores the pointer covers nothing");
 // One layer over 40% of the screen is a candidate with either kind of capture.
 assert.deepEqual(layered({ layers: { screens: [{ y: 0, clear: [0, 506], over: [{ where: "div#cookie", top: 506, bottom: 844 }] }], tightest: { y: 0, px: 506, share: 0.6 } } }).map((f) => f.id), ["reading-band:p"]);
 assert.deepEqual(layered({}), []);

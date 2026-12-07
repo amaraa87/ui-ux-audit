@@ -59,7 +59,7 @@
   const nameOf = (el) => (el.getAttribute("aria-label") ||
     (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join(" ").trim() ||
     el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.querySelector("[aria-label]")?.getAttribute("aria-label") ||
-    el.querySelector("svg title")?.textContent || el.value || "").trim();
+    el.querySelector("svg title")?.textContent || (el.labels?.[0] ? text(el.labels[0], 60) : "") || el.value || "").trim();
   // Shared with the keyboard pass in audit-pages.mjs, which runs in this page after the measurements.
   window.__uxa = { sel, visible, text, nameOf };
   const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
@@ -166,6 +166,7 @@
       }
   };
   for (const sheet of document.styleSheets) {
+    if (/prefers-color-scheme:\s*dark/.test(sheet.media.mediaText)) darkSchemeRule = true;
     try { eachRule(sheet.cssRules, visitRule); } catch { unreadableSheets++; }
   }
   tokens.total = seenTok.size;

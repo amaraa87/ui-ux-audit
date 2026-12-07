@@ -110,9 +110,11 @@ const foldProbe = () => {
   const W = innerWidth, H = innerHeight, parked = (window.__uxaFold = []);
   const park = (el) => parked.push(el) - 1;
   const drawn = (el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true); };
+  // Off to the side is not on the first screen: a heading parked at left: -9999px, a carousel's next slide.
+  const here = (el) => { const r = el.getBoundingClientRect(); return r.right > 0 && r.left < W && drawn(el); };
   const chrome = "header, nav, footer, aside, [role=banner], [role=navigation], [role=contentinfo], [role=complementary]";
-  // The fixed layers drawn as the page loads: one that shows up only after scrolling is reported as late.
-  window.__uxaAtLoad = new Set([...document.body.querySelectorAll("*")].filter((e) => getComputedStyle(e).position === "fixed" && drawn(e)));
+  // What is drawn as the page loads: a fixed layer that holds none of it showed up later and is reported as late.
+  window.__uxaAtLoad = new Set([...document.body.querySelectorAll("*")].filter(drawn));
   const place = (el) => {
     const r = el.getBoundingClientRect(), y = r.top + r.height / 2, top = Math.round(r.top);
     if (y >= H) return { state: "below", top };
@@ -125,20 +127,20 @@ const foldProbe = () => {
     return { state: "shown", top };
   };
   const words = (el, n) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
-  const h1 = [...document.querySelectorAll('h1, [role=heading][aria-level="1"]')].find(drawn);
+  const h1 = [...document.querySelectorAll('h1, [role=heading][aria-level="1"]')].find(here);
   // The first amount of money in the page content after the main heading: a currency sign or code next to digits.
   const money = /[$€£¥￥₮₩₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[€₮₩]|円|төг|USD\b|EUR\b)/;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let price = null;
   for (let node; !price && (node = walker.nextNode()); ) {
     const el = node.parentElement, found = node.textContent.match(money);
-    if (!found || !el || el.closest(`${chrome}, script, style, noscript, template`) || !drawn(el)) continue;
+    if (!found || !el || el.closest(`${chrome}, script, style, noscript, template`) || !here(el)) continue;
     if (h1 && !(h1.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
     price = { text: found[0].trim(), where: park(el), ...place(el) };
   }
   const paints = (s) => s.backgroundImage !== "none" || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor);
   const buttons = [...document.querySelectorAll("button, [role=button], input[type=submit], input[type=button], a[href]")]
-    .filter((el) => !el.closest(chrome) && drawn(el) && (el.tagName !== "A" || paints(getComputedStyle(el))) && place(el).state === "shown")
+    .filter((el) => !el.closest(chrome) && here(el) && (el.tagName !== "A" || paints(getComputedStyle(el))) && place(el).state === "shown")
     .map((el) => (el.getAttribute("aria-label") || words(el, 40) || el.value || "").trim()).filter(Boolean);
   return { h1: h1 ? { text: words(h1, 60), where: park(h1), ...place(h1) } : null, price, buttons: [...new Set(buttons)].slice(0, 20) };
 };
@@ -153,9 +155,10 @@ const foldNames = (fold) => {
 };
 // What fixed layers, and sticky boxes held at an edge, cover in the window at this scroll offset. Read by
 // hit-testing a grid of points, so a pinned box counts only for the part it paints; a layer with
-// pointer-events: none is not seen. A row counts as covered when layers take most of its width.
+// pointer-events: none is not seen. A row counts as covered when layers take most of its width; a sticky box
+// counts only where it spans the row, since a pinned column beside the text leaves a column to read.
 // `clear` is the tallest band no layer covers: the room left for reading. `late` marks a fixed layer that was not
-// on the first screen.
+// drawn when the page loaded, nor anything inside it.
 const layerProbe = () => {
   const u = window.__uxa, W = innerWidth, H = innerHeight, ROW = 4;
   for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
@@ -178,7 +181,8 @@ const layerProbe = () => {
   const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(W * f));
   const rows = [], spans = new Map(), seen = new Set();
   for (let y = 0; y < H; y += ROW) {
-    const hits = xs.map((x) => layerOf(document.elementFromPoint(x, Math.min(y + ROW / 2, H - 1)))).filter(Boolean);
+    const at = xs.map((x) => layerOf(document.elementFromPoint(x, Math.min(y + ROW / 2, H - 1)))).filter(Boolean);
+    const hits = at.filter((l) => getComputedStyle(l).position === "fixed" || at.filter((h) => h === l).length >= 4);
     hits.forEach((l) => seen.add(l));
     rows.push(hits.length >= 3);
     if (hits.length < 3) continue;
@@ -192,14 +196,14 @@ const layerProbe = () => {
     from = -1;
   }
   const first = window.__uxaAtLoad || (window.__uxaLayers ||= seen);
+  const late = (el) => getComputedStyle(el).position === "fixed" && !first.has(el) && ![...first].some((e) => el.contains(e));
   // A band under a sixth of the screen means an overlay is in the way: such a screen is stepped by its full height.
   const band = clear[1] - clear[0] >= H / 6 ? clear : [0, H];
   // How far above this band the text that ended the last screen's band now sits: what lies between was skipped.
   const mark = window.__uxaRead;
   const skipped = mark?.el.isConnected ? Math.round(band[0] - (mark.el.getBoundingClientRect().top + mark.gap)) : null;
-  return { y: Math.round(scrollY), end: Math.round(scrollY) + H >= document.documentElement.scrollHeight - 1, clear, band, skipped,
-    over: [...spans].map(([el, [top, bottom]]) => ({ where: u.sel(el), top, bottom,
-      ...(!first.has(el) && getComputedStyle(el).position === "fixed" ? { late: true } : {}) })) };
+  return { y: Math.round(scrollY), h: H, end: Math.round(scrollY) + H >= document.documentElement.scrollHeight - 1, clear, band, skipped,
+    over: [...spans].map(([el, [top, bottom]]) => ({ where: u.sel(el), top, bottom, ...(late(el) ? { late: true } : {}) })) };
 };
 // Remember the text nearest the end of the band just captured, to find it again after the next scroll. Scroll
 // offsets alone drift on a page whose layout moves as it scrolls (a picture that shrinks, a header that folds).
@@ -267,8 +271,10 @@ const tabProbe = () => {
   if (prev?.el === el) return { same: true, late, frame: el.tagName === "IFRAME", inner, where: u.sel(el) };
   if (k.seen.has(el)) { k.prev = null; return { end: true, settled, late }; }
   k.seen.add(el);
-  // A visually hidden native input is shown by its label; a transparent one by its wrapper.
-  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
+  // A visually hidden native input is shown by its label; a transparent one by its wrapper; a control with no box
+  // of its own (its content is positioned) by the first part of it that is drawn.
+  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement
+    : (!u.visible(el) && [...el.querySelectorAll("*")].find(u.visible)) || el;
   // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
   // and over all four corners too (`coveredAll`: nothing of it can be seen).
   k.place = (shown) => {
@@ -289,7 +295,7 @@ const tabProbe = () => {
     return { hidden: !!why, ...(why ? { why } : {}), coveredBy, ...(coveredBy ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)) } : {}) };
   };
   k.prev = { el, shown, own: own(shown), wrap: wrapper(shown) ? style(wrapper(shown)) : "", n: k.n++ };
-  return { settled, late, skip: el.tagName === "A" && (el.getAttribute("href") || "").startsWith("#"),
+  return { settled, late, skip: el.tagName === "A" && /^#./.test(el.getAttribute("href") || ""),
     stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
       indicator: null, ...k.place(shown) } };
 };
@@ -389,13 +395,16 @@ for (const width of widths) {
       // Each screen starts where the band that fixed layers left clear ended on the one before, so text that
       // passes under a pinned bar or picture can be read in one of them.
       // layers.screens holds each file's scroll offset, clear band and layers; meta.screens the offsets alone.
-      const H = viewport.height, screens = [];
+      const screens = [];
       const lookAt = async (y) => {
         await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
         await page.waitForTimeout(250);
         return page.evaluate(layerProbe);
       };
-      for (let at = 0, readTo = 0; data.meta.pageHeight > H + 1 && screens.length < 24; ) {
+      // A page that reloads or stops answering while it is scrolled ends the screens there: the measurements
+      // taken so far are kept, and `screensError` says why the screen files stop.
+      try {
+      for (let at = 0, readTo = 0; data.meta.pageHeight > data.meta.height + 1 && screens.length < 24; ) {
         let s = await lookAt(at);
         // Text between the end of the last band and the start of this one would be skipped: a header left, a
         // picture got pinned, or the layout moved as the page scrolled. Step back once by that much.
@@ -409,11 +418,13 @@ for (const width of widths) {
         readTo = s.y + s.band[1];
         at = readTo - s.band[0];
       }
+      } catch (e) { data.meta.screensError = String(e.message || e).split("\n")[0].slice(0, 120); }
       data.meta.screens = screens.map((s) => s.y);
-      const tight = screens.map((s) => ({ y: s.y, px: s.clear[1] - s.clear[0] })).sort((a, b) => a.px - b.px)[0];
-      // complete: false means the screen files stop before the end of the page (the cap of 24 was reached).
-      data.layers = screens.length ? { screens: screens.map(({ y, clear, over }) => ({ y, clear, over })), tightest: { ...tight, share: +(tight.px / H).toFixed(2) }, complete: screens.at(-1).end } : null;
-      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      const tight = screens.map((s) => ({ y: s.y, px: s.clear[1] - s.clear[0], share: +((s.clear[1] - s.clear[0]) / s.h).toFixed(2) })).sort((a, b) => a.px - b.px)[0];
+      // complete: false means the screen files stop before the end of the page: the cap of 24 was reached, the page
+      // stopped scrolling, or it failed (meta.screensError).
+      data.layers = screens.length ? { screens: screens.map(({ y, clear, over }) => ({ y, clear, over })), tightest: tight, complete: screens.at(-1).end } : null;
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" })).catch(() => {});
       fs.writeFileSync(file, JSON.stringify(data, null, 1));
       await page.locator("body").ariaSnapshot({ timeout: 10000 }).then((tree) => fs.writeFileSync(aria, tree)).catch(() => {});
       if (tabStops > 0) {

@@ -396,8 +396,8 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const captureGaps = pages.flatMap((p) => p.captures.filter((c) => c.state !== "captured")
     .map((c) => `${p.url} at ${c.width} px · ${c.state === "missing" ? "capture missing" : `capture unavailable (${c.status ?? "unknown status"})`}.`));
   const skippedGaps = skipped.map(({ url, reason }) => `${url} · ${reason}.`);
-  const cutShort = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.layers?.complete === false)
-    .map(([w, m]) => `${p.url} at ${w} px · the screen files stop ${m.layers.screens.at(-1).y + m.meta.height} px down a ${m.meta.pageHeight} px page. The rest was measured but has no screen file.`));
+  const cutShort = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.layers?.complete === false || m.meta.screensError)
+    .map(([w, m]) => `${p.url} at ${w} px · the screen files stop ${m.layers ? m.layers.screens.at(-1).y + m.meta.height : 0} px down a ${m.meta.pageHeight} px page${m.meta.screensError ? ` (${m.meta.screensError})` : ""}. The rest was measured but has no screen file.`));
   const run = {
     site, origin, date, widths, skipped, review,
     pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),

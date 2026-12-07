@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinned column</title>
+<style>
+  body { margin: 0; }
+  .off { position: absolute; left: -9999px; }
+  .slot { height: 40px; }
+  #head { height: 40px; left: 0; right: 0; top: 0; background: #222; color: #fff; }
+  #head.pinned { position: fixed; z-index: 1; }
+  .grid { display: grid; grid-template-columns: 60% 40%; }
+  aside { position: sticky; top: 0; height: 600px; align-self: start; background: #dde; }
+  article { height: 3000px; }
+  #icon span { position: absolute; left: 300px; top: 200px; width: 40px; height: 40px; background: #06c; }
+</style>
+<body>
+<h1 class="off">Parked title</h1>
+<div class="slot"><div id="head">Site</div></div>
+<h1>Visible title</h1>
+<div class="grid">
+  <aside>Pictures stay here</aside>
+  <article>Text scrolls beside the pictures. <a id="icon" href="/x"><span>i</span></a></article>
+</div>
+<script>
+  // A header in the page flow at load, pinned by script once the page scrolls.
+  addEventListener("scroll", () => document.getElementById("head").classList.toggle("pinned", scrollY > 40));
+</script>
+</body>
+</html>
