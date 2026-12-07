@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -165,12 +165,16 @@ assert.ok(Math.abs(wide - 0.55) < 0.02, `clear share without a viewport setting:
 // A page that reloads while it is scrolled keeps its measurements, and the screen files stop there.
 const reloaded = read("reload-html");
 assert.ok(reloaded.type && /reloaded/.test(reloaded.meta.screensError), "measurements are kept when the screens fail");
-const noPass = "the page reloaded or stopped answering, or the pass ran past 20 s";
-assert.deepEqual([reloaded.keyboard, reloaded.meta.keyboardError], [null, noPass]);
+assert.deepEqual([reloaded.keyboard, reloaded.meta.keyboardError], [null, "the page reloaded or stopped answering"]);
 // A page that reloads during the keyboard pass has no pass either: the fresh page is not the one that was measured.
 // The fixture has sixty links, so the pass is still running when the reload replaces the document.
 const rekeyed = read("reload-keys-html");
-assert.deepEqual([!!rekeyed.type, rekeyed.keyboard, rekeyed.meta.keyboardError], [true, null, noPass]);
+assert.deepEqual([!!rekeyed.type, rekeyed.keyboard], [true, null]);
+assert.match(rekeyed.meta.keyboardError, /^the page reloaded or stopped answering/);
+// A pass that throws on a page that is still there says so, and keeps the error.
+const failed = read("probe-fails-html");
+assert.deepEqual([!!failed.type, failed.keyboard], [true, null]);
+assert.match(failed.meta.keyboardError, /^the pass failed: .*no placeholder here/);
 assert.deepEqual([reloaded.layers.screens.length, reloaded.layers.complete], [1, false]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being

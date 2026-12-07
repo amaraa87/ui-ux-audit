@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probe fails</title>
+<body>
+<h1>Probe fails</h1>
+<a href="/a">First</a>
+<x-bad tabindex="0"></x-bad>
+<script>
+  // A control with a property that throws when it is read: the keyboard pass fails on it, on a page that has not reloaded.
+  customElements.define("x-bad", class extends HTMLElement { get placeholder() { throw new Error("no placeholder here"); } });
+</script>
+</body>
+</html>

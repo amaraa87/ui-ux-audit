@@ -429,13 +429,15 @@ for (const width of widths) {
       await page.locator("body").ariaSnapshot({ timeout: 10000 }).then((tree) => fs.writeFileSync(aria, tree)).catch(() => {});
       if (tabStops > 0) {
         // The measurements are on disk already, so a page that hangs on a key press loses only this pass.
-        // The pass counts only if the page is still the one that was measured when it ends. A reload leaves a
-        // fresh document without the collector's helpers; no answer within 3 s (a hung or closed page) counts the
-        // same. keyboardError marks a page with no pass. It does not say which of these happened.
+        // The pass counts only if it ended without an error and the page is still the one that was measured. A
+        // reload leaves a fresh document without the collector's helpers; no answer within 3 s (a hung or closed
+        // page) counts the same. keyboardError says which it was, with the error the pass threw, if any.
         const same = () => Promise.race([page.evaluate(() => !!window.__uxa), new Promise((r) => setTimeout(r, 3000, false).unref())]).catch(() => false);
-        const pass = (await same()) ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null) : null;
-        data.keyboard = pass && (await same()) ? pass : null;
-        if (!data.keyboard) data.meta.keyboardError = "the page reloaded or stopped answering, or the pass ran past 20 s";
+        const pass = (await same()) ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())])
+          .catch((e) => ({ error: String(e.message || e).split("\n")[0].slice(0, 120) })) : null;
+        const gone = !(await same());
+        data.keyboard = pass && !pass.error && !gone ? pass : null;
+        if (!data.keyboard) data.meta.keyboardError = gone ? `the page reloaded or stopped answering${pass?.error ? ` (${pass.error})` : ""}` : pass?.error ? `the pass failed: ${pass.error}` : "the pass ran past 20 s";
         fs.writeFileSync(file, JSON.stringify(data, null, 1));
       }
       const m = data.meta;
