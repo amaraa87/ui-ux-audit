@@ -54,12 +54,13 @@
     return path.join(" > ");
   };
   const text = (el, n = 40) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
-  // A control's name as this scan reads it: its label attributes, its text, then a picture or label inside it.
+  // A control's name as this scan reads it: its label attributes, its <label>, its text, then a picture or label
+  // inside it. The label comes before the text, which for a select is the text of its options.
   // The saved accessibility tree is the authority; this is the quick check behind `names.unnamed`.
   const nameOf = (el) => (el.getAttribute("aria-label") ||
     (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join(" ").trim() ||
-    el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.querySelector("[aria-label]")?.getAttribute("aria-label") ||
-    el.querySelector("svg title")?.textContent || (el.labels?.[0] ? text(el.labels[0], 60) : "") || el.value || "").trim();
+    (el.labels?.[0] ? text(el.labels[0], 60) : "") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt ||
+    el.querySelector("[aria-label]")?.getAttribute("aria-label") || el.querySelector("svg title")?.textContent || el.value || "").trim();
   // Shared with the keyboard pass in audit-pages.mjs, which runs in this page after the measurements.
   window.__uxa = { sel, visible, text, nameOf };
   const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);

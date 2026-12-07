@@ -157,13 +157,16 @@ const column = read("column-html");
 assert.deepEqual([column.fold.h1.text, column.fold.h1.state], ["Visible title", "shown"]);
 assert.deepEqual(column.layers.screens[1].over, [{ where: "div#head", top: 0, bottom: 40 }]);
 assert.equal(column.layers.tightest.share, 0.95);
-assert.deepEqual(column.keyboard.stops.map((s) => [s.where, s.hidden]), [["a#icon", false]]);
+// A link that clips its content away stays "not drawn" although the text inside it has a box. A labelled
+// select is named by its label, not by its options.
+assert.deepEqual(column.keyboard.stops.map((s) => [s.where, s.hidden, s.name]), [["body > a.vh", true, "Hidden skip"], ["a#icon", false, "i"], ["select#size", false, "Size"]]);
 // With no viewport setting a phone lays the page out wider and taller: the clear share is of that window.
 const wide = read("noviewport-html").layers.tightest.share;
 assert.ok(Math.abs(wide - 0.55) < 0.02, `clear share without a viewport setting: ${wide}`);
 // A page that reloads while it is scrolled keeps its measurements, and the screen files stop there.
 const reloaded = read("reload-html");
-assert.ok(reloaded.type && reloaded.meta.screensError, "measurements are kept when the screens fail");
+assert.ok(reloaded.type && /reloaded/.test(reloaded.meta.screensError), "measurements are kept when the screens fail");
+assert.deepEqual([reloaded.keyboard, reloaded.meta.keyboardError], [null, "the page had reloaded"]);
 assert.deepEqual([reloaded.layers.screens.length, reloaded.layers.complete], [1, false]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being

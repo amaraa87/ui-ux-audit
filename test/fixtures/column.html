@@ -6,6 +6,7 @@
 <style>
   body { margin: 0; }
   .off { position: absolute; left: -9999px; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .slot { height: 40px; }
   #head { height: 40px; left: 0; right: 0; top: 0; background: #222; color: #fff; }
   #head.pinned { position: fixed; z-index: 1; }
@@ -16,11 +17,14 @@
 </style>
 <body>
 <h1 class="off">Parked title</h1>
+<!-- Stays hidden when focused: the text inside it has a box, but the link clips it away. -->
+<a class="vh" href="#text"><span>Hidden skip</span></a>
 <div class="slot"><div id="head">Site</div></div>
 <h1>Visible title</h1>
 <div class="grid">
   <aside>Pictures stay here</aside>
-  <article>Text scrolls beside the pictures. <a id="icon" href="/x"><span>i</span></a></article>
+  <article>Text scrolls beside the pictures. <a id="icon" href="/x"><span>i</span></a>
+    <label for="size">Size</label> <select id="size"><option>S</option><option>M</option></select></article>
 </div>
 <script>
   // A header in the page flow at load, pinned by script once the page scrolls.

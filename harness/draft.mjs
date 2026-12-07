@@ -398,11 +398,12 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const skippedGaps = skipped.map(({ url, reason }) => `${url} · ${reason}.`);
   const cutShort = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.layers?.complete === false || m.meta.screensError)
     .map(([w, m]) => `${p.url} at ${w} px · the screen files stop ${m.layers ? m.layers.screens.at(-1).y + m.meta.height : 0} px down a ${m.meta.pageHeight} px page${m.meta.screensError ? ` (${m.meta.screensError})` : ""}. The rest was measured but has no screen file.`));
+  const noKeys = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.meta.keyboardError).map(([w, m]) => `${p.url} at ${w} px · no keyboard pass (${m.meta.keyboardError}).`));
   const run = {
     site, origin, date, widths, skipped, review,
     pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),
     findings: [...findings, ...kept], passed: review?.passed ?? [],
-    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
+    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...noKeys, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 1) + "\n");
   fs.writeFileSync(path.join(dir, "report.md"), renderReport(run));

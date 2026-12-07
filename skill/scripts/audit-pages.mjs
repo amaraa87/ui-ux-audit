@@ -272,9 +272,11 @@ const tabProbe = () => {
   if (k.seen.has(el)) { k.prev = null; return { end: true, settled, late }; }
   k.seen.add(el);
   // A visually hidden native input is shown by its label; a transparent one by its wrapper; a control with no box
-  // of its own (its content is positioned) by the first part of it that is drawn.
-  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement
-    : (!u.visible(el) && [...el.querySelectorAll("*")].find(u.visible)) || el;
+  // of its own (its content is positioned) by the first part of it that is drawn. A control that clips its
+  // content, as a visually hidden link does, keeps its own box: what is inside it is not on screen.
+  const cs = getComputedStyle(el), clips = cs.overflowX !== "visible" || cs.clipPath !== "none" || !/^(auto)?$/.test(cs.clip);
+  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +cs.opacity === 0 && el.parentElement ? el.parentElement
+    : (!u.visible(el) && !clips && [...el.querySelectorAll("*")].find(u.visible)) || el;
   // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
   // and over all four corners too (`coveredAll`: nothing of it can be seen).
   k.place = (shown) => {
@@ -399,6 +401,8 @@ for (const width of widths) {
       const lookAt = async (y) => {
         await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
         await page.waitForTimeout(250);
+        // The collector's helpers live on the page: once they are gone it has reloaded, and the screens end.
+        if (!(await page.evaluate(() => !!window.__uxa))) throw new Error("the page reloaded while it was scrolled");
         return page.evaluate(layerProbe);
       };
       // A page that reloads or stops answering while it is scrolled ends the screens there: the measurements
@@ -429,7 +433,10 @@ for (const width of widths) {
       await page.locator("body").ariaSnapshot({ timeout: 10000 }).then((tree) => fs.writeFileSync(aria, tree)).catch(() => {});
       if (tabStops > 0) {
         // The measurements are on disk already, so a page that hangs on a key press loses only this pass.
-        data.keyboard = await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null);
+        // keyboardError says why there is none: the page had reloaded, or the pass failed or ran past 20 s.
+        const alive = await page.evaluate(() => !!window.__uxa).catch(() => false);
+        data.keyboard = alive ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null) : null;
+        if (!data.keyboard) data.meta.keyboardError = alive ? "the pass failed or ran past 20 s" : "the page had reloaded";
         fs.writeFileSync(file, JSON.stringify(data, null, 1));
       }
       const m = data.meta;
