@@ -24,9 +24,11 @@ const collect = (list, dir, ...flags) => new Promise((resolve) => {
 });
 const code = await collect(paths, out);
 const darkCode = await collect(["/dark.html"], path.join(out, "dark"), "--scheme", "dark", "--tab-stops", "0");
+const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-stops", "5");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
 assert.equal(darkCode, 0, `audit-pages --scheme dark exit: ${darkCode}`);
+assert.equal(trapCode, 0, `audit-pages --tab-stops 5 exit: ${trapCode}`);
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -146,6 +148,12 @@ assert.deepEqual(pinned.keyboard.stops.map((s) => [s.where, s.hidden, s.coveredB
   [["a#slide", false, "", undefined], ["button#far", false, "", undefined], ["button#size", false, "div#pin", true],
     ["button#tab", false, "", undefined], ["button#buy", false, "", undefined]]);
 assert.equal(pinned.layers.complete, true, "the screen files reach the end of the page");
+
+// A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being
+// settled. A field keeps its wrapper's :focus-within look while focus is on a button in a shadow root beside it.
+const trap = JSON.parse(fs.readFileSync(path.join(out, "trap", "390", "trap-html.json"), "utf8")).keyboard;
+assert.deepEqual([trap.stuck, trap.wrapped, trap.stops.map((s) => s.name)], ["body > x-trap", false, ["First", "Find", "Go", "Stuck here"]]);
+assert.deepEqual(trap.stops.filter((s) => s.indicator === false).map((s) => s.name), []);
 
 // --scheme dark loads the page as a visitor with a dark device setting gets it; each font size names an example.
 const dark = JSON.parse(fs.readFileSync(path.join(out, "dark", "390", "dark-html.json"), "utf8"));

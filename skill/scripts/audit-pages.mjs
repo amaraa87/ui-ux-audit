@@ -236,6 +236,8 @@ const tabProbe = () => {
   // Focus styles sit on the control and its generated boxes, or on its wrapper (:focus-within).
   const own = (el) => [[el], [el, "::before"], [el, "::after"]].map(([e, pseudo]) => style(e, pseudo)).join("\n");
   const wrapper = (el) => (el.parentElement && el.parentElement !== document.body ? el.parentElement : null);
+  // :focus-within sees through shadow roots, which Node.contains does not.
+  const within = (box, e) => { for (; e; e = e.parentNode || e.host) if (e === box) return true; return false; };
   let el = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   // Read focus styles at their final value: a transition that is still running would hide the change.
@@ -245,7 +247,7 @@ const tabProbe = () => {
   // wait: each is settled by whether the wrapper's look changes once focus has left the wrapper.
   const late = [];
   k.waiting = k.waiting.filter((w) => {
-    if (el && w.box.contains(el)) return true;
+    if (within(w.box, el)) return true;
     late.push([w.n, style(w.box) !== w.look]);
     return false;
   });
@@ -254,7 +256,7 @@ const tabProbe = () => {
     const box = wrapper(prev.shown);
     if (own(prev.shown) !== prev.own) settled = true;
     else if (!box) settled = false;
-    else if (el && box.contains(el)) k.waiting.push({ n: prev.n, box, look: prev.wrap });
+    else if (within(box, el)) k.waiting.push({ n: prev.n, box, look: prev.wrap });
     else settled = style(box) !== prev.wrap;
   }
   if (!el || el === document.body || el === document.documentElement) { k.prev = null; return { end: true, settled, late }; }
@@ -307,7 +309,8 @@ const keyboardPass = async (page) => {
     for (const [n, changed] of p.late || []) if (out.stops[n]) out.stops[n].indicator = changed;
     if (p.settled != null && out.stops.length) out.stops.at(-1).indicator = p.settled;
   };
-  for (let same = 0, looks = 0; out.pressed < tabStops; ) {
+  // Presses that are settling whether focus is stuck do not stop at the limit: a trap met near it is still reported.
+  for (let same = 0, looks = 0; out.pressed < tabStops || same; ) {
     await page.keyboard.press("Tab");
     out.pressed++;
     const p = await page.evaluate(tabProbe);

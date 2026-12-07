@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard trap</title>
+<style>
+  .pair input { outline: none; }
+  .pair:focus-within { box-shadow: 0 0 0 3px #06c; }
+  x-trap { display: block; }
+</style>
+<body>
+<a href="/a">First</a>
+<div class="pair"><input id="q" aria-label="Find"><x-go></x-go></div>
+<x-trap tabindex="0">Stuck here</x-trap>
+<a href="/b">Never reached</a>
+<script>
+  // A button inside an open shadow root: the wrapper's :focus-within sees it, Node.contains does not.
+  customElements.define("x-go", class extends HTMLElement {
+    connectedCallback() { this.attachShadow({ mode: "open" }).innerHTML = "<button>Go</button>"; }
+  });
+  document.querySelector("x-trap").addEventListener("keydown", (e) => { if (e.key === "Tab") e.preventDefault(); });
+</script>
+</body>
+</html>
