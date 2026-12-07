@@ -45,7 +45,7 @@
    "where": "form#contact_form > div.relative.flex > button.btn.btn-outline; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > p.z-content.relative; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > h1.z-content.relative; and 10 more",
    "evidence": "colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background)",
    "fix": "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.",
-   "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"

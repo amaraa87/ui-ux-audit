@@ -18,7 +18,7 @@ Use the evidence to reproduce each candidate and establish its effect on a task.
    - Where · https://www.allbirds.com/ · form#contact_form > div.relative.flex > button.btn.btn-outline; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > p.z-content.relative; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > h1.z-content.relative; and 10 more
    - Evidence · colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background) · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
    - Fix · Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.
-   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
 2. **Tap targets** · medium · 35 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 4 have a dimension below 24 CSS px.  `tap-targets:home`
    - Where · https://www.allbirds.com/ · section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) “” 24×24; section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2) “” 24×24; div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex “Open main menu” 24×24; and 32 more

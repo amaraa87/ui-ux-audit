@@ -18,7 +18,7 @@ Use the evidence to reproduce each candidate and establish its effect on a task.
    - Where · https://www.theguardian.com/international · div.dcr-15mmvml:nth-of-type(2) > div.dcr-79elbk:nth-of-type(1) > h3.card-headline.dcr-1jtgk98 > span.show-underline.headline-text; div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text; div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text; and 22 more
    - Evidence · colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background) · [international-390.png](shots/international-390.png) · [international-1280.png](shots/international-1280.png)
    - Fix · Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.
-   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
 2. **Tap targets** · medium · 84 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 22 have a dimension below 24 CSS px.  `tap-targets:international`
    - Where · https://www.theguardian.com/international · nav.dcr-lypmm > div.dcr-1qwi0bi:nth-of-type(1) > div.dcr-1abk4gn > button.dcr-y0z16u “Int” 27×24; a#navigation “News” 47×34; div.dcr-1ol5284:nth-of-type(3) > ul.dcr-13jzq1 > li.dcr-1bet492:nth-of-type(2) > a.dcr-1lb40gj “Opinion” 73×34; and 81 more

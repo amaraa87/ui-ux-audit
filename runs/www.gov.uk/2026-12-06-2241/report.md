@@ -18,7 +18,7 @@ Use the evidence to reproduce each candidate and establish its effect on a task.
    - Where · https://www.gov.uk/ · div.gem-c-search.govuk-\!-display-none-print > div.gem-c-search__item-wrapper > div.gem-c-search__item.gem-c-search__submit-wrapper:nth-of-type(2) > button.gem-c-search__submit
    - Evidence · colour.lowContrast at 390 CSS px (older collector, recheck the rendered background) · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
    - Fix · Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.
-   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)
 
 2. **Tap targets** · medium · 50 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 47 have a dimension below 24 CSS px.  `tap-targets:home`
    - Where · https://www.gov.uk/ · div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(1) “Accept additional cookie” 360×40; div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(2) “Reject additional cookie” 360×40; div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > a.govuk-link “View cookies” 107×19; and 47 more

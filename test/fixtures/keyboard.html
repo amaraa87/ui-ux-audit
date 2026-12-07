@@ -14,6 +14,9 @@
   #shadow { outline: none; transition: box-shadow 2s; }
   #shadow:focus-visible { box-shadow: 0 0 0 3px #06c; }
   .drawer { position: absolute; left: -9999px; }
+  .pair :is(input, button) { outline: none; }
+  .pair:focus-within { box-shadow: 0 0 0 3px #06c; }
+  iframe { display: block; width: 200px; height: 60px; border: 0; }
 </style>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -25,6 +28,9 @@
   <a id="bare" href="/c">No indicator</a>
   <button id="shadow">Slow shadow</button>
   <input id="auto" autofocus aria-labelledby="gone missing" title="Search">
+  <input id="when" type="date" aria-label="Date">
+  <div class="pair"><input id="q" aria-label="Find"><button id="go">Go</button></div>
+  <iframe id="frame" title="Embedded" srcdoc="<button>Inside</button>"></iframe>
   <span tabindex="-1">Not a stop</span>
 </main>
 <nav class="drawer"><a id="parked" href="/d">Parked off-screen</a></nav>

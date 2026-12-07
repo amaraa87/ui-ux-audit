@@ -222,26 +222,47 @@ const markRead = (bandEnd) => {
 };
 // Keyboard pass: what takes focus on each Tab press from the top of the page, whether its look changes with focus,
 // whether it is drawn at all, and whether a fixed or sticky layer sits over it. Runs last: focus can open menus.
-// A stop's `indicator` is settled one press later, by comparing its focused look with its look once focus has left.
+// A stop's `indicator` is settled once focus has left it, by comparing its focused look with its look afterwards:
+// true, false, or null where that cannot be told (a frame draws its focus ring inside itself).
 const tabProbe = () => {
-  const u = window.__uxa, k = (window.__uxaKeys ||= { seen: new Set(), prev: null });
-  // Focus styles sit on the control, its generated boxes or its wrapper (:focus-within).
-  const look = (el) => [[el], [el, "::before"], [el, "::after"], ...(el.parentElement ? [[el.parentElement]] : [])].map(([e, pseudo]) => {
+  const u = window.__uxa, k = (window.__uxaKeys ||= { seen: new Set(), prev: null, waiting: [], n: 0 });
+  const style = (e, pseudo) => {
     const s = getComputedStyle(e, pseudo);
     // An outline or border that is not drawn has no look: browsers still change its offset or colour on focus.
     return [s.outlineStyle === "none" ? "" : [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset],
       /[1-9]/.test(s.borderWidth) ? [s.borderColor, s.borderWidth, s.borderStyle] : "", s.boxShadow,
       s.backgroundColor, s.backgroundImage, s.color, s.textDecoration, s.opacity, s.transform, s.content].join("|");
-  }).join("\n");
+  };
+  // Focus styles sit on the control and its generated boxes, or on its wrapper (:focus-within).
+  const own = (el) => [[el], [el, "::before"], [el, "::after"]].map(([e, pseudo]) => style(e, pseudo)).join("\n");
+  const wrapper = (el) => (el.parentElement && el.parentElement !== document.body ? el.parentElement : null);
   let el = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
   // Read focus styles at their final value: a transition that is still running would hide the change.
   for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
   const prev = k.prev;
-  const settled = prev && prev.el !== el ? look(prev.shown) !== prev.look : null;
-  if (!el || el === document.body || el === document.documentElement) { k.prev = null; return { end: true, settled }; }
-  if (prev?.el === el) return { same: true, frame: el.tagName === "IFRAME", where: u.sel(el) };
-  if (k.seen.has(el)) { k.prev = null; return { end: true, settled }; }
+  // A wrapper keeps its :focus-within look while focus moves between the controls inside it, so those controls
+  // wait: each is settled by whether the wrapper's look changes once focus has left the wrapper.
+  const late = [];
+  k.waiting = k.waiting.filter((w) => {
+    if (el && w.box.contains(el)) return true;
+    late.push([w.n, style(w.box) !== w.look]);
+    return false;
+  });
+  let settled = null;
+  if (prev && prev.el !== el && prev.el.tagName !== "IFRAME") {
+    const box = wrapper(prev.shown);
+    if (own(prev.shown) !== prev.own) settled = true;
+    else if (!box) settled = false;
+    else if (el && box.contains(el)) k.waiting.push({ n: prev.n, box, look: prev.wrap });
+    else settled = style(box) !== prev.wrap;
+  }
+  if (!el || el === document.body || el === document.documentElement) { k.prev = null; return { end: true, settled, late }; }
+  // Some controls hold several stops while the page still sees one focused element: the parts of a date or time
+  // field, the buttons of a media player, a component with a closed shadow root.
+  const inner = /^(date|time|datetime-local|month|week)$/.test(el.type || "") || (/^(VIDEO|AUDIO)$/.test(el.tagName) && el.controls) || el.tagName.includes("-");
+  if (prev?.el === el) return { same: true, late, frame: el.tagName === "IFRAME", inner, where: u.sel(el) };
+  if (k.seen.has(el)) { k.prev = null; return { end: true, settled, late }; }
   k.seen.add(el);
   // A visually hidden native input is shown by its label; a transparent one by its wrapper.
   const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
@@ -264,8 +285,8 @@ const tabProbe = () => {
     const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
     return { hidden: !!why, ...(why ? { why } : {}), coveredBy, ...(coveredBy ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)) } : {}) };
   };
-  k.prev = { el, shown, look: look(shown) };
-  return { settled, skip: el.tagName === "A" && (el.getAttribute("href") || "").startsWith("#"),
+  k.prev = { el, shown, own: own(shown), wrap: wrapper(shown) ? style(wrapper(shown)) : "", n: k.n++ };
+  return { settled, late, skip: el.tagName === "A" && (el.getAttribute("href") || "").startsWith("#"),
     stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
       indicator: null, ...k.place(shown) } };
 };
@@ -281,14 +302,20 @@ const keyboardPass = async (page) => {
     document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex");
   });
   const out = { pressed: 0, stops: [], wrapped: false, stuck: null, skipLink: false };
+  // The probe numbers its stops in the order they are pushed here.
+  const settle = (p) => {
+    for (const [n, changed] of p.late || []) if (out.stops[n]) out.stops[n].indicator = changed;
+    if (p.settled != null && out.stops.length) out.stops.at(-1).indicator = p.settled;
+  };
   for (let same = 0, looks = 0; out.pressed < tabStops; ) {
     await page.keyboard.press("Tab");
     out.pressed++;
     const p = await page.evaluate(tabProbe);
-    if (p.settled != null && out.stops.length) out.stops.at(-1).indicator = p.settled;
+    settle(p);
     if (p.end) { out.wrapped = true; break; }
-    // Focus inside a frame moves where this page cannot see it; anywhere else, two presses without a move is a trap.
-    if (p.same) { if (!p.frame && ++same >= 2) { out.stuck = p.where; break; } continue; }
+    // Focus inside a frame moves where this page cannot see it. Anywhere else, two presses without a move is a
+    // trap, or twelve on a control that holds several stops of its own (a date field, a media player).
+    if (p.same) { if (!p.frame && ++same >= (p.inner ? 12 : 2)) { out.stuck = p.where; break; } continue; }
     same = 0;
     if (p.skip && out.stops.length < 3) out.skipLink = true;
     // A page can take a moment to settle after focus moves: a carousel brings the control into view, a pinned
@@ -303,7 +330,7 @@ const keyboardPass = async (page) => {
   }
   // The last stop still has focus: take it away to read its look without focus.
   const last = await page.evaluate(() => { document.activeElement?.blur?.(); return true; }).then(() => page.evaluate(tabProbe)).catch(() => null);
-  if (last?.settled != null && out.stops.length) out.stops.at(-1).indicator = last.settled;
+  if (last) settle(last);
   return out;
 };
 for (const width of widths) {

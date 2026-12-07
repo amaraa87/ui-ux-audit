@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { robotsAllows, latestVerdicts, keepCurrent, score } from "./lib.mjs";
-import { writeRun, draftFindings } from "./draft.mjs";
+import { writeRun, draftFindings, ruleInfo } from "./draft.mjs";
 
 const robots = `User-agent: *\nDisallow: /cart\nDisallow: /*.pdf$\nAllow: /cart/help\n\nUser-agent: BadBot\nUser-agent: ui-ux-audit\nDisallow: /private`;
 assert.equal(robotsAllows(robots, "/"), true, "our own group applies, not *");
@@ -46,7 +46,8 @@ assert.deepEqual(current.map((x) => x.id), ["contrast:home", "missed-5", "missed
 const stop = (o) => ({ where: "a#x", name: "X", indicator: true, hidden: false, coveredBy: "", ...o });
 const drafted = (keyboard, viewportMeta = "width=device-width") => draftFindings([{ slug: "k", data: { 1280: {
   meta: { url: "https://example.test/", width: 1280, lang: "en", title: "T", viewportMeta }, type: { sizes: [] }, colour: {}, shape: {}, keyboard } } }]).map((f) => f.id);
-assert.deepEqual(drafted({ stops: [stop()], stuck: null }), []);
+assert.deepEqual(drafted({ stops: [stop(), stop({ indicator: null })], stuck: null }), [], "a stop whose focus look could not be read is not a finding");
+assert.match(ruleInfo("accessibility.text-contrast-sufficient").source, /contrast-minimum\.html$/, "text contrast cites the text criterion");
 assert.deepEqual(drafted({ stops: [stop({ indicator: false }), stop({ hidden: true, indicator: false }), stop({ coveredBy: "header" })], stuck: "div#trap" }, "width=device-width, maximum-scale=1"),
   ["focus-indicator:k", "focus-hidden:k", "focus-obscured:k", "keyboard-trap:k", "zoom-blocked:k"]);
 

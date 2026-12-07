@@ -45,7 +45,7 @@
    "where": "div.pnx-height--100 > div.banner-overlay__wrap > div.banner-overlay__container > h2.pnx-font-weight--medium.banner-overlay__title; div.pnx-card__image-inner > div.pnx-card__image-media > div.pnx-card__image--overlay:nth-of-type(3) > div.pnx-heading-3.pnx-color--primary-white; div.pnx-card__image-inner > div.pnx-card__image-media > div.pnx-card__image--overlay:nth-of-type(3) > div.pnx-heading-3.pnx-color--primary-white; and 4 more",
    "evidence": "colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background)",
    "fix": "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.",
-   "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"

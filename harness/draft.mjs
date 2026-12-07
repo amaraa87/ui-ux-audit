@@ -26,12 +26,14 @@ const bestSource = (id, sources) => {
   const hits = (u) => words.filter((w) => u.toLowerCase().includes(w.slice(0, 6))).length;
   return sources.reduce((best, u) => (hits(u) > hits(best) ? u : best), sources[0]);
 };
+// Where the word match picks the wrong page: "text" and "contrast" both match non-text-contrast.html.
+const SOURCE = { "accessibility.text-contrast-sufficient": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" };
 const n = (count, word) => `${count} ${count === 1 ? word : word + "s"}`;
 export const ruleInfo = (id) => {
   const o = OTHER[id];
   if (o) return { title: o[0], source: o[1] };
   const r = RULES.get(id);
-  if (r) return { title: r.title.en, source: bestSource(id, r.sources) };
+  if (r) return { title: r.title.en, source: SOURCE[id] || bestSource(id, r.sources) };
   if (/^wcag-/.test(id)) return { title: `WCAG 2.2 ${id.slice(5)}`, source: "https://www.w3.org/WAI/WCAG22/quickref/" };
   return { title: id, source: "" };
 };
@@ -136,7 +138,7 @@ const CHECKS = [
       where: list(v.map((x) => `${x.where} → ${x.href}`), 3, total), evidence: "names.vagueLinks", fix: 'Name the destination: "Read the delivery terms", not "Read more".' };
   }],
   ["focus-indicator", (d) => {
-    const { m, hit } = keyStops(d, (s) => !s.hidden && !s.indicator);
+    const { m, hit } = keyStops(d, (s) => !s.hidden && s.indicator === false);
     return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.keyboard-works-with-visible-focus",
       title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} showed no style change on focus at ${widthOf(m)} CSS px.`,
       where: list(hit.map(stopName)), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,

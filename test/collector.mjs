@@ -101,8 +101,11 @@ assert.ok(bars.some((b) => b.pointerEvents === "none" && b.share === 1));
 // over it. A label reference that points nowhere falls back to the next name. The first screen and the
 // accessibility tree are saved.
 const keys = read("keyboard-html").keyboard;
-assert.deepEqual(keys.stops.map((s) => s.name), ["Skip to content", "Under the bar", "Default outline", "No indicator", "Slow shadow", "Search", "Parked off-screen"]);
-assert.deepEqual(keys.stops.filter((s) => !s.indicator).map((s) => s.where), ["a#bare"]);
+assert.deepEqual(keys.stops.map((s) => s.name), ["Skip to content", "Under the bar", "Default outline", "No indicator", "Slow shadow", "Search", "Date", "Find", "Go", "Embedded", "Parked off-screen"]);
+assert.deepEqual(keys.stops.filter((s) => s.indicator === false).map((s) => s.where), ["a#bare"]);
+// A date field holds several Tab presses and is no trap. Two controls that share a :focus-within wrapper both
+// have a focus look. A frame draws its focus ring inside itself, so its look cannot be told from here.
+assert.deepEqual(keys.stops.slice(6, 10).map((s) => [s.where, s.indicator]), [["input#when", true], ["input#q", true], ["button#go", true], ["iframe#frame", null]]);
 assert.deepEqual(keys.stops.filter((s) => s.hidden).map((s) => s.where), ["a#parked"]);
 assert.deepEqual(keys.stops.filter((s) => s.coveredBy).map((s) => [s.where, s.coveredBy]), [["a#under", "body > header"]]);
 assert.deepEqual([keys.wrapped, keys.stuck, keys.skipLink], [true, null, true]);

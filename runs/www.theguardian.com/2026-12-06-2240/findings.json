@@ -45,7 +45,7 @@
    "where": "div.dcr-15mmvml:nth-of-type(2) > div.dcr-79elbk:nth-of-type(1) > h3.card-headline.dcr-1jtgk98 > span.show-underline.headline-text; div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text; div.dcr-148rru0:nth-of-type(2) > div.dcr-79elbk > h3.card-headline.dcr-16o0wyb > span.show-underline.headline-text; and 22 more",
    "evidence": "colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background)",
    "fix": "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.",
-   "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
    "shots": [
     "shots/international-390.png",
     "shots/international-1280.png"
