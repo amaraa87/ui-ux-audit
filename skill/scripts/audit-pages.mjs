@@ -433,11 +433,17 @@ for (const width of widths) {
         // reload leaves a fresh document without the collector's helpers; no answer within 3 s (a hung or closed
         // page) counts the same. keyboardError says which it was, with the error the pass threw, if any.
         const same = () => Promise.race([page.evaluate(() => !!window.__uxa), new Promise((r) => setTimeout(r, 3000, false).unref())]).catch(() => false);
-        const pass = (await same()) ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())])
+        const ready = await same();
+        const pass = ready ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())])
           .catch((e) => ({ error: String(e.message || e).split("\n")[0].slice(0, 120) })) : null;
         const gone = !(await same());
         data.keyboard = pass && !pass.error && !gone ? pass : null;
-        if (!data.keyboard) data.meta.keyboardError = gone ? `the page reloaded or stopped answering${pass?.error ? ` (${pass.error})` : ""}` : pass?.error ? `the pass failed: ${pass.error}` : "the pass ran past 20 s";
+        // ready  pass    gone   reason
+        // no     -       any    the page reloaded or stopped answering (no Tab was pressed)
+        // yes    any     yes    the page reloaded or stopped answering, with the pass's error if it threw
+        // yes    threw   no     the pass failed: <error>
+        // yes    none    no     the pass ran past 20 s
+        if (!data.keyboard) data.meta.keyboardError = !ready || gone ? `the page reloaded or stopped answering${pass?.error ? ` (${pass.error})` : ""}` : pass?.error ? `the pass failed: ${pass.error}` : "the pass ran past 20 s";
         fs.writeFileSync(file, JSON.stringify(data, null, 1));
       }
       const m = data.meta;
