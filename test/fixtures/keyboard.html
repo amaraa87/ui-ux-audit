@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keyboard pass</title>
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 8px; top: 70px; }
+  header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: #222; }
+  main a, main button { display: block; margin: 16px; }
+  #bare { outline: none; }
+  #shadow { outline: none; transition: box-shadow 2s; }
+  #shadow:focus-visible { box-shadow: 0 0 0 3px #06c; }
+  .drawer { position: absolute; left: -9999px; }
+</style>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header></header>
+<main id="content">
+  <a id="under" href="/a">Under the bar</a>
+  <div style="height: 3000px"></div>
+  <a id="plain" href="/b">Default outline</a>
+  <a id="bare" href="/c">No indicator</a>
+  <button id="shadow">Slow shadow</button>
+  <input id="auto" autofocus aria-labelledby="gone missing" title="Search">
+  <span tabindex="-1">Not a stop</span>
+</main>
+<nav class="drawer"><a id="parked" href="/d">Parked off-screen</a></nav>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # Search: 15 rules
 
+Read the contents list, then only the entries that fit the task: search this file for `### <id>`.
+
 ## Contents
 
 - search.finds-items-and-categories-by-name (high): Make search find every item and category by its name
@@ -20,7 +22,7 @@
 
 ## Rules
 
-Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding.
+Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding. A check describes the whole test: on a live site run the read-only part and report the rest as not tested.
 
 ### search.finds-items-and-categories-by-name: Make search find every item and category by its name
 high | measure on the page | any / list

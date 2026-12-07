@@ -1,6 +1,6 @@
 // npm run audit -- <url> [more urls]
-// Per host: checks robots.txt, runs the skill's page collector at 1280 and 390 (read-only: it never clicks, types
-// or sends), then drafts runs/<host>/<run>/findings.json and report.md from the measurements.
+// Per host: checks robots.txt, runs the skill's page collector at 1280 and 390 (read-only: it loads, scrolls and
+// presses Tab, and never clicks, types or sends), then drafts runs/<host>/<run>/findings.json and report.md from the measurements.
 import path from "node:path";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";

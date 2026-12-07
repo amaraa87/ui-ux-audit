@@ -1,9 +1,22 @@
-// Visit pages at several widths, run collect.js on each, save the measurements and a full-page screenshot.
-// Read-only: it opens pages and scrolls; it never clicks, types or sends a form.
+// Visit pages at several widths, run collect.js on each, save the measurements, screenshots, the accessibility
+// tree and a keyboard pass.
+// Read-only: it opens pages, scrolls and presses Tab; it never clicks, types text, presses Enter or sends a form.
 //
-//   node audit-pages.mjs --base https://example.com --paths /,/about,/contact --widths 1280,390 --out ./audit [--get-only] [--pace ms]
+//   node audit-pages.mjs --base https://example.com --paths /,/about,/contact --widths 1280,390 --out ./audit
+//     [--get-only] [--pace ms] [--tab-stops 60] [--scheme dark] [--reduced-motion]
 //
-// Writes <out>/<width>/<slug>.json and <out>/shots/<slug>-<width>.png, then prints one summary line per page.
+// --scheme and --reduced-motion load the pages as a visitor with that device setting gets them. Give such a
+// capture its own --out folder, to compare with the default one.
+//
+// Per page and width it writes, then prints one summary line:
+//   <out>/<width>/<slug>.json        measurements (collect.js), load data, `fold` (heading, price and buttons on the
+//                                    first screen), `layers` (what fixed and pinned layers cover on each screen) and
+//                                    `keyboard` (the tab stops)
+//   <out>/<width>/<slug>.aria.yml    the accessibility tree: roles and accessible names as assistive software gets them
+//   <out>/shots/<slug>-<width>-fold.png  the first screen as it loads, before any scrolling
+//   <out>/shots/<slug>-<width>.png       the full page after lazy content has loaded
+//   <out>/shots/<slug>-<width>-s01.png   the same, one screen per file (up to 24), for pages taller than one screen.
+//                                        Each starts where the band left clear by fixed layers ended on the one before.
 // A page that fails to load or answers 400+ gets a JSON with only meta (status, error) and is not measured.
 // Playwright is taken from the project (node_modules), else from a global @playwright/mcp install.
 import { createRequire } from "node:module";
@@ -27,6 +40,8 @@ const paths = arg("paths-json") ? JSON.parse(arg("paths-json")) : arg("paths", "
 const widths = arg("widths", "1280,390").split(",").map(Number);
 const out = path.resolve(arg("out", "./ui-ux-audit-out"));
 const pace = Number(arg("pace", 0)); // pause between page loads, to stay polite on live sites
+const tabStops = Number(arg("tab-stops", 60)); // Tab presses in the keyboard pass; 0 skips it
+const prefers = { colorScheme: arg("scheme", "light"), reducedMotion: process.argv.includes("--reduced-motion") ? "reduce" : "no-preference" };
 let loads = 0;
 
 const load = () => {
@@ -88,10 +103,213 @@ const vitalsInit = () => {
     return { lcpMs: lcp === null ? null : Math.round(lcp), cls: shiftEntries ? +(cls ?? 0).toFixed(3) : null };
   };
 };
+// The first screen as it loads, read before anything scrolls: whether the main heading and the first price after it
+// are drawn there, below it, or behind a fixed or sticky layer, and which buttons outside the site header are drawn.
+// Elements are parked on the window; foldNames turns them into selectors once collect.js has run.
+const foldProbe = () => {
+  const W = innerWidth, H = innerHeight, parked = (window.__uxaFold = []);
+  const park = (el) => parked.push(el) - 1;
+  const drawn = (el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true); };
+  const chrome = "header, nav, footer, aside, [role=banner], [role=navigation], [role=contentinfo], [role=complementary]";
+  // The fixed layers drawn as the page loads: one that shows up only after scrolling is reported as late.
+  window.__uxaAtLoad = new Set([...document.body.querySelectorAll("*")].filter((e) => getComputedStyle(e).position === "fixed" && drawn(e)));
+  const place = (el) => {
+    const r = el.getBoundingClientRect(), y = r.top + r.height / 2, top = Math.round(r.top);
+    if (y >= H) return { state: "below", top };
+    const hit = document.elementFromPoint(Math.min(Math.max(r.left + r.width / 2, 0), W - 1), Math.max(y, 0));
+    if (hit && !el.contains(hit) && !hit.contains(el)) {
+      for (let e = hit; e && e !== document.body; e = e.parentElement) {
+        if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(el)) return { state: "covered", top, by: park(e) };
+      }
+    }
+    return { state: "shown", top };
+  };
+  const words = (el, n) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
+  const h1 = [...document.querySelectorAll('h1, [role=heading][aria-level="1"]')].find(drawn);
+  // The first amount of money in the page content after the main heading: a currency sign or code next to digits.
+  const money = /[$€£¥￥₮₩₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[€₮₩]|円|төг|USD\b|EUR\b)/;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let price = null;
+  for (let node; !price && (node = walker.nextNode()); ) {
+    const el = node.parentElement, found = node.textContent.match(money);
+    if (!found || !el || el.closest(`${chrome}, script, style, noscript, template`) || !drawn(el)) continue;
+    if (h1 && !(h1.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+    price = { text: found[0].trim(), where: park(el), ...place(el) };
+  }
+  const paints = (s) => s.backgroundImage !== "none" || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor);
+  const buttons = [...document.querySelectorAll("button, [role=button], input[type=submit], input[type=button], a[href]")]
+    .filter((el) => !el.closest(chrome) && drawn(el) && (el.tagName !== "A" || paints(getComputedStyle(el))) && place(el).state === "shown")
+    .map((el) => (el.getAttribute("aria-label") || words(el, 40) || el.value || "").trim()).filter(Boolean);
+  return { h1: h1 ? { text: words(h1, 60), where: park(h1), ...place(h1) } : null, price, buttons: [...new Set(buttons)].slice(0, 20) };
+};
+const foldNames = (fold) => {
+  const u = window.__uxa, parked = window.__uxaFold || [];
+  for (const e of [fold.h1, fold.price]) {
+    if (!e) continue;
+    e.where = u.sel(parked[e.where]);
+    if (e.by != null) e.by = u.sel(parked[e.by]);
+  }
+  return fold;
+};
+// What fixed layers, and sticky boxes held at an edge, cover in the window at this scroll offset. Read by
+// hit-testing a grid of points, so a pinned box counts only for the part it paints; a layer with
+// pointer-events: none is not seen. A row counts as covered when layers take most of its width.
+// `clear` is the tallest band no layer covers: the room left for reading. `late` marks a fixed layer that was not
+// on the first screen.
+const layerProbe = () => {
+  const u = window.__uxa, W = innerWidth, H = innerHeight, ROW = 4;
+  for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+  const memo = new Map();
+  const layerOf = (el) => {
+    if (!el) return null;
+    if (memo.has(el)) return memo.get(el);
+    let found = null;
+    for (let e = el; e && e !== document.body && e !== document.documentElement && !found; e = e.parentElement) {
+      const s = getComputedStyle(e);
+      if (s.position === "fixed") found = e;
+      else if (s.position === "sticky") {
+        const r = e.getBoundingClientRect(), held = (edge, gap) => !edge.endsWith("%") && Math.abs(gap - parseFloat(edge)) < 2;
+        if (held(s.top, r.top) || held(s.bottom, H - r.bottom)) found = e;
+      }
+    }
+    memo.set(el, found);
+    return found;
+  };
+  const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(W * f));
+  const rows = [], spans = new Map(), seen = new Set();
+  for (let y = 0; y < H; y += ROW) {
+    const hits = xs.map((x) => layerOf(document.elementFromPoint(x, Math.min(y + ROW / 2, H - 1)))).filter(Boolean);
+    hits.forEach((l) => seen.add(l));
+    rows.push(hits.length >= 3);
+    if (hits.length < 3) continue;
+    const main = hits.sort((a, b) => hits.filter((h) => h === b).length - hits.filter((h) => h === a).length)[0];
+    spans.set(main, [spans.get(main)?.[0] ?? y, Math.min(y + ROW, H)]);
+  }
+  let clear = [0, 0];
+  for (let i = 0, from = -1; i <= rows.length; i++) {
+    if (i < rows.length && !rows[i]) { if (from < 0) from = i; continue; }
+    if (from >= 0 && (i - from) * ROW > clear[1] - clear[0]) clear = [from * ROW, Math.min(i * ROW, H)];
+    from = -1;
+  }
+  const first = window.__uxaAtLoad || (window.__uxaLayers ||= seen);
+  // A band under a sixth of the screen means an overlay is in the way: such a screen is stepped by its full height.
+  const band = clear[1] - clear[0] >= H / 6 ? clear : [0, H];
+  // How far above this band the text that ended the last screen's band now sits: what lies between was skipped.
+  const mark = window.__uxaRead;
+  const skipped = mark?.el.isConnected ? Math.round(band[0] - (mark.el.getBoundingClientRect().top + mark.gap)) : null;
+  return { y: Math.round(scrollY), end: Math.round(scrollY) + H >= document.documentElement.scrollHeight - 1, clear, band, skipped,
+    over: [...spans].map(([el, [top, bottom]]) => ({ where: u.sel(el), top, bottom,
+      ...(!first.has(el) && getComputedStyle(el).position === "fixed" ? { late: true } : {}) })) };
+};
+// Remember the text nearest the end of the band just captured, to find it again after the next scroll. Scroll
+// offsets alone drift on a page whose layout moves as it scrolls (a picture that shrinks, a header that folds).
+const markRead = (bandEnd) => {
+  const known = new Map();
+  const inLayer = (el) => {
+    if (!el || el === document.body) return false;
+    if (!known.has(el)) known.set(el, ["fixed", "sticky"].includes(getComputedStyle(el).position) || inLayer(el.parentElement));
+    return known.get(el);
+  };
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let best = null;
+  for (let node; (node = walker.nextNode()); ) {
+    const el = node.parentElement;
+    if (!node.textContent.trim() || !el || el.closest("script, style, noscript, template")) continue;
+    const r = el.getBoundingClientRect(), far = Math.abs(r.top - bandEnd);
+    if (r.width > 1 && r.height > 1 && (!best || far < best.far) && !inLayer(el)) best = { el, far, gap: bandEnd - r.top };
+  }
+  window.__uxaRead = best;
+};
+// Keyboard pass: what takes focus on each Tab press from the top of the page, whether its look changes with focus,
+// whether it is drawn at all, and whether a fixed or sticky layer sits over it. Runs last: focus can open menus.
+// A stop's `indicator` is settled one press later, by comparing its focused look with its look once focus has left.
+const tabProbe = () => {
+  const u = window.__uxa, k = (window.__uxaKeys ||= { seen: new Set(), prev: null });
+  // Focus styles sit on the control, its generated boxes or its wrapper (:focus-within).
+  const look = (el) => [[el], [el, "::before"], [el, "::after"], ...(el.parentElement ? [[el.parentElement]] : [])].map(([e, pseudo]) => {
+    const s = getComputedStyle(e, pseudo);
+    // An outline or border that is not drawn has no look: browsers still change its offset or colour on focus.
+    return [s.outlineStyle === "none" ? "" : [s.outlineStyle, s.outlineWidth, s.outlineColor, s.outlineOffset],
+      /[1-9]/.test(s.borderWidth) ? [s.borderColor, s.borderWidth, s.borderStyle] : "", s.boxShadow,
+      s.backgroundColor, s.backgroundImage, s.color, s.textDecoration, s.opacity, s.transform, s.content].join("|");
+  }).join("\n");
+  let el = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  // Read focus styles at their final value: a transition that is still running would hide the change.
+  for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+  const prev = k.prev;
+  const settled = prev && prev.el !== el ? look(prev.shown) !== prev.look : null;
+  if (!el || el === document.body || el === document.documentElement) { k.prev = null; return { end: true, settled }; }
+  if (prev?.el === el) return { same: true, frame: el.tagName === "IFRAME", where: u.sel(el) };
+  if (k.seen.has(el)) { k.prev = null; return { end: true, settled }; }
+  k.seen.add(el);
+  // A visually hidden native input is shown by its label; a transparent one by its wrapper.
+  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
+  // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
+  // and over all four corners too (`coveredAll`: nothing of it can be seen).
+  k.place = (shown) => {
+    const r = shown.getBoundingClientRect();
+    const why = !u.visible(shown) ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side" : "not drawn")
+      : r.bottom <= 0 || r.top >= innerHeight ? "outside the window" : "";
+    const layerAt = (x, y) => {
+      const hit = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
+      if (hit && !shown.contains(hit) && !hit.contains(shown)) {
+        for (let e = hit; e && e !== document.body; e = e.parentElement) {
+          if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(shown)) return u.sel(e);
+        }
+      }
+      return "";
+    };
+    const coveredBy = why ? "" : layerAt(r.left + r.width / 2, r.top + r.height / 2);
+    const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
+    return { hidden: !!why, ...(why ? { why } : {}), coveredBy, ...(coveredBy ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)) } : {}) };
+  };
+  k.prev = { el, shown, look: look(shown) };
+  return { settled, skip: el.tagName === "A" && (el.getAttribute("href") || "").startsWith("#"),
+    stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
+      indicator: null, ...k.place(shown) } };
+};
+const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? k.place(k.prev.shown) : null; };
+const keyboardPass = async (page) => {
+  // Smooth scrolling off, so a focused control is where the browser puts it by the time it is measured. Set from
+  // script, which a strict content-security policy allows where it would refuse an injected style sheet.
+  // Then start from the top of the document, also when a field took focus as the page loaded: Tab continues from
+  // the last focused element, so focus is parked on the body first.
+  await page.evaluate(() => {
+    for (const e of [document.documentElement, document.body]) e.style.setProperty("scroll-behavior", "auto", "important");
+    scrollTo({ top: 0, behavior: "instant" });
+    document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex");
+  });
+  const out = { pressed: 0, stops: [], wrapped: false, stuck: null, skipLink: false };
+  for (let same = 0, looks = 0; out.pressed < tabStops; ) {
+    await page.keyboard.press("Tab");
+    out.pressed++;
+    const p = await page.evaluate(tabProbe);
+    if (p.settled != null && out.stops.length) out.stops.at(-1).indicator = p.settled;
+    if (p.end) { out.wrapped = true; break; }
+    // Focus inside a frame moves where this page cannot see it; anywhere else, two presses without a move is a trap.
+    if (p.same) { if (!p.frame && ++same >= 2) { out.stuck = p.where; break; } continue; }
+    same = 0;
+    if (p.skip && out.stops.length < 3) out.skipLink = true;
+    // A page can take a moment to settle after focus moves: a carousel brings the control into view, a pinned
+    // picture shrinks once the page has scrolled. A stop that reads as hidden or covered gets a second look.
+    // At most 24 of them (6 s of the pass's 20 s). Past that a stop keeps its first reading, without coveredAll.
+    if (p.stop.hidden || p.stop.coveredBy) {
+      const again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
+      delete p.stop.coveredAll;
+      if (again) { delete p.stop.why; Object.assign(p.stop, again); }
+    }
+    out.stops.push(p.stop);
+  }
+  // The last stop still has focus: take it away to read its look without focus.
+  const last = await page.evaluate(() => { document.activeElement?.blur?.(); return true; }).then(() => page.evaluate(tabProbe)).catch(() => null);
+  if (last?.settled != null && out.stops.length) out.stops.at(-1).indicator = last.settled;
+  return out;
+};
 for (const width of widths) {
   const mobile = width <= 480;
   const viewport = { width, height: mobile ? 844 : 900 };
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, ...prefers });
   await ctx.addInitScript(vitalsInit);
   // The page's own background requests run as they would for any visitor. --get-only refuses all but GET/HEAD,
   // which can break demos and widgets that fetch with POST: a failure seen only under --get-only is not a finding.
@@ -100,6 +318,7 @@ for (const width of widths) {
   for (const [i, p] of paths.entries()) {
     const slug = slugs[i], url = new URL(p, base).href;
     const file = path.join(out, String(width), slug + ".json"), shot = path.join(out, "shots", `${slug}-${width}.png`);
+    const fold = path.join(out, "shots", `${slug}-${width}-fold.png`), aria = path.join(out, String(width), slug + ".aria.yml");
     if (pace && loads++) await new Promise((r) => setTimeout(r, pace));
     // A fresh tab per page, so a crashed or hung page cannot take the rest of the run with it.
     const page = await ctx.newPage();
@@ -116,23 +335,63 @@ for (const width of widths) {
       if (!res || res.status() >= 400) throw Object.assign(new Error(`status ${res ? res.status() : "none"}`), { status: res?.status() ?? null });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       const vitals = await page.evaluate(() => window.__uxaVitals?.() ?? { lcpMs: null, cls: null });
+      // The first screen as a visitor gets it, before scrolling loads the rest.
+      await page.screenshot({ path: fold, timeout: 15000 }).catch(() => {});
+      const firstScreen = await page.evaluate(foldProbe).catch(() => null);
       // Lazy pictures: load them all (in this tab only) so measurements and full-page shots are complete. The cap
       // of 20 screens stops pages that keep growing as you scroll.
       await page.evaluate(async () => {
-        for (let y = 0; y < Math.min(document.documentElement.scrollHeight, 20 * innerHeight); y += innerHeight / 2) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 120)); }
-        scrollTo(0, 0);
+        for (let y = 0; y < Math.min(document.documentElement.scrollHeight, 20 * innerHeight); y += innerHeight / 2) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 120)); }
+        scrollTo({ top: 0, behavior: "instant" });
         document.querySelectorAll("img[loading=lazy]").forEach((i) => (i.loading = "eager"));
         await Promise.race([Promise.all([...document.images].map((i) => i.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]);
       });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(800);
       const data = await page.evaluate(`(${collect})()`);
-      Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: mobile,
+      Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: mobile, ...prefers,
         loadMs, consoleErrors: [...errors], ...vitals });
-      fs.writeFileSync(file, JSON.stringify(data, null, 1));
+      data.keyboard = null; // null = no pass (skipped, failed or timed out), which is not a page without tab stops
+      data.fold = firstScreen && await page.evaluate(foldNames, firstScreen).catch(() => null);
       await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));
+      // The same page one screen per file: a tall full-page picture is scaled down too far to read when opened whole.
+      // Each screen starts where the band that fixed layers left clear ended on the one before, so text that
+      // passes under a pinned bar or picture can be read in one of them.
+      // layers.screens holds each file's scroll offset, clear band and layers; meta.screens the offsets alone.
+      const H = viewport.height, screens = [];
+      const lookAt = async (y) => {
+        await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y);
+        await page.waitForTimeout(250);
+        return page.evaluate(layerProbe);
+      };
+      for (let at = 0, readTo = 0; data.meta.pageHeight > H + 1 && screens.length < 24; ) {
+        let s = await lookAt(at);
+        // Text between the end of the last band and the start of this one would be skipped: a header left, a
+        // picture got pinned, or the layout moved as the page scrolled. Step back once by that much.
+        const skipped = s.skipped ?? s.y + s.band[0] - readTo;
+        if (screens.length && skipped > 1 && s.y - skipped > screens.at(-1).y) s = await lookAt(s.y - skipped);
+        if (screens.length && s.y <= screens.at(-1).y) break; // the page stopped scrolling
+        await page.screenshot({ path: path.join(out, "shots", `${slug}-${width}-s${String(screens.length + 1).padStart(2, "0")}.png`), timeout: 15000 }).catch(() => {});
+        screens.push(s);
+        if (s.end) break;
+        await page.evaluate(markRead, s.band[1]);
+        readTo = s.y + s.band[1];
+        at = readTo - s.band[0];
+      }
+      data.meta.screens = screens.map((s) => s.y);
+      const tight = screens.map((s) => ({ y: s.y, px: s.clear[1] - s.clear[0] })).sort((a, b) => a.px - b.px)[0];
+      // complete: false means the screen files stop before the end of the page (the cap of 24 was reached).
+      data.layers = screens.length ? { screens: screens.map(({ y, clear, over }) => ({ y, clear, over })), tightest: { ...tight, share: +(tight.px / H).toFixed(2) }, complete: screens.at(-1).end } : null;
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      fs.writeFileSync(file, JSON.stringify(data, null, 1));
+      await page.locator("body").ariaSnapshot({ timeout: 10000 }).then((tree) => fs.writeFileSync(aria, tree)).catch(() => {});
+      if (tabStops > 0) {
+        // The measurements are on disk already, so a page that hangs on a key press loses only this pass.
+        data.keyboard = await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null);
+        fs.writeFileSync(file, JSON.stringify(data, null, 1));
+      }
       const m = data.meta;
-      console.log(`${width} ${p} status=${m.status} sizes=${data.type.sizes.length} textColours=${data.colour.text.length} surfaces=${data.colour.surfaces.length} radii=${data.shape.radii.length} buttons=${data.shape.controlLooks.length} lowContrast=${data.colour.lowContrastTotal} smallTargets=${data.targets.smallTotal} h1=${data.headings.h1} sideways=${m.sideways} lcp=${m.lcpMs}ms cls=${m.cls} tokens=${data.tokens.total}`);
+      console.log(`${width} ${p} status=${m.status} sizes=${data.type.sizes.length} textColours=${data.colour.text.length} surfaces=${data.colour.surfaces.length} radii=${data.shape.radii.length} buttons=${data.shape.controlLooks.length} lowContrast=${data.colour.lowContrastTotal} unresolvedContrast=${data.colour.unknownContrast} smallTargets=${data.targets.smallTotal} h1=${data.headings.h1} sideways=${m.sideways} lcp=${m.lcpMs}ms cls=${m.cls} tokens=${data.tokens.total} clearBand=${data.layers ? `${Math.round(data.layers.tightest.share * 100)}%` : "-"} tabStops=${data.keyboard?.stops.length ?? "-"}`);
     } catch (e) {
       const status = e.status !== undefined ? e.status : String(e.message || e).split("\n")[0].slice(0, 120);
       fs.writeFileSync(file, JSON.stringify({ meta: { url, width, status, error: String(e.message || e).split("\n")[0].slice(0, 200), consoleErrors: [...errors] } }, null, 1));

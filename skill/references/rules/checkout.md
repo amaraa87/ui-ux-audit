@@ -1,5 +1,7 @@
 # Checkout, booking, inquiry and accounts: 60 rules
 
+Read the contents list, then only the entries that fit the task: search this file for `### <id>`.
+
 ## Contents
 
 - account.cancel-as-easy-as-signup (high): Make cancelling as easy as signing up
@@ -65,7 +67,7 @@
 
 ## Rules
 
-Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding.
+Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding. A check describes the whole test: on a live site run the read-only part and report the rest as not tested.
 
 ### account.cancel-as-easy-as-signup: Make cancelling as easy as signing up
 high | judge | shop, service / any

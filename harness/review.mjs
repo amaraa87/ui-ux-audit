@@ -6,7 +6,7 @@ import { execFile } from "node:child_process";
 import { ROOT, RUNS, FEEDBACK, readJsonl, latestVerdicts, listRuns } from "./lib.mjs";
 
 const PORT = Number(process.env.PORT ?? 4178); // PORT=0 picks a free port (the tests use it)
-const TYPES = { ".html": "text/html", ".png": "image/png", ".md": "text/plain; charset=utf-8", ".json": "application/json" };
+const TYPES = { ".html": "text/html", ".png": "image/png", ".md": "text/plain; charset=utf-8", ".yml": "text/plain; charset=utf-8", ".json": "application/json" };
 
 const runsData = () => {
   const verdicts = latestVerdicts(readJsonl(FEEDBACK));

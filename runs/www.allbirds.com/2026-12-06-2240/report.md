@@ -1,74 +1,92 @@
-# UI/UX audit: www.allbirds.com (2026-12-06)
-Pages: https://www.allbirds.com/ (status 200) at 1280 and 390 px. Read-only: no forms sent, no accounts made, robots.txt respected.
+# UI/UX audit of www.allbirds.com (2026-12-06)
 
-Draft: measured findings only. Judgement findings (J01 ...) are added when Claude runs the skill on this folder.
+## Scope
+
+Collector captures at configured viewport widths of 1280, 390 px in Chromium. Narrow profiles use mobile emulation.
+
+- https://www.allbirds.com/ · 1280 px captured, 390 px captured
 
 ## Top fixes
 
-1. [high] Contrast: 13 pieces of text under the standard; the faintest is #212121 on #212121 at 1:1 (12px, "SIGN UP"). WCAG 2.2 asks 4.5:1.  `contrast:home`
-   Where: form#contact_form > div.relative.flex > button.btn.btn-outline; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > p.z-content.relative; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > h1.z-content.relative; and 10 more
-   Evidence: colour.lowContrast at 1280 px; shots/home-390.png, shots/home-1280.png
-   Rule: accessibility.text-contrast-sufficient, https://baymard.com/research-articles/european-accessibility-act-2025
-   Fix: Darken #212121 (or lighten its background) until it reaches 4.5:1 against #212121.
+No findings have been confirmed in the review.
 
-2. [high] Tap targets: 35 controls smaller than 44 px at 390 px, 4 of them under 24 px (the WCAG AA floor). The yardstick is 44 px.  `tap-targets:home`
-   Where: section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) "" 24x24; section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2) "" 24x24; div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex "Open main menu" 24x24; and 22 more
-   Evidence: targets.small at 390 px; shots/home-390.png, shots/home-1280.png
-   Rule: mobile.tap-target-size, https://baymard.com/research-articles/mobile-commerce-design
-   Fix: Give each link and button at least 44 x 44 px of hit area with padding or a larger ::before, starting with the smallest.
+## Candidates to verify
 
-3. [high] Forms: 1 field without a label, 1 of them with only placeholder text that disappears on typing. The standard is a visible label on every field.  `form-labels:home`
-   Where: input#Email (placeholder only: "Email Address")
-   Evidence: forms[].unlabelled at 1280 px; shots/home-390.png, shots/home-1280.png
-   Rule: forms.label-stays-visible, https://baymard.com/research-articles/mobile-forms-avoid-inline-labels
-   Fix: Add a visible <label for> above each field; keep the placeholder only as an example.
+Use the evidence to reproduce each candidate and establish its effect on a task.
 
-4. [high] Names: 2 link or buttons without text or label a screen reader can read.  `unnamed-controls:home`
-   Where: section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1); section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2)
-   Evidence: names.unnamed at 1280 px; shots/home-390.png, shots/home-1280.png
-   Rule: accessibility.controls-and-fields-have-names, https://baymard.com/research-articles/names-accessibility
-   Fix: Add visible text or an aria-label that says what each one does.
+1. **Contrast** · medium · 13 text elements below its contrast threshold at 1280 CSS px. The lowest measured ratio is 1:1 for “SIGN UP” (required 4.5:1).  `contrast:home`
+   - Where · https://www.allbirds.com/ · form#contact_form > div.relative.flex > button.btn.btn-outline; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > p.z-content.relative; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > h1.z-content.relative; and 10 more
+   - Evidence · colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background) · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.
+   - Basis · [accessibility.text-contrast-sufficient](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 
-5. [high] Mobile: a fixed or sticky layer covers 100% of the 390 px screen (844 px high).  `fixed-bars:home`
-   Where: div#shopify-section-sections--16476870967376__geofencing > div.section-sections--16476870967376__geofencing > div.fixed.inset-0
-   Evidence: fixed at 390 px; check the screenshot (often a cookie or sign-up layer); shots/home-390.png, shots/home-1280.png
-   Rule: mobile.fixed-bars-leave-room, https://baymard.com/research-articles/mobile-commerce-design
-   Fix: Shrink it to a slim bar or let visitors close it with one tap; keep the page's buttons visible.
+2. **Tap targets** · medium · 35 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 4 have a dimension below 24 CSS px.  `tap-targets:home`
+   - Where · https://www.allbirds.com/ · section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) “” 24×24; section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2) “” 24×24; div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex “Open main menu” 24×24; and 32 more
+   - Evidence · targets.small at 390 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Check actual hit areas, spacing and applicable exceptions. Enlarge or separate controls that are difficult to activate.
+   - Basis · [mobile.tap-target-size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)
 
-6. [medium] Type: 6 pieces of text under 12 px at 390 px (10px). Nothing should be under 12 px.  `tiny-text:home`
-   Where: https://www.allbirds.com/
-   Evidence: type.sizes at 390 px; shots/home-390.png, shots/home-1280.png
-   Rule: content.readable-font-size, https://baymard.com/blog/website-usability
-   Fix: Raise the smallest text to 12 px or more; body text to 16 px.
+3. **Forms** · medium · 1 field without a label detected by the scan, 1 of them with only placeholder text that disappears on typing. Check visible labels and accessible names.  `form-labels:home`
+   - Where · https://www.allbirds.com/ · input#Email (placeholder only: "Email Address")
+   - Evidence · forms[].unlabelled at 1280 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Add a visible <label for> above each field; keep the placeholder only as an example.
+   - Basis · [forms.label-stays-visible](https://baymard.com/research-articles/mobile-forms-avoid-inline-labels)
 
-7. [medium] Buttons: 9 different button looks on one page. The default yardstick is 3 (main, secondary, text).  `button-looks:home`
-   Where: "MEN" div.relative.hidden:nth-of-type(2) > div.flex.w-full > div.flex.flex-1:nth-of-type(2) > button.cursor-pointer.items-center:nth-of-type(1) (16px high, radius 0px, pad 0px, no fill, 12px); "" section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) (24px high, radius 0px, pad 0px, no fill, 16px); "QUICK ADD" div.group.relative > div.ab-qa-home-info.mt-auto:nth-of-type(3) > div.ab-qa-row.flex > button.ab-qa-link (24px high, radius 0px, pad 0px, no fill, 12px); "SHOP MEN" li.swiper-slide.text-white > div.pointer-events-none.absolute > div.z-content.pointer-events-auto > a.btn.btn-primary:nth-of-type(1) (33px high, radius full, pad 16px, #ffffff, 12px); and 5 more
-   Evidence: shape.controlLooks at 1280 px; shots/home-390.png, shots/home-1280.png
-   Rule: system.button-looks, https://ux-audit.com/ui-audit/
-   Fix: Make every button one of three components with fixed height, radius and padding.
+4. **Names** · medium · 2 controls with no name detected by the scan.  `unnamed-controls:home`
+   - Where · https://www.allbirds.com/ · section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1); section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2)
+   - Evidence · names.unnamed at 1280 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Verify the computed accessible name. Where missing, provide visible text or a name that describes the control.
+   - Basis · [accessibility.controls-and-fields-have-names](https://baymard.com/research-articles/names-accessibility)
 
-8. [low] Forms: 1 personal-detail field without an autocomplete hint, so browsers cannot fill them in.  `autocomplete:home`
-   Where: contact[email]
-   Evidence: forms[].rows autocomplete; shots/home-390.png, shots/home-1280.png
-   Rule: wcag-1.3.5, https://www.w3.org/WAI/WCAG22/quickref/#identify-input-purpose
-   Fix: Add autocomplete="name", "email", "tel", "postal-code" and so on.
+5. **Type** · medium · 6 text elements under 12 CSS px at 390 CSS px (10px). Check whether essential text is legible.  `tiny-text:home`
+   - Where · https://www.allbirds.com/ · 10px
+   - Evidence · type.sizes at 390 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Raise the smallest text to 12 px or more; body text to 16 px.
+   - Basis · [content.readable-font-size](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)
 
-9. [low] Type: 3 typefaces (Geograph; Akkurat Mono; Self Modern). The default yardstick is 1, at most 2.  `typefaces:home`
-   Where: https://www.allbirds.com/
-   Evidence: type.families at 1280 px; shots/home-390.png, shots/home-1280.png
-   Rule: system.typefaces, https://designsystem.digital.gov/components/typography/
-   Fix: Use one family for text and at most one for headings.
+6. **Mobile** · medium · A fixed or sticky layer’s box occupies 100% of the 390 CSS px viewport.  `fixed-bars:home`
+   - Where · https://www.allbirds.com/ · div#shopify-section-sections--16476870967376__geofencing > div.section-sections--16476870967376__geofencing > div.fixed.inset-0
+   - Evidence · fixed at 390 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it.
+   - Basis · [mobile.fixed-bars-leave-room](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html)
 
-10. [low] Reliability: 2 script errors in the browser console on load.  `console-errors:home`
-   Where: https://www.allbirds.com/
-   Evidence: Failed to load resource: the server responded with a status of 403 (); Framing 'https://shop.app/' violates the following Content Security Policy direc; shots/home-390.png, shots/home-1280.png
-   Rule: performance.works-when-extras-fail, https://baymard.com/research-articles/bugs-and-user-experience
-   Fix: Fix or remove the failing scripts; check nothing visible depends on them.
+7. **Forms** · low · 1 possible personal-information field without an explicit autocomplete token.  `autocomplete:home`
+   - Where · https://www.allbirds.com/ · contact[email]
+   - Evidence · forms[].rows autocomplete · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Confirm each field’s purpose and set the corresponding autocomplete token when applicable.
+   - Basis · [accessibility.fields-declare-their-purpose](https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html)
+
+8. **Type** · low · 3 typefaces (Geograph; Akkurat Mono; Self Modern). The default yardstick is 1, at most 2.  `typefaces:home`
+   - Where · https://www.allbirds.com/
+   - Evidence · type.families at 1280 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Use one family for text and at most one for headings.
+   - Basis · [visual.few-type-styles](https://design-system.service.gov.uk/styles/type-scale/)
+
+9. **Shape** · low · 5 corner radii (full; 16px; 24px; 12px; 8px). The default review threshold is 3.  `radii:home`
+   - Where · https://www.allbirds.com/
+   - Evidence · shape.radii at 1280 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Compare the radii of equivalent components with their documented variants.
+   - Basis · [system.radii](https://ux-audit.com/ui-audit/)
+
+10. **Buttons** · low · 9 different button looks on one page. The default yardstick is 3 (main, secondary, text).  `button-looks:home`
+   - Where · https://www.allbirds.com/ · "MEN" div.relative.hidden:nth-of-type(2) > div.flex.w-full > div.flex.flex-1:nth-of-type(2) > button.cursor-pointer.items-center:nth-of-type(1) (16px high, radius 0px, pad 0px, no fill, 12px); "" section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) (24px high, radius 0px, pad 0px, no fill, 16px); "QUICK ADD" div.group.relative > div.ab-qa-home-info.mt-auto:nth-of-type(3) > div.ab-qa-row.flex > button.ab-qa-link (24px high, radius 0px, pad 0px, no fill, 12px); "SHOP MEN" li.swiper-slide.text-white > div.pointer-events-none.absolute > div.z-content.pointer-events-auto > a.btn.btn-primary:nth-of-type(1) (33px high, radius full, pad 16px, #ffffff, 12px); and 5 more
+   - Evidence · shape.controlLooks at 1280 CSS px · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Compare buttons that have the same role, size and state, then consolidate unintended variants.
+   - Basis · [system.button-looks](https://ux-audit.com/ui-audit/)
+
+11. **Reliability** · low · 2 console errors during capture.  `console-errors:home`
+   - Where · https://www.allbirds.com/
+   - Evidence · Failed to load resource: the server responded with a status of 403 (); Framing 'https://shop.app/' violates the following Content Security Policy direc · [home-390.png](shots/home-390.png) · [home-1280.png](shots/home-1280.png)
+   - Fix · Reproduce the error and check whether it affects a visitor task.
+   - Basis · [performance.works-when-extras-fail](https://baymard.com/research-articles/bugs-and-user-experience)
 
 ## Passed
 
-Measured and passed: sideways, headings, field-font, img-alt, vague-links, type-sizes, font-weights, text-colours, radii, slow-paint, layout-shift, page-language, line-length, line-height.
+No check was recorded as passed.
 
 ## Not tested
 
-Anything that needs a form send, a sign-in, a purchase or a search (error messages, checkout, accounts). Keyboard focus and screen-reader order (needs a person or a scripted keyboard pass). Judgement rules: menu wording, offer on the first screen, trust, content; Claude adds these when the skill runs.
+- Interaction states and complete journeys: keyboard operation, form errors, checkout and screen readers.
+- Contrast over images or other backgrounds that the collector cannot resolve. Check these in the rendered view.
+- Real-user performance and responsiveness to input. Load measurements are individual lab samples.
+- Usability with representative users and effects on conversion.

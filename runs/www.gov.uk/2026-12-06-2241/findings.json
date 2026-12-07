@@ -6,11 +6,30 @@
   1280,
   390
  ],
+ "skipped": [],
  "pages": [
   {
    "slug": "home",
    "url": "https://www.gov.uk/",
    "status": 200,
+   "captures": [
+    {
+     "width": 1280,
+     "status": 200,
+     "state": "captured",
+     "landedUrl": "https://www.gov.uk/"
+    },
+    {
+     "width": 390,
+     "status": 200,
+     "state": "captured",
+     "landedUrl": "https://www.gov.uk/"
+    }
+   ],
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ],
    "audited": true
   }
  ],
@@ -22,11 +41,11 @@
    "severity": "medium",
    "category": "Contrast",
    "rule": "accessibility.text-contrast-sufficient",
-   "title": "Contrast: 1 piece of text under the standard; the faintest is #1d70b8 on #d2e2f1 at 3.91:1 (13.3333px, \"Search GOV.UK\"). WCAG 2.2 asks 4.5:1.",
+   "title": "1 text element below its contrast threshold at 390 CSS px. The lowest measured ratio is 3.91:1 for “Search GOV.UK” (required 4.5:1).",
    "where": "div.gem-c-search.govuk-\\!-display-none-print > div.gem-c-search__item-wrapper > div.gem-c-search__item.gem-c-search__submit-wrapper:nth-of-type(2) > button.gem-c-search__submit",
-   "evidence": "colour.lowContrast at 1280 px",
-   "fix": "Darken #1d70b8 (or lighten its background) until it reaches 4.5:1 against #d2e2f1.",
-   "source": "https://baymard.com/research-articles/european-accessibility-act-2025",
+   "evidence": "colour.lowContrast at 390 CSS px (older collector, recheck the rendered background)",
+   "fix": "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -36,31 +55,14 @@
    "id": "tap-targets:home",
    "origin": "measured",
    "page": "home",
-   "severity": "high",
+   "severity": "medium",
    "category": "Tap targets",
    "rule": "mobile.tap-target-size",
-   "title": "Tap targets: 50 controls smaller than 44 px at 390 px, 47 of them under 24 px (the WCAG AA floor). The yardstick is 44 px.",
-   "where": "div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(1) \"Accept additional cookie\" 360x40; div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(2) \"Reject additional cookie\" 360x40; div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > a.govuk-link \"View cookies\" 107x19; and 22 more",
-   "evidence": "targets.small at 390 px",
-   "fix": "Give each link and button at least 44 x 44 px of hit area with padding or a larger ::before, starting with the smallest.",
-   "source": "https://baymard.com/research-articles/mobile-commerce-design",
-   "shots": [
-    "shots/home-390.png",
-    "shots/home-1280.png"
-   ]
-  },
-  {
-   "id": "type-sizes:home",
-   "origin": "measured",
-   "page": "home",
-   "severity": "medium",
-   "category": "Type",
-   "rule": "system.type-sizes",
-   "title": "Type: 6 font sizes on the page (19px; 16px; 36px; 24px; 55px; 13.3px). The site's tokens define 4.",
-   "where": "https://www.gov.uk/",
-   "evidence": "type.sizes at 1280 px",
-   "fix": "Map each size to the nearest step of one type scale and drop the in-between sizes.",
-   "source": "https://designsystem.digital.gov/components/typography/",
+   "title": "50 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 47 have a dimension below 24 CSS px.",
+   "where": "div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(1) “Accept additional cookie” 360×40; div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(2) “Reject additional cookie” 360×40; div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > a.govuk-link “View cookies” 107×19; and 47 more",
+   "evidence": "targets.small at 390 CSS px",
+   "fix": "Check actual hit areas, spacing and applicable exceptions. Enlarge or separate controls that are difficult to activate.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -70,13 +72,13 @@
    "id": "button-looks:home",
    "origin": "measured",
    "page": "home",
-   "severity": "medium",
+   "severity": "low",
    "category": "Buttons",
    "rule": "system.button-looks",
-   "title": "Buttons: 5 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
+   "title": "5 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
    "where": "\"Yes this page is useful\" div.gem-c-feedback__prompt-question-answer > ul.gem-c-feedback__option-list > li.gem-c-feedback__option-list-item:nth-of-type(2) > button.govuk-button.gem-c-feedback__prompt-link (37px high, radius 0px, pad 10px, no fill, 16px); \"Accept additional cookie\" div#global-cookie-message > div.govuk-cookie-banner__message.govuk-width-container > div.js-confirmation-buttons.govuk-button-group:nth-of-type(2) > button.gem-c-button.govuk-button:nth-of-type(1) (38px high, radius 0px, pad 10px, #0f7a52, 19px); \"Menu\" button#super-navigation-menu-toggle (61px high, radius 0px, pad 0px, no fill, 16px); \"Search GOV.UK\" button#super-search-menu-toggle (61px high, radius 0px, pad 20px, no fill, 19px); and 1 more",
-   "evidence": "shape.controlLooks at 1280 px",
-   "fix": "Make every button one of three components with fixed height, radius and padding.",
+   "evidence": "shape.controlLooks at 1280 CSS px",
+   "fix": "Compare buttons that have the same role, size and state, then consolidate unintended variants.",
    "source": "https://ux-audit.com/ui-audit/",
    "shots": [
     "shots/home-390.png",
@@ -84,31 +86,11 @@
    ]
   }
  ],
- "passed": [
-  "sideways",
-  "headings",
-  "form-labels",
-  "field-font",
-  "autocomplete",
-  "img-alt",
-  "unnamed-controls",
-  "vague-links",
-  "tiny-text",
-  "font-weights",
-  "typefaces",
-  "text-colours",
-  "radii",
-  "fixed-bars",
-  "slow-paint",
-  "layout-shift",
-  "console-errors",
-  "page-language",
-  "line-length",
-  "line-height"
- ],
+ "passed": [],
  "notTested": [
-  "Anything that needs a form send, a sign-in, a purchase or a search (error messages, checkout, accounts).",
-  "Keyboard focus and screen-reader order (needs a person or a scripted keyboard pass).",
-  "Judgement rules: menu wording, offer on the first screen, trust, content; Claude adds these when the skill runs."
+  "Interaction states and complete journeys: keyboard operation, form errors, checkout and screen readers.",
+  "Contrast over images or other backgrounds that the collector cannot resolve. Check these in the rendered view.",
+  "Real-user performance and responsiveness to input. Load measurements are individual lab samples.",
+  "Usability with representative users and effects on conversion."
  ]
 }

@@ -1,6 +1,6 @@
 # ui-ux-audit
 
-An agent skill for auditing web usability, visual design, responsive layouts and accessibility. It follows the visitor’s task and produces ranked findings with evidence, user impact, a source and a fix to verify. The repository includes a Playwright collector, a review page and precision scoring.
+An agent skill for auditing the usability, visual design, responsive layout and accessibility of websites and web apps. It follows the visitor’s task and produces ranked findings with evidence, user impact, a source and a fix to verify. The repository includes a Playwright collector with a keyboard pass, a library of about 400 sourced rules, a review page and precision scoring.
 
 ## Use the skill
 
@@ -33,8 +33,11 @@ For each host: checks robots.txt, loads each page at 1280 and 390 px with 4 s be
 folder per run, `runs/<host>/<run>/` (`<run>` is the date and time, such as `2026-12-06-2315`):
 
 - `1280/*.json`, `390/*.json`: the measurements (type, colours, contrast, radii, buttons, tap targets, headings,
-  labels, pictures, fixed bars, speed)
-- `shots/*.png`: full-page screenshots (not committed)
+  labels, pictures, fixed bars, speed), `fold` (heading, price and buttons on the first screen), `layers` (what
+  fixed and pinned layers cover on each screen) and `keyboard`, what took focus on each Tab press
+- `1280/*.aria.yml`, `390/*.aria.yml`: the accessibility tree, to check names, roles, headings and landmarks
+- `shots/*.png` (not committed): the first screen before scrolling (`-fold`), the full page, and one file per
+  screen (`-s01` and up), each starting where the band left clear by fixed layers ended on the one before
 - `findings.json` and `report.md`: capture coverage and automated candidates with stable ids such as `contrast:home`
 
 For an expert review, ask the agent to audit the saved run with the skill. Confirmed findings go under Top fixes, with other leads under Candidates to verify. The report records failures and missing captures per viewport and still uses the available measurements. Add reviewed findings and coverage using the [saved run format](skill/references/method.md#6-reviewable-runs).
@@ -73,8 +76,8 @@ outside site.
 ```
 skill/               the skill Claude Code loads
   SKILL.md           workflow, finding style, report
-  references/        method.md and rules/*.md (one file per audit step)
-  scripts/           collect.js (in-page measuring), audit-pages.mjs (runs it), build-rules.py
+  references/        method.md and rules/*.md (one file per audit step, built from data/rules.json)
+  scripts/           collect.js (in-page measuring), audit-pages.mjs (runs it, screenshots, keyboard pass), build-rules.py
   data/rules.json    the rules source; npm run rules rebuilds references/rules/ from it
   evals/             five test prompts with graders, in the skill-creator format
 harness/             audit, report, review page, score
@@ -86,7 +89,9 @@ test/                collector test pages
 ## Capture limits
 
 - The preset narrow capture uses Chromium mobile emulation. Use the target device or browser to verify platform-specific behavior.
-- The collector measures the DOM after a bounded scroll pass and takes a full-page screenshot when possible. Sample first-view and interaction states separately when the task depends on them.
+- The collector loads, scrolls and presses Tab. It opens no menu, tab or dialog: sample interaction states separately when the task depends on them.
+- The keyboard pass reports whether a control's look changed with focus, not whether the change is easy to see, and it misses an indicator drawn on a neighbouring element. Treat its entries as leads.
 - The contrast check handles common solid backgrounds. Inspect media, gradients, generated layers and other complex backgrounds in the rendered UI.
-- The checked-in runs come from the original collector. Re-drafting improves report interpretation. A fresh capture is needed to apply measurement changes.
+- The layer measurement hit-tests points, so it misses a layer that ignores the pointer, and it counts a row as covered only when layers take most of its width.
+- The checked-in runs come from the original collector, so they have no keyboard pass, accessibility tree, per-screen shots, first-screen or layer data. A fresh capture is needed to apply measurement changes.
 - The rule library combines standards with research and design heuristics. The [audit method](skill/references/method.md) explains the evidence each kind of claim requires.

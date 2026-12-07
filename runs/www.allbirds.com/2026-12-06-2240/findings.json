@@ -6,11 +6,30 @@
   1280,
   390
  ],
+ "skipped": [],
  "pages": [
   {
    "slug": "home",
    "url": "https://www.allbirds.com/",
    "status": 200,
+   "captures": [
+    {
+     "width": 1280,
+     "status": 200,
+     "state": "captured",
+     "landedUrl": "https://www.allbirds.com/"
+    },
+    {
+     "width": 390,
+     "status": 200,
+     "state": "captured",
+     "landedUrl": "https://www.allbirds.com/"
+    }
+   ],
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ],
    "audited": true
   }
  ],
@@ -19,14 +38,14 @@
    "id": "contrast:home",
    "origin": "measured",
    "page": "home",
-   "severity": "high",
+   "severity": "medium",
    "category": "Contrast",
    "rule": "accessibility.text-contrast-sufficient",
-   "title": "Contrast: 13 pieces of text under the standard; the faintest is #212121 on #212121 at 1:1 (12px, \"SIGN UP\"). WCAG 2.2 asks 4.5:1.",
+   "title": "13 text elements below its contrast threshold at 1280 CSS px. The lowest measured ratio is 1:1 for “SIGN UP” (required 4.5:1).",
    "where": "form#contact_form > div.relative.flex > button.btn.btn-outline; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > p.z-content.relative; ul.swiper-wrapper.relative > li.swiper-slide.text-white > div.pointer-events-none.absolute > h1.z-content.relative; and 10 more",
-   "evidence": "colour.lowContrast at 1280 px",
-   "fix": "Darken #212121 (or lighten its background) until it reaches 4.5:1 against #212121.",
-   "source": "https://baymard.com/research-articles/european-accessibility-act-2025",
+   "evidence": "colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background)",
+   "fix": "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -36,14 +55,14 @@
    "id": "tap-targets:home",
    "origin": "measured",
    "page": "home",
-   "severity": "high",
+   "severity": "medium",
    "category": "Tap targets",
    "rule": "mobile.tap-target-size",
-   "title": "Tap targets: 35 controls smaller than 44 px at 390 px, 4 of them under 24 px (the WCAG AA floor). The yardstick is 44 px.",
-   "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) \"\" 24x24; section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2) \"\" 24x24; div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex \"Open main menu\" 24x24; and 22 more",
-   "evidence": "targets.small at 390 px",
-   "fix": "Give each link and button at least 44 x 44 px of hit area with padding or a larger ::before, starting with the smallest.",
-   "source": "https://baymard.com/research-articles/mobile-commerce-design",
+   "title": "35 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 4 have a dimension below 24 CSS px.",
+   "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) “” 24×24; section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2) “” 24×24; div.absolute.top-5:nth-of-type(1) > div.relative.flex:nth-of-type(1) > div.flex.items-center:nth-of-type(1) > button.relative.inline-flex “Open main menu” 24×24; and 32 more",
+   "evidence": "targets.small at 390 CSS px",
+   "fix": "Check actual hit areas, spacing and applicable exceptions. Enlarge or separate controls that are difficult to activate.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -53,12 +72,12 @@
    "id": "form-labels:home",
    "origin": "measured",
    "page": "home",
-   "severity": "high",
+   "severity": "medium",
    "category": "Forms",
    "rule": "forms.label-stays-visible",
-   "title": "Forms: 1 field without a label, 1 of them with only placeholder text that disappears on typing. The standard is a visible label on every field.",
+   "title": "1 field without a label detected by the scan, 1 of them with only placeholder text that disappears on typing. Check visible labels and accessible names.",
    "where": "input#Email (placeholder only: \"Email Address\")",
-   "evidence": "forms[].unlabelled at 1280 px",
+   "evidence": "forms[].unlabelled at 1280 CSS px",
    "fix": "Add a visible <label for> above each field; keep the placeholder only as an example.",
    "source": "https://baymard.com/research-articles/mobile-forms-avoid-inline-labels",
    "shots": [
@@ -72,12 +91,12 @@
    "page": "home",
    "severity": "low",
    "category": "Forms",
-   "rule": "wcag-1.3.5",
-   "title": "Forms: 1 personal-detail field without an autocomplete hint, so browsers cannot fill them in.",
+   "rule": "accessibility.fields-declare-their-purpose",
+   "title": "1 possible personal-information field without an explicit autocomplete token.",
    "where": "contact[email]",
    "evidence": "forms[].rows autocomplete",
-   "fix": "Add autocomplete=\"name\", \"email\", \"tel\", \"postal-code\" and so on.",
-   "source": "https://www.w3.org/WAI/WCAG22/quickref/#identify-input-purpose",
+   "fix": "Confirm each field’s purpose and set the corresponding autocomplete token when applicable.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -87,13 +106,13 @@
    "id": "unnamed-controls:home",
    "origin": "measured",
    "page": "home",
-   "severity": "high",
+   "severity": "medium",
    "category": "Names",
    "rule": "accessibility.controls-and-fields-have-names",
-   "title": "Names: 2 link or buttons without text or label a screen reader can read.",
+   "title": "2 controls with no name detected by the scan.",
    "where": "section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1); section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-next-button.z-content:nth-of-type(2)",
-   "evidence": "names.unnamed at 1280 px",
-   "fix": "Add visible text or an aria-label that says what each one does.",
+   "evidence": "names.unnamed at 1280 CSS px",
+   "fix": "Verify the computed accessible name. Where missing, provide visible text or a name that describes the control.",
    "source": "https://baymard.com/research-articles/names-accessibility",
    "shots": [
     "shots/home-390.png",
@@ -107,11 +126,11 @@
    "severity": "medium",
    "category": "Type",
    "rule": "content.readable-font-size",
-   "title": "Type: 6 pieces of text under 12 px at 390 px (10px). Nothing should be under 12 px.",
-   "where": "https://www.allbirds.com/",
-   "evidence": "type.sizes at 390 px",
+   "title": "6 text elements under 12 CSS px at 390 CSS px (10px). Check whether essential text is legible.",
+   "where": "10px",
+   "evidence": "type.sizes at 390 CSS px",
    "fix": "Raise the smallest text to 12 px or more; body text to 16 px.",
-   "source": "https://baymard.com/blog/website-usability",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -123,12 +142,29 @@
    "page": "home",
    "severity": "low",
    "category": "Type",
-   "rule": "system.typefaces",
-   "title": "Type: 3 typefaces (Geograph; Akkurat Mono; Self Modern). The default yardstick is 1, at most 2.",
+   "rule": "visual.few-type-styles",
+   "title": "3 typefaces (Geograph; Akkurat Mono; Self Modern). The default yardstick is 1, at most 2.",
    "where": "https://www.allbirds.com/",
-   "evidence": "type.families at 1280 px",
+   "evidence": "type.families at 1280 CSS px",
    "fix": "Use one family for text and at most one for headings.",
-   "source": "https://designsystem.digital.gov/components/typography/",
+   "source": "https://design-system.service.gov.uk/styles/type-scale/",
+   "shots": [
+    "shots/home-390.png",
+    "shots/home-1280.png"
+   ]
+  },
+  {
+   "id": "radii:home",
+   "origin": "measured",
+   "page": "home",
+   "severity": "low",
+   "category": "Shape",
+   "rule": "system.radii",
+   "title": "5 corner radii (full; 16px; 24px; 12px; 8px). The default review threshold is 3.",
+   "where": "https://www.allbirds.com/",
+   "evidence": "shape.radii at 1280 CSS px",
+   "fix": "Compare the radii of equivalent components with their documented variants.",
+   "source": "https://ux-audit.com/ui-audit/",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -138,13 +174,13 @@
    "id": "button-looks:home",
    "origin": "measured",
    "page": "home",
-   "severity": "medium",
+   "severity": "low",
    "category": "Buttons",
    "rule": "system.button-looks",
-   "title": "Buttons: 9 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
+   "title": "9 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
    "where": "\"MEN\" div.relative.hidden:nth-of-type(2) > div.flex.w-full > div.flex.flex-1:nth-of-type(2) > button.cursor-pointer.items-center:nth-of-type(1) (16px high, radius 0px, pad 0px, no fill, 12px); \"\" section#shopify-section-sections--16476871000144__global-banner > div.relative > div.swiper.text-white > button.swiper-prev-button.z-content:nth-of-type(1) (24px high, radius 0px, pad 0px, no fill, 16px); \"QUICK ADD\" div.group.relative > div.ab-qa-home-info.mt-auto:nth-of-type(3) > div.ab-qa-row.flex > button.ab-qa-link (24px high, radius 0px, pad 0px, no fill, 12px); \"SHOP MEN\" li.swiper-slide.text-white > div.pointer-events-none.absolute > div.z-content.pointer-events-auto > a.btn.btn-primary:nth-of-type(1) (33px high, radius full, pad 16px, #ffffff, 12px); and 5 more",
-   "evidence": "shape.controlLooks at 1280 px",
-   "fix": "Make every button one of three components with fixed height, radius and padding.",
+   "evidence": "shape.controlLooks at 1280 CSS px",
+   "fix": "Compare buttons that have the same role, size and state, then consolidate unintended variants.",
    "source": "https://ux-audit.com/ui-audit/",
    "shots": [
     "shots/home-390.png",
@@ -155,14 +191,14 @@
    "id": "fixed-bars:home",
    "origin": "measured",
    "page": "home",
-   "severity": "high",
+   "severity": "medium",
    "category": "Mobile",
    "rule": "mobile.fixed-bars-leave-room",
-   "title": "Mobile: a fixed or sticky layer covers 100% of the 390 px screen (844 px high).",
+   "title": "A fixed or sticky layer’s box occupies 100% of the 390 CSS px viewport.",
    "where": "div#shopify-section-sections--16476870967376__geofencing > div.section-sections--16476870967376__geofencing > div.fixed.inset-0",
-   "evidence": "fixed at 390 px; check the screenshot (often a cookie or sign-up layer)",
-   "fix": "Shrink it to a slim bar or let visitors close it with one tap; keep the page's buttons visible.",
-   "source": "https://baymard.com/research-articles/mobile-commerce-design",
+   "evidence": "fixed at 390 CSS px",
+   "fix": "Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
    "shots": [
     "shots/home-390.png",
     "shots/home-1280.png"
@@ -175,10 +211,10 @@
    "severity": "low",
    "category": "Reliability",
    "rule": "performance.works-when-extras-fail",
-   "title": "Reliability: 2 script errors in the browser console on load.",
+   "title": "2 console errors during capture.",
    "where": "https://www.allbirds.com/",
    "evidence": "Failed to load resource: the server responded with a status of 403 (); Framing 'https://shop.app/' violates the following Content Security Policy direc",
-   "fix": "Fix or remove the failing scripts; check nothing visible depends on them.",
+   "fix": "Reproduce the error and check whether it affects a visitor task.",
    "source": "https://baymard.com/research-articles/bugs-and-user-experience",
    "shots": [
     "shots/home-390.png",
@@ -186,25 +222,11 @@
    ]
   }
  ],
- "passed": [
-  "sideways",
-  "headings",
-  "field-font",
-  "img-alt",
-  "vague-links",
-  "type-sizes",
-  "font-weights",
-  "text-colours",
-  "radii",
-  "slow-paint",
-  "layout-shift",
-  "page-language",
-  "line-length",
-  "line-height"
- ],
+ "passed": [],
  "notTested": [
-  "Anything that needs a form send, a sign-in, a purchase or a search (error messages, checkout, accounts).",
-  "Keyboard focus and screen-reader order (needs a person or a scripted keyboard pass).",
-  "Judgement rules: menu wording, offer on the first screen, trust, content; Claude adds these when the skill runs."
+  "Interaction states and complete journeys: keyboard operation, form errors, checkout and screen readers.",
+  "Contrast over images or other backgrounds that the collector cannot resolve. Check these in the rendered view.",
+  "Real-user performance and responsiveness to input. Load measurements are individual lab samples.",
+  "Usability with representative users and effects on conversion."
  ]
 }

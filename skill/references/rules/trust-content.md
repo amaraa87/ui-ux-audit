@@ -1,4 +1,6 @@
-# Trust and content: 46 rules
+# Trust and content: 47 rules
+
+Read the contents list, then only the entries that fit the task: search this file for `### <id>`.
 
 ## Contents
 
@@ -43,6 +45,7 @@
 - trust.review-photos (medium): Let customers add photos to reviews and show them together
 - trust.reviews-on-detail-page (medium): Show ratings and reviews on each detail page
 - trust.state-disruptions-up-front (medium): Say up front when delivery or service is disrupted
+- trust.consent-banner-lets-visitors-refuse (medium): Let visitors reject non-essential cookies in the banner itself
 - content.highlight-sparingly (low): Highlight no more than a tenth of the text
 - content.notice-bar-not-only-place (low): Do not keep permanent facts only in a notice bar
 - content.visual-hierarchy-matches-importance (low): Make important text bigger and bolder than the rest
@@ -51,7 +54,7 @@
 
 ## Rules
 
-Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding.
+Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding. A check describes the whole test: on a live site run the read-only part and report the rest as not tested.
 
 ### content.description-covers-basics: Write descriptions that answer the basic questions
 high | judge | any / detail
@@ -421,6 +424,15 @@ During an unusual period that affects orders (a crisis, a seasonal rush, closure
 Check: Ask whether an exceptional period currently affects the business. If it does, fail when the home page carries no statement about delivery or service times, when no separate page explains the situation, or when the stated times are vague (no date or date range).
 
 Sources: https://baymard.com/research-articles/covid-19-ux-improvements
+
+### trust.consent-banner-lets-visitors-refuse: Let visitors reject non-essential cookies in the banner itself
+medium | measure on the page | any / any
+
+A cookie or consent banner lets visitors accept or reject anything that is not essential to the service, with both choices in the banner, and it does not sit on top of the content or the control that has keyboard focus.
+
+Check: Load the first page in a fresh session and read the banner without choosing. Fail when the banner has a control to accept and none to reject in the same banner. Tab through the page with the banner still open and fail when the banner covers the focused control (the collector lists these under keyboard.stops[].coveredBy). How the reject choice is worded and styled is judged by trust.neutral-decline-wording. A site that sets only essential cookies needs no banner: report not applicable.
+
+Sources: https://design-system.service.gov.uk/components/cookie-banner/
 
 ### content.highlight-sparingly: Highlight no more than a tenth of the text
 low | measure on the page | any / any

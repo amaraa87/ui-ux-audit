@@ -14,16 +14,19 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-test-"));
 const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
-  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html"];
+  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html"];
 
-const code = await new Promise((resolve) => {
+const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
-    "--paths-json", JSON.stringify(paths), "--widths", "390", "--out", out], { stdio: ["ignore", "inherit", "inherit"] });
+    "--paths-json", JSON.stringify(list), "--widths", "390", "--out", dir, ...flags], { stdio: ["ignore", "inherit", "inherit"] });
   const timer = setTimeout(() => { child.kill(); resolve("timeout"); }, 240000);
   child.on("exit", (c) => { clearTimeout(timer); resolve(c); });
 });
+const code = await collect(paths, out);
+const darkCode = await collect(["/dark.html"], path.join(out, "dark"), "--scheme", "dark", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
+assert.equal(darkCode, 0, `audit-pages --scheme dark exit: ${darkCode}`);
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -43,7 +46,7 @@ assert.deepEqual(smallLabels("hidden-html"), ["Shown small link"]);
 const loose = read("loose-fields-html").forms.find((f) => f.where === "(no form element)");
 assert.ok(loose && loose.unlabelled.length === 1, "loose field not reported");
 // 6 File names keep Unicode letters and never overwrite each other.
-const files = fs.readdirSync(path.join(out, "390"));
+const files = fs.readdirSync(path.join(out, "390")).filter((f) => f.endsWith(".json")); // each page also has an .aria.yml
 assert.ok(files.includes("café.json"), "unicode slug");
 assert.ok(files.includes("a-b.json") && files.some((f) => /^a-b-[0-9a-f]{6}\.json$/.test(f)), `colliding slugs: ${files}`);
 // 7 A stretched link's ::after covers the card, so the card counts as the target.
@@ -92,6 +95,75 @@ assert.deepEqual(evidence.colour.textOnImage.map((x) => x.where), ["p#photo", "p
 assert.deepEqual(evidence.colour.lowContrast.map((x) => x.where), ["p#flat", "p#near"]);
 assert.deepEqual(smallLabels("audit-evidence-html"), ["Go"]);
 assert.ok(bars.some((b) => b.pointerEvents === "none" && b.share === 1));
+
+// Keyboard pass: Tab only, from the top of the page even though a field took focus on load. Each stop says whether
+// its look changed with focus (a slow transition still counts), whether it is drawn, and whether a fixed layer sits
+// over it. A label reference that points nowhere falls back to the next name. The first screen and the
+// accessibility tree are saved.
+const keys = read("keyboard-html").keyboard;
+assert.deepEqual(keys.stops.map((s) => s.name), ["Skip to content", "Under the bar", "Default outline", "No indicator", "Slow shadow", "Search", "Parked off-screen"]);
+assert.deepEqual(keys.stops.filter((s) => !s.indicator).map((s) => s.where), ["a#bare"]);
+assert.deepEqual(keys.stops.filter((s) => s.hidden).map((s) => s.where), ["a#parked"]);
+assert.deepEqual(keys.stops.filter((s) => s.coveredBy).map((s) => [s.where, s.coveredBy]), [["a#under", "body > header"]]);
+assert.deepEqual([keys.wrapped, keys.stuck, keys.skipLink], [true, null, true]);
+assert.equal(read("names-html").keyboard.stops.find((s) => s.where === "body > a").name, "Cart", "a link is named by a label inside it");
+assert.ok(fs.existsSync(path.join(out, "shots", "keyboard-html-390-fold.png")), "first-screen screenshot");
+// One screenshot per screen, each at its own scroll offset although the page scrolls smoothly. Each screen starts
+// where the band below the 60 px fixed header ended on the one before, so nothing is skipped behind the header.
+const tall = read("keyboard-html").meta;
+assert.deepEqual(tall.screens.slice(0, 3), [0, 784, 1568]);
+assert.ok(fs.existsSync(path.join(out, "shots", `keyboard-html-390-s${String(tall.screens.length).padStart(2, "0")}.png`)), "per-screen screenshots");
+assert.match(fs.readFileSync(path.join(out, "390", "names-html.aria.yml"), "utf8"), /button "Close"/);
+// A small fixed header leaves most of the screen clear, and a stop that stays off-screen says why it is hidden.
+assert.ok(read("keyboard-html").layers.tightest.share > 0.9);
+assert.equal(keys.stops.find((s) => s.hidden).why, "off to the side");
+
+// Pinned layers, as on a product page with a pinned picture, a buy bar and a promotion that shows on scroll.
+const pinned = read("pinned-html");
+// The first screen, read before scrolling: the heading is behind the buy bar, the price starts below the screen,
+// and the buy button is drawn.
+assert.deepEqual([pinned.fold.h1.state, pinned.fold.h1.by, pinned.fold.price.state, pinned.fold.price.text], ["covered", "div#bar", "below", "¥293,700"]);
+assert.deepEqual(pinned.fold.buttons, ["Add to bag"]);
+// A sticky box counts for the part it paints (300 of its 500 px), and only once it is held at the top.
+const [firstScreen, secondScreen] = pinned.layers.screens;
+assert.deepEqual(firstScreen.over.map((o) => o.where), ["div#bar"]);
+assert.deepEqual(secondScreen.over.map((o) => [o.where, o.top, !!o.late]), [["div#pin", 0, false], ["div#promo", 572, true], ["div#bar", 784, false]]);
+assert.deepEqual(pinned.layers.tightest, { y: secondScreen.y, px: 272, share: 0.32 });
+// No text is skipped: each screen's clear band starts no lower in the page than the last one's ended, also when
+// the band's top edge moves down between two screens (the picture gets pinned after the first) and when the
+// band is under a third of the screen.
+pinned.layers.screens.forEach((s, i, all) => i && assert.ok(s.y + s.clear[0] <= all[i - 1].y + all[i - 1].clear[1] + 1, `screen ${i + 1} skips text: ${JSON.stringify(all.slice(i - 1, i + 1))}`));
+// The page's layout also moves as it scrolls: the top block folds, which lifts the heading from 790 to 690 px.
+// Screens follow the text, not the scroll offset, so the heading is inside the clear band of one of them.
+assert.ok(pinned.layers.screens.some((s) => s.y > 50 && s.y + s.clear[0] <= 690 && 730 <= s.y + s.clear[1]), `heading not readable on any screen: ${JSON.stringify(pinned.meta.screens)}`);
+// Focus: a control that slides into view a moment after taking focus is not hidden; one that takes focus behind
+// the pinned picture is covered at its centre and at every corner; one that a layer covers only for a moment
+// after it takes focus is not covered.
+assert.deepEqual(pinned.keyboard.stops.map((s) => [s.where, s.hidden, s.coveredBy, s.coveredAll]),
+  [["a#slide", false, "", undefined], ["button#far", false, "", undefined], ["button#size", false, "div#pin", true],
+    ["button#tab", false, "", undefined], ["button#buy", false, "", undefined]]);
+assert.equal(pinned.layers.complete, true, "the screen files reach the end of the page");
+
+// --scheme dark loads the page as a visitor with a dark device setting gets it; each font size names an example.
+const dark = JSON.parse(fs.readFileSync(path.join(out, "dark", "390", "dark-html.json"), "utf8"));
+assert.deepEqual([dark.meta.colorScheme, dark.meta.darkSchemeRule, dark.keyboard], ["dark", true, null]);
+assert.deepEqual(dark.colour.text.map((c) => c.value), ["#eeeeee"]);
+assert.equal(dark.type.sizes.find((x) => x.value === "10px").example, '"Small print" body > p');
+
+// tile-image.mjs cuts a tall screenshot into pieces at its own resolution: same width, no row left out.
+const tallShot = path.join(out, "shots", "keyboard-html-390.png"), pieces = path.join(out, "pieces");
+const tiled = await new Promise((resolve) => {
+  let text = "";
+  const child = spawn(process.execPath, [path.join(here, "../skill/scripts/tile-image.mjs"), tallShot, "--out", pieces, "--height", "1600"], { stdio: ["ignore", "pipe", "inherit"] });
+  child.stdout.on("data", (d) => (text += d));
+  child.on("exit", (c) => resolve({ code: c, rows: [...text.matchAll(/rows (\d+)-(\d+) of (\d+), (\d+) px wide/g)].map((m) => m.slice(1).map(Number)) }));
+});
+const pngSize = (f) => { const b = fs.readFileSync(f); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+const [shotWidth, shotHeight] = pngSize(tallShot);
+assert.equal(tiled.code, 0, "tile-image exit");
+assert.ok(tiled.rows.length > 1 && tiled.rows[0][0] === 0 && tiled.rows.at(-1)[1] === shotHeight, `pieces cover the picture: ${JSON.stringify(tiled.rows)}`);
+tiled.rows.forEach((r, i, all) => i && assert.ok(r[0] <= all[i - 1][1], "no rows skipped between pieces"));
+assert.deepEqual(pngSize(path.join(pieces, "keyboard-html-390-t01.png")), [shotWidth, 1600]);
 
 fs.rmSync(out, { recursive: true, force: true });
 console.log("collector ok");

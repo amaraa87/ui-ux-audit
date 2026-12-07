@@ -67,11 +67,16 @@ function render() {
   const order = { high: 0, medium: 1, low: 2 };
   $("#list").innerHTML = [...run.findings].sort((a, b) => order[a.severity] - order[b.severity]).map((f) => {
     const v = run.verdicts[f.id];
+    // Everything a reviewer needs to judge the finding without opening findings.json.
+    const line = (label, value) => (value ? `<div class="meta">${label}: ${esc(value)}</div>` : "");
+    const shots = (f.shots || []).map((s) => `<a href="/runs/${run.run}/${esc(s)}" target="_blank">${esc(s.split("/").pop())}</a>`).join(" · ");
+    const rule = /^https?:/.test(f.source || "") ? `<a href="${esc(f.source)}" target="_blank" rel="noopener">${esc(f.rule)}</a>` : esc(f.rule);
     return `<article class="card ${v ? v.verdict : ""}" data-id="${esc(f.id)}" data-rule="${esc(f.rule)}">
-      <div><span class="sev">${esc(f.severity)}</span>${esc(f.title)}</div>
-      <div class="meta">${esc(f.id)} · ${esc(f.origin)} · rule <a href="${esc(f.source)}" target="_blank">${esc(f.rule)}</a></div>
-      <div class="meta">Where: ${esc(f.where)}</div>
-      <div class="meta">Fix: ${esc(f.fix)}</div>
+      <div><span class="sev">${esc(f.severity)}${f.confidence ? ` · ${esc(f.confidence)}` : ""}</span>${esc(f.title)}</div>
+      <div class="meta">${esc(f.id)} · ${esc(f.origin)} · rule ${rule}</div>
+      ${line("Where", f.where)}${line("Reproduce", f.steps)}
+      <div class="meta">Evidence: ${[esc(f.evidence), shots].filter(Boolean).join(" · ")}</div>
+      ${line("Impact", f.impact)}${line("Fix", f.fix)}${line("Verify", f.verify)}
       <div class="row">
         <button data-v="correct" aria-pressed="${v?.verdict === "correct"}">Correct</button>
         <button data-v="wrong" aria-pressed="${v?.verdict === "wrong"}">Wrong</button>

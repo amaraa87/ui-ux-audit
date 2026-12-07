@@ -1,4 +1,6 @@
-# Home page and navigation: 45 rules
+# Home page and navigation: 46 rules
+
+Read the contents list, then only the entries that fit the task: search this file for `### <id>`.
 
 ## Contents
 
@@ -47,10 +49,11 @@
 - navigation.no-link-to-current-page (low): Do not offer a link to the page already open
 - navigation.offer-first-helper-links-after (low): List what you offer first in the menu, helper links after
 - navigation.sale-list-entry (low): Give discounted items their own easy-to-find entry
+- home.main-action-in-first-screen (low): Show the page's main action on the first screen
 
 ## Rules
 
-Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding.
+Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding. A check describes the whole test: on a live site run the read-only part and report the rest as not tested.
 
 ### home.link-says-full-scope: Make each home page link say exactly where it leads
 high | judge | any / home
@@ -183,7 +186,7 @@ medium | measure on the page | any / any
 
 No dialog covers the page by itself when a visitor arrives, whether it is for a newsletter, a discount, a survey or a contest. Nearly everyone closes such a box by reflex without reading it and thinks less of the site for the interruption, so even a useful message is lost. A dialog is fine when it opens because the visitor clicked something.
 
-Check: Load the home page, a list page and a detail page fresh at 1280px and 390px, then wait and scroll to the bottom without clicking anything. Fail if a dialog or overlay that covers page content appears. A language or country choice shown at 390px is not judged here but by baymard.navigation.language-choice-unobtrusive.
+Check: Load the home page, a list page and a detail page fresh at 1280px and 390px, then wait and scroll to the bottom without clicking anything. Fail if a dialog or overlay that covers page content appears. A language or country choice shown at 390px is not judged here but by navigation.language-choice-unobtrusive.
 
 Sources: https://baymard.com/blog/conversion-audit https://baymard.com/blog/ecommerce-cro https://baymard.com/blog/ecommerce-ux-best-practices https://baymard.com/blog/split-testing https://baymard.com/blog/ux-design-examples https://baymard.com/blog/ux-statistics https://baymard.com/blog/website-usability https://baymard.com/research-articles/avoid-these-ecommerce-graphics https://baymard.com/research-articles/ecommerce-homepage-ux https://baymard.com/research-articles/grocery-site-ux-launch https://baymard.com/research-articles/live-chat-usability-issues https://baymard.com/research-articles/native-mobile-apps-launch https://baymard.com/research-articles/responsive-upscaling
 
@@ -456,3 +459,12 @@ When a site has items on sale, a “Sale” or “Deals” entry in the main men
 Check: Count items that have a discounted or crossed-out price. If there are 3 or more, fail when neither the nav section nor the home page links to a list of discounted items, or when that link leads to a separate category instead of a list with a removable sale filter.
 
 Sources: https://baymard.com/research-articles/sales-filter-based-category
+
+### home.main-action-in-first-screen: Show the page's main action on the first screen
+low | judge | any / home
+
+On a home or landing page the first screen shows, next to what is offered, the main action the page exists for (sign up, start a trial, search, book) or an obvious start of it. People do scroll, but the first screen gets more attention than everything below it, so an action that starts lower is seen by fewer visitors.
+
+Check: Open the first-screen capture at 1280px and at 390px, taken before any scrolling. Find the page's main action: the one its sections and buttons lead to most often. Report a width where no control for it is visible in the first screen; a control that sits only inside a closed menu, or in a bar that appears after scrolling, does not count. A first screen that is itself the start of the action, such as a search field or a booking form, passes. Say how far down the first such control starts. The sources show where attention goes, not a threshold, so treat this as a lead to weigh with the rest of the page.
+
+Sources: https://www.nngroup.com/articles/scrolling-and-attention/ https://www.nngroup.com/articles/page-fold-manifesto/

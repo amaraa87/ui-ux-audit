@@ -1,5 +1,7 @@
 # Forms and error messages: 36 rules
 
+Read the contents list, then only the entries that fit the task: search this file for `### <id>`.
+
 ## Contents
 
 - errors.error-page-offers-way-forward (high): When something breaks, offer another way to finish
@@ -41,7 +43,7 @@
 
 ## Rules
 
-Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding.
+Highest severity first. Each rule: id, severity, how to check it, the site types and pages it fits, what good looks like, the check, and its sources. Cite the id and one source link in a finding. A check describes the whole test: on a live site run the read-only part and report the rest as not tested.
 
 ### errors.error-page-offers-way-forward: When something breaks, offer another way to finish
 high | measure on the page | any / any

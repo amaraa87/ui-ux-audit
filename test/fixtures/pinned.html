@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinned layers</title>
+<style>
+  /* No scroll anchoring: when the top block folds, the text below moves up 100 px on screen, as it does on a page
+     whose picture shrinks while it scrolls. */
+  html { overflow-anchor: none; }
+  body { margin: 0; font: 16px/24px sans-serif; }
+  .top { height: 100px; position: relative; }
+  /* Parked off-screen, and brought into view a moment after it takes focus, as a carousel does. */
+  #slide { position: absolute; left: -9999px; top: 40px; }
+  /* A sticky box taller than what it paints: only the picture takes hits, the rest lets the page show through. */
+  #pin { position: sticky; top: 0; height: 500px; pointer-events: none; }
+  #pic { height: 300px; background: #bbb; pointer-events: auto; }
+  h1 { margin: 190px 0 0; height: 40px; font-size: 16px; }
+  #price { margin: 30px 0 0; }
+  button { display: block; height: 30px; }
+  .rev { display: flex; flex-direction: column-reverse; margin-top: 900px; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: #fff; }
+  /* With the picture above it, the promotion leaves 272 px clear: under a third of the 844 px screen. */
+  #promo { position: fixed; left: 18px; bottom: 72px; width: 304px; height: 200px; background: #fdd; display: none; }
+  /* Over the last control only for a moment after it takes focus, as a pinned picture is until it has shrunk. */
+  #shade { position: fixed; left: 0; right: 0; top: 0; height: 560px; display: none; }
+</style>
+<body>
+<div class="top"><a id="slide" href="/s">Second message</a></div>
+<div id="pin"><div id="pic"></div></div>
+<main>
+  <!-- At 390 × 844 the heading sits at 790–830, behind the buy bar (784–844); the price starts at 860, below the screen. -->
+  <h1>Down jacket</h1>
+  <p id="price">¥293,700 (Tax inc)</p>
+  <!-- Drawn in reverse: focus goes to the lower control first, which leaves the upper one behind the pinned picture. -->
+  <div class="rev">
+    <button id="far">Far control</button>
+    <div style="height: 150px"></div>
+    <button id="size">Size</button>
+  </div>
+  <button id="tab">Details</button>
+  <div style="height: 1500px"></div>
+</main>
+<div id="bar"><button id="buy">Add to bag</button></div>
+<div id="promo">Holiday offer</div>
+<div id="shade"></div>
+<script>
+  document.getElementById("tab").addEventListener("focus", () => {
+    const shade = document.getElementById("shade");
+    shade.style.display = "block";
+    setTimeout(() => { shade.style.display = "none"; }, 100);
+  });
+  addEventListener("scroll", () => {
+    document.getElementById("promo").style.display = scrollY > 50 ? "block" : "none";
+    document.querySelector(".top").style.height = scrollY > 50 ? "0" : "100px";
+  });
+  document.getElementById("slide").addEventListener("focus", (e) => setTimeout(() => { e.target.style.left = "20px"; }, 100));
+</script>
+</body>
+</html>

@@ -6,11 +6,30 @@
   1280,
   390
  ],
+ "skipped": [],
  "pages": [
   {
    "slug": "en",
    "url": "https://www.intrepidtravel.com/en",
    "status": 200,
+   "captures": [
+    {
+     "width": 1280,
+     "status": 200,
+     "state": "captured",
+     "landedUrl": "https://www.intrepidtravel.com/en"
+    },
+    {
+     "width": 390,
+     "status": 200,
+     "state": "captured",
+     "landedUrl": "https://www.intrepidtravel.com/en"
+    }
+   ],
+   "shots": [
+    "shots/en-390.png",
+    "shots/en-1280.png"
+   ],
    "audited": true
   }
  ],
@@ -19,14 +38,14 @@
    "id": "contrast:en",
    "origin": "measured",
    "page": "en",
-   "severity": "high",
+   "severity": "medium",
    "category": "Contrast",
    "rule": "accessibility.text-contrast-sufficient",
-   "title": "Contrast: 7 pieces of text under the standard; the faintest is #ffffff on #ffffff at 1:1 (72px, \"Last minute deals\"). WCAG 2.2 asks 3:1.",
-   "where": "div.pnx-height--100 > div.banner-overlay__wrap > div.banner-overlay__container > h2.pnx-font-weight--medium.banner-overlay__title; div.pnx-card__image-inner > div.pnx-card__image-media > div.pnx-card__image--overlay:nth-of-type(3) > div.pnx-heading-3.pnx-color--primary-white; div.pnx-grid.pnx-grid--no-spacing:nth-of-type(1) > div.pnx-field.pnx-grid__cell:nth-of-type(1) > label.pnx-field__label > span.pnx-field__required; and 2 more",
-   "evidence": "colour.lowContrast at 1280 px",
-   "fix": "Darken #ffffff (or lighten its background) until it reaches 3:1 against #ffffff.",
-   "source": "https://baymard.com/research-articles/european-accessibility-act-2025",
+   "title": "7 text elements below its contrast threshold at 1280 CSS px. The lowest measured ratio is 1:1 for “Last minute deals” (required 3:1).",
+   "where": "div.pnx-height--100 > div.banner-overlay__wrap > div.banner-overlay__container > h2.pnx-font-weight--medium.banner-overlay__title; div.pnx-card__image-inner > div.pnx-card__image-media > div.pnx-card__image--overlay:nth-of-type(3) > div.pnx-heading-3.pnx-color--primary-white; div.pnx-card__image-inner > div.pnx-card__image-media > div.pnx-card__image--overlay:nth-of-type(3) > div.pnx-heading-3.pnx-color--primary-white; and 4 more",
+   "evidence": "colour.lowContrast at 1280 CSS px (older collector, recheck the rendered background)",
+   "fix": "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
@@ -36,14 +55,14 @@
    "id": "tap-targets:en",
    "origin": "measured",
    "page": "en",
-   "severity": "high",
+   "severity": "medium",
    "category": "Tap targets",
    "rule": "mobile.tap-target-size",
-   "title": "Tap targets: 60 controls smaller than 44 px at 390 px, 30 of them under 24 px (the WCAG AA floor). The yardstick is 44 px.",
-   "where": "nav.pnx-header-bar__container-left > ul.pnx-header-bar__navigation > li.pnx-header-bar__navigation_logo.pnx-margin-left--1:nth-of-type(1) > a.pnx-text-link \"\" 88x19; div.find-trip__autocomplete:nth-of-type(1) > div.autocomplete.pnx-margin-right--0 > label.autocomplete__input-wrapper > input.autocomplete__input \"Search for a Destination, Trip name or Tour code\" 340x30; div.find-trip__date-filter.pnx-display--inline-flex:nth-of-type(2) > div.pnx-width--100.pnx-padding-x--xs > div.pnx-date-range-picker.calendar-date-range-filter__picker > button.pnx-date-range-picker__trigger.pnx-date-range-picker__trigger--no-border \"Travel dates\" 322x40; and 22 more",
-   "evidence": "targets.small at 390 px",
-   "fix": "Give each link and button at least 44 x 44 px of hit area with padding or a larger ::before, starting with the smallest.",
-   "source": "https://baymard.com/research-articles/mobile-commerce-design",
+   "title": "60 targets below the 44 × 44 CSS px yardstick at 390 CSS px. 30 have a dimension below 24 CSS px.",
+   "where": "nav.pnx-header-bar__container-left > ul.pnx-header-bar__navigation > li.pnx-header-bar__navigation_logo.pnx-margin-left--1:nth-of-type(1) > a.pnx-text-link “” 88×19; div.find-trip__autocomplete:nth-of-type(1) > div.autocomplete.pnx-margin-right--0 > label.autocomplete__input-wrapper > input.autocomplete__input “Search for a Destination, Trip name or Tour code” 340×30; div.find-trip__date-filter.pnx-display--inline-flex:nth-of-type(2) > div.pnx-width--100.pnx-padding-x--xs > div.pnx-date-range-picker.calendar-date-range-filter__picker > button.pnx-date-range-picker__trigger.pnx-date-range-picker__trigger--no-border “Travel dates” 322×40; and 57 more",
+   "evidence": "targets.small at 390 CSS px",
+   "fix": "Check actual hit areas, spacing and applicable exceptions. Enlarge or separate controls that are difficult to activate.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
@@ -55,12 +74,12 @@
    "page": "en",
    "severity": "low",
    "category": "Forms",
-   "rule": "wcag-1.3.5",
-   "title": "Forms: 1 personal-detail field without an autocomplete hint, so browsers cannot fill them in.",
+   "rule": "accessibility.fields-declare-their-purpose",
+   "title": "1 possible personal-information field without an explicit autocomplete token.",
    "where": "email",
    "evidence": "forms[].rows autocomplete",
-   "fix": "Add autocomplete=\"name\", \"email\", \"tel\", \"postal-code\" and so on.",
-   "source": "https://www.w3.org/WAI/WCAG22/quickref/#identify-input-purpose",
+   "fix": "Confirm each field’s purpose and set the corresponding autocomplete token when applicable.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
@@ -70,14 +89,14 @@
    "id": "type-sizes:en",
    "origin": "measured",
    "page": "en",
-   "severity": "medium",
+   "severity": "low",
    "category": "Type",
-   "rule": "system.type-sizes",
-   "title": "Type: 10 font sizes on the page (13px; 15px; 12px; 20px; 16px; 28px; 72px; 16.7px; and 2 more). The site's tokens define 1.",
+   "rule": "visual.few-type-styles",
+   "title": "10 font sizes on the page (13px; 15px; 12px; 20px; 16px; 28px; 72px; 16.7px; and 2 more). The default review threshold is 6.",
    "where": "https://www.intrepidtravel.com/en",
-   "evidence": "type.sizes at 1280 px",
-   "fix": "Map each size to the nearest step of one type scale and drop the in-between sizes.",
-   "source": "https://designsystem.digital.gov/components/typography/",
+   "evidence": "type.sizes at 1280 CSS px",
+   "fix": "Compare equivalent text roles against the documented scale and consolidate unintended variants.",
+   "source": "https://design-system.service.gov.uk/styles/type-scale/",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
@@ -90,11 +109,11 @@
    "severity": "medium",
    "category": "Type",
    "rule": "content.readable-font-size",
-   "title": "Type: 1 pieces of text under 12 px at 390 px (10.8px). Nothing should be under 12 px.",
-   "where": "https://www.intrepidtravel.com/en",
-   "evidence": "type.sizes at 390 px",
+   "title": "1 text element under 12 CSS px at 390 CSS px (10.8px). Check whether essential text is legible.",
+   "where": "10.8px",
+   "evidence": "type.sizes at 390 CSS px",
    "fix": "Raise the smallest text to 12 px or more; body text to 16 px.",
-   "source": "https://baymard.com/blog/website-usability",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
@@ -106,12 +125,12 @@
    "page": "en",
    "severity": "low",
    "category": "Type",
-   "rule": "system.font-weights",
-   "title": "Type: 4 font weights (400; 600; 500; 700). The default yardstick is 2 to 3.",
+   "rule": "visual.few-type-styles",
+   "title": "4 font weights (400; 600; 500; 700). The default yardstick is 2 to 3.",
    "where": "https://www.intrepidtravel.com/en",
-   "evidence": "type.weights at 1280 px",
+   "evidence": "type.weights at 1280 CSS px",
    "fix": "Keep regular, one strong weight, and at most one more.",
-   "source": "https://designsystem.digital.gov/components/typography/",
+   "source": "https://design-system.service.gov.uk/styles/type-scale/",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
@@ -124,9 +143,9 @@
    "severity": "low",
    "category": "Colour",
    "rule": "system.text-colours",
-   "title": "Colour: 6 text colours (#000000; #ffffff; #757575; #efefef; #d8343d; #0042e5). The default yardstick is 3 plus white on dark.",
+   "title": "6 text colours (#000000; #ffffff; #757575; #efefef; #d8343d; #0042e5). The default yardstick is 3 plus white on dark.",
    "where": "https://www.intrepidtravel.com/en",
-   "evidence": "colour.text at 1280 px",
+   "evidence": "colour.text at 1280 CSS px",
    "fix": "Merge near-identical greys into primary, secondary and muted text colours.",
    "source": "https://ux-audit.com/ui-audit/",
    "shots": [
@@ -141,10 +160,10 @@
    "severity": "low",
    "category": "Shape",
    "rule": "system.radii",
-   "title": "Shape: 8 corner radii (100px; 16px; 8px; 4px; 80px; 32px; and 2 more). The site's tokens define 6.",
+   "title": "8 corner radii (100px; 16px; 8px; 4px; 80px; 32px; and 2 more). The default review threshold is 3.",
    "where": "https://www.intrepidtravel.com/en",
-   "evidence": "shape.radii at 1280 px",
-   "fix": "Use one radius for controls, one for containers, and full for pills.",
+   "evidence": "shape.radii at 1280 CSS px",
+   "fix": "Compare the radii of equivalent components with their documented variants.",
    "source": "https://ux-audit.com/ui-audit/",
    "shots": [
     "shots/en-390.png",
@@ -155,13 +174,13 @@
    "id": "button-looks:en",
    "origin": "measured",
    "page": "en",
-   "severity": "medium",
+   "severity": "low",
    "category": "Buttons",
    "rule": "system.button-looks",
-   "title": "Buttons: 14 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
+   "title": "14 different button looks on one page. The default yardstick is 3 (main, secondary, text).",
    "where": "\"Japan\" div.popular-destination-card > a > div.popular-destination-card__button > button.pnx-button.pnx-button--round (46px high, radius 100px, pad 24px, #ffffff, 15px); \"Destinations\" a#pnx-header-bar__navigation-link-0 (63px high, radius 0px, pad 0px, no fill, 16px); \"Only Intrepid experience\" div.pnx-tabs__tab-content > div.pnx-tabs__tab-items > div.pnx-tabs__tab:nth-of-type(1) > button.pnx-tabs__button.pnx-is-active (48px high, radius 4px, pad 0px, no fill, 20px); \"Explore trips\" div.pnx-height--100 > div.banner-overlay__wrap > div.banner-overlay__container > a.pnx-button.pnx-button--special (46px high, radius 100px, pad 24px, #eb0000, 15px); and 10 more",
-   "evidence": "shape.controlLooks at 1280 px",
-   "fix": "Make every button one of three components with fixed height, radius and padding.",
+   "evidence": "shape.controlLooks at 1280 CSS px",
+   "fix": "Compare buttons that have the same role, size and state, then consolidate unintended variants.",
    "source": "https://ux-audit.com/ui-audit/",
    "shots": [
     "shots/en-390.png",
@@ -172,39 +191,25 @@
    "id": "fixed-bars:en",
    "origin": "measured",
    "page": "en",
-   "severity": "high",
+   "severity": "medium",
    "category": "Mobile",
    "rule": "mobile.fixed-bars-leave-room",
-   "title": "Mobile: a fixed or sticky layer covers 41% of the 390 px screen (344 px high).",
+   "title": "A fixed or sticky layer’s box occupies 41% of the 390 CSS px viewport.",
    "where": "div#onetrust-banner-sdk",
-   "evidence": "fixed at 390 px; check the screenshot (often a cookie or sign-up layer)",
-   "fix": "Shrink it to a slim bar or let visitors close it with one tap; keep the page's buttons visible.",
-   "source": "https://baymard.com/research-articles/mobile-commerce-design",
+   "evidence": "fixed at 390 CSS px",
+   "fix": "Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it.",
+   "source": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
    "shots": [
     "shots/en-390.png",
     "shots/en-1280.png"
    ]
   }
  ],
- "passed": [
-  "sideways",
-  "headings",
-  "form-labels",
-  "field-font",
-  "img-alt",
-  "unnamed-controls",
-  "vague-links",
-  "typefaces",
-  "slow-paint",
-  "layout-shift",
-  "console-errors",
-  "page-language",
-  "line-length",
-  "line-height"
- ],
+ "passed": [],
  "notTested": [
-  "Anything that needs a form send, a sign-in, a purchase or a search (error messages, checkout, accounts).",
-  "Keyboard focus and screen-reader order (needs a person or a scripted keyboard pass).",
-  "Judgement rules: menu wording, offer on the first screen, trust, content; Claude adds these when the skill runs."
+  "Interaction states and complete journeys: keyboard operation, form errors, checkout and screen readers.",
+  "Contrast over images or other backgrounds that the collector cannot resolve. Check these in the rendered view.",
+  "Real-user performance and responsiveness to input. Load measurements are individual lab samples.",
+  "Usability with representative users and effects on conversion."
  ]
 }

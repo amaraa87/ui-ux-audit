@@ -54,6 +54,14 @@
     return path.join(" > ");
   };
   const text = (el, n = 40) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
+  // A control's name as this scan reads it: its label attributes, its text, then a picture or label inside it.
+  // The saved accessibility tree is the authority; this is the quick check behind `names.unnamed`.
+  const nameOf = (el) => (el.getAttribute("aria-label") ||
+    (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join(" ").trim() ||
+    el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.querySelector("[aria-label]")?.getAttribute("aria-label") ||
+    el.querySelector("svg title")?.textContent || el.value || "").trim();
+  // Shared with the keyboard pass in audit-pages.mjs, which runs in this page after the measurements.
+  window.__uxa = { sel, visible, text, nameOf };
   const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
   const sorted = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]).map(([value, n]) => ({ value, n }));
 
@@ -141,9 +149,10 @@
       if (r.cssRules) eachRule(r.cssRules, visit);
     }
   };
-  let motionReduceRule = false;
+  let motionReduceRule = false, darkSchemeRule = false;
   const visitRule = (r) => {
       if (r.media && /prefers-reduced-motion/.test(r.media.mediaText)) motionReduceRule = true;
+      if (r.media && /prefers-color-scheme:\s*dark/.test(r.media.mediaText)) darkSchemeRule = true;
       if (!r.style) return;
       for (const prop of r.style) {
         if (!prop.startsWith("--") || seenTok.has(prop)) continue;
@@ -162,7 +171,7 @@
   tokens.total = seenTok.size;
   tokens.unreadableSheets = unreadableSheets;
 
-  const sizes = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
+  const sizes = new Map(), sizeExample = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
   const lowContrast = [], textOnImage = [], longLines = [], tightBody = [];
   let textNodes = 0, unknownContrast = 0;
   const all = [...document.body.querySelectorAll("*")].filter((el) => !el.closest("svg, noscript, template") && visible(el));
@@ -176,7 +185,9 @@
     if (!own.length) continue;
     textNodes++;
     const px = parseFloat(s.fontSize);
-    count(sizes, `${Math.round(px * 10) / 10}px`);
+    const size = `${Math.round(px * 10) / 10}px`;
+    count(sizes, size);
+    if (!sizeExample.has(size)) sizeExample.set(size, `"${text(el, 24)}" ${sel(el)}`);
     count(weights, s.fontWeight);
     count(families, s.fontFamily.split(",")[0].replace(/["']/g, "").trim());
     const ink = rgba(s.color);
@@ -245,7 +256,7 @@
     if (W <= 480 && !inSentence && !el.matches(":disabled") && s.pointerEvents !== "none" && (tw < 44 || th < 44)) {
       small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
     }
-    const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.querySelector("[aria-label]")?.getAttribute("aria-label") || el.querySelector("svg title")?.textContent || el.value || "").trim();
+    const name = nameOf(el);
     if (!name && !["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) unnamed.push({ where: sel(el), tag: el.tagName.toLowerCase() });
     if (el.tagName === "A" && /^(click here|here|read more|more|learn more|details|link|энд дарна уу|дэлгэрэнгүй|цааш унших)$/i.test(name)) vague.push({ where: sel(el), text: name, href: el.getAttribute("href") });
   }
@@ -319,11 +330,13 @@
     sideways: document.documentElement.scrollWidth > W + 1,
     // null = unknown: no rule found, but some style sheets (other origins) could not be read.
     motionReduceRule: motionReduceRule || (unreadableSheets ? null : false),
+    // A dark theme that follows the device setting. A theme switched by a class or a button does not show here.
+    darkSchemeRule: darkSchemeRule || (unreadableSheets ? null : false),
   };
 
   return {
     meta, tokens,
-    type: { textElements: textNodes, sizes: sorted(sizes), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
+    type: { textElements: textNodes, sizes: sorted(sizes).map((x) => ({ ...x, example: sizeExample.get(x.value) })), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
     colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage, unknownContrast },
     shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
     targets: { checked: W <= 480, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },

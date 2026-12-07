@@ -37,8 +37,11 @@ confirmed with a paid run, so use the skill-creator path until someone checks it
 
 1. Add an entry to `skill/data/rules.json`: `id` (`own.<area>.<short-name>`), `area` (one of the areas in
    `skill/scripts/build-rules.py`), `title.en`, `rule` (what good looks like, in your own words), `detect.from`
-   (`dom` to measure, `spec` to read the content, `human` to judge) and `detect.how` (the pass/fail check),
-   `applies_to`, `pages`, `severity` and `sources` (links).
+   (`dom` to measure, `spec` to read the content, `human` to judge) and `detect.how` (the pass/fail check, with
+   what to report as not tested on a live site), `applies_to` (any, shop, service, tour, restaurant or app),
+   `pages`, `severity` and `sources`. Open every source link first: it must load and support the rule's own
+   threshold. Optional: `wcag` (the success criterion the rule restates, shown in the rule file) and `quote`
+   (the sentence in the source that backs the rule, kept in the JSON only).
 2. `npm run rules` to rebuild `skill/references/rules/`.
 3. If it can be measured, add a check to `CHECKS` in `harness/draft.mjs` and a test page for it, then `npm test`.
 4. Commit, re-run, review, score.

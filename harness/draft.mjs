@@ -14,9 +14,7 @@ const OTHER = {
   "mobile.tap-target-size": ["Target size and spacing", "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"],
   "performance.fast-first-view": ["Web Vitals", "https://web.dev/articles/vitals"],
   "wcag-3.1.1": ["Language of page", "https://www.w3.org/WAI/WCAG22/quickref/#language-of-page"],
-  "system.type-sizes": ["Few font sizes on one page", YARDSTICK],
-  "system.font-weights": ["Two or three font weights", YARDSTICK],
-  "system.typefaces": ["One or two typefaces", YARDSTICK],
+  "wcag-2.4.11": ["Focus Not Obscured (Minimum)", "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"],
   "system.text-colours": ["Few text colours", "https://ux-audit.com/ui-audit/"],
   "system.radii": ["Three corner radii", "https://ux-audit.com/ui-audit/"],
   "system.button-looks": ["Three button looks", "https://ux-audit.com/ui-audit/"],
@@ -34,7 +32,6 @@ export const ruleInfo = (id) => {
   if (o) return { title: o[0], source: o[1] };
   const r = RULES.get(id);
   if (r) return { title: r.title.en, source: bestSource(id, r.sources) };
-  if (/^rams-\d+$/.test(id)) return { title: `Dieter Rams, principle ${id.slice(5)}`, source: "https://www.vitsoe.com/us/about/good-design" };
   if (/^wcag-/.test(id)) return { title: `WCAG 2.2 ${id.slice(5)}`, source: "https://www.w3.org/WAI/WCAG22/quickref/" };
   return { title: id, source: "" };
 };
@@ -48,6 +45,10 @@ const widthOf = (measurement) => measurement.meta.width;
 const findWidest = (d) => Object.values(d).at(-1);
 const findNarrowest = (d) => Object.values(d).find((m) => (m.meta.viewport?.width ?? widthOf(m)) <= 480);
 const px = (v) => parseFloat(v);
+// The capture where a keyboard problem shows most, with the tab stops that have it.
+const keyStops = (d, has) => Object.values(d).map((m) => ({ m, hit: (m.keyboard?.stops || []).filter(has) }))
+  .sort((a, b) => b.hit.length - a.hit.length)[0] ?? {};
+const stopName = (s) => `${s.where} “${s.name}”`;
 
 // Each check takes available measurements keyed by numeric viewport width and returns a candidate or no signal.
 const CHECKS = [
@@ -86,7 +87,7 @@ const CHECKS = [
     const bits = [h.h1 !== 1 && `${h.h1} main headings (h1)`, h.skips.length && `${h.skips.length} skipped levels (${list(h.skips, 2)})`].filter(Boolean);
     return { severity: h.h1 === 0 ? "medium" : "low", category: "Headings", rule: "accessibility.page-titles-and-heading-order",
       title: `${bits.join(", ")}. Review whether the outline reflects the visible structure.`,
-      where: "h1-h6", evidence: "headings.h1, headings.skips", fix: h.h1 !== 1 ? "Mark the page's one main title as h1 and the rest as h2 and below." : "Use the next heading level down instead of jumping levels." };
+      where: "h1-h6", evidence: "headings.h1, headings.skips", fix: h.h1 === 0 ? "Mark the page's main title as h1." : h.h1 > 1 ? "Check that each h1 titles the page or a distinct section. One h1 per page is a convention, not a requirement." : "Use the next heading level down instead of jumping levels." };
   }],
   ["form-labels", (d) => {
     const m = findWidest(d);
@@ -108,7 +109,7 @@ const CHECKS = [
   ["autocomplete", (d) => {
     const rows = (findWidest(d)?.forms || []).flatMap((f) => f.rows).filter((r) => !r.autocomplete && (["email", "tel"].includes(r.type) || /name|mail|phone|tel|address|zip|postal|city/i.test(r.name)));
     if (!rows.length) return null;
-    return { severity: "low", category: "Forms", rule: "wcag-1.3.5",
+    return { severity: "low", category: "Forms", rule: "accessibility.fields-declare-their-purpose",
       title: `${n(rows.length, "possible personal-information field")} without an explicit autocomplete token.`,
       where: list(rows.map((r) => r.name || r.where)), evidence: "forms[].rows autocomplete", fix: 'Confirm each field’s purpose and set the corresponding autocomplete token when applicable.' };
   }],
@@ -134,12 +135,54 @@ const CHECKS = [
       title: `${n(total, "link")} saying only "${v[0].text}" or similar. Check whether their surrounding context identifies the destination.`,
       where: list(v.map((x) => `${x.where} → ${x.href}`), 3, total), evidence: "names.vagueLinks", fix: 'Name the destination: "Read the delivery terms", not "Read more".' };
   }],
+  ["focus-indicator", (d) => {
+    const { m, hit } = keyStops(d, (s) => !s.hidden && !s.indicator);
+    return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.keyboard-works-with-visible-focus",
+      title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} showed no style change on focus at ${widthOf(m)} CSS px.`,
+      where: list(hit.map(stopName)), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
+      fix: "Tab to each control and look for a focus indicator. Where there is none, add a :focus-visible style that contrasts with its surroundings." };
+  }],
+  ["focus-hidden", (d) => {
+    const { m, hit } = keyStops(d, (s) => s.hidden);
+    return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.keyboard-works-with-visible-focus",
+      title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} landed on a control that is not drawn at ${widthOf(m)} CSS px.`,
+      where: list(hit.map((s) => stopName(s) + (s.why ? ` (${s.why})` : ""))), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
+      fix: "Check whether focus enters a closed menu, drawer or carousel slide. Take hidden controls out of the tab order (hidden, inert or display: none) until they are shown." };
+  }],
+  ["focus-obscured", (d) => {
+    const { m, hit } = keyStops(d, (s) => s.coveredBy);
+    const all = hit?.filter((s) => s.coveredAll).length;
+    return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "wcag-2.4.11",
+      title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} had a fixed or sticky layer over its centre when focused at ${widthOf(m)} CSS px.${all ? ` ${all} of them had the layer over every corner too, so nothing of the control showed.` : ""}`,
+      where: list(hit.map((s) => `${stopName(s)} under ${s.coveredBy}`)), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
+      fix: "Tab to the control and check how much of it the layer hides. Add scroll-padding for the bar's height, or move or dismiss the layer." };
+  }],
+  ["keyboard-trap", (d) => {
+    const m = Object.values(d).find((x) => x.keyboard?.stuck);
+    return m && { severity: "high", category: "Keyboard", rule: "accessibility.no-keyboard-trap",
+      title: `Focus stopped moving after ${n(m.keyboard.stops.length, "tab stop")} at ${widthOf(m)} CSS px.`,
+      where: m.keyboard.stuck, evidence: `keyboard.stuck at ${widthOf(m)} CSS px`,
+      fix: "Tab into the component and check that Tab, Shift+Tab or a documented key leaves it." };
+  }],
+  ["zoom-blocked", (d) => {
+    const m = Object.values(d).map((x) => x.meta).find((x) => /user-scalable\s*=\s*(no|0)/i.test(x.viewportMeta) ||
+      parseFloat(x.viewportMeta?.match(/maximum-scale\s*=\s*([\d.]+)/i)?.[1]) < 2);
+    return m && { severity: "medium", category: "Accessibility", rule: "accessibility.works-when-zoomed",
+      title: `The viewport meta tag limits zoom (${m.viewportMeta}).`,
+      where: 'meta[name="viewport"]', evidence: "meta.viewportMeta", fix: "Remove user-scalable=no and any maximum-scale below 2, then check pinch zoom on a phone." };
+  }],
+  ["page-title", (d) => {
+    const m = findWidest(d)?.meta;
+    return m?.title === "" && { severity: "medium", category: "Accessibility", rule: "accessibility.page-titles-and-heading-order",
+      title: "The page has no title, so its tab, bookmark and history entry show only the address.",
+      where: "head > title", evidence: "meta.title", fix: "Add a <title> that names the page first and the site second." };
+  }],
   ["type-sizes", (d) => {
     const t = findWidest(d);
     if (!t) return null;
     const limit = 6, n = t.type.sizes.length;
     if (n <= limit) return null;
-    return { severity: "low", category: "Type", rule: "system.type-sizes",
+    return { severity: "low", category: "Type", rule: "visual.few-type-styles",
       title: `${n} font sizes on the page (${list(t.type.sizes.map((s) => s.value), 8)}). The default review threshold is ${limit}.`,
       where: t.meta.url, evidence: `type.sizes at ${widthOf(findWidest(d))} CSS px`, fix: "Compare equivalent text roles against the documented scale and consolidate unintended variants." };
   }],
@@ -149,17 +192,17 @@ const CHECKS = [
     if (!tiny.length) return null;
     return { severity: "medium", category: "Type", rule: "content.readable-font-size",
       title: `${n(tiny.reduce((a, s) => a + s.n, 0), "text element")} under 12 CSS px at ${widthOf(m)} CSS px (${list(tiny.map((s) => s.value))}). Check whether essential text is legible.`,
-      where: m.meta.url, evidence: `type.sizes at ${widthOf(m)} CSS px`, fix: "Raise the smallest text to 12 px or more; body text to 16 px." };
+      where: list(tiny.map((s) => (s.example ? `${s.value} ${s.example}` : s.value))) || m.meta.url, evidence: `type.sizes at ${widthOf(m)} CSS px`, fix: "Raise the smallest text to 12 px or more; body text to 16 px." };
   }],
   ["font-weights", (d) => {
     const w = findWidest(d)?.type.weights || [];
-    return w.length > 3 && { severity: "low", category: "Type", rule: "system.font-weights",
+    return w.length > 3 && { severity: "low", category: "Type", rule: "visual.few-type-styles",
       title: `${w.length} font weights (${list(w.map((x) => x.value), 6)}). The default yardstick is 2 to 3.`,
       where: findWidest(d).meta.url, evidence: `type.weights at ${widthOf(findWidest(d))} CSS px`, fix: "Keep regular, one strong weight, and at most one more." };
   }],
   ["typefaces", (d) => {
     const f = findWidest(d)?.type.families || [];
-    return f.length > 2 && { severity: "low", category: "Type", rule: "system.typefaces",
+    return f.length > 2 && { severity: "low", category: "Type", rule: "visual.few-type-styles",
       title: `${f.length} typefaces (${list(f.map((x) => x.value), 5)}). The default yardstick is 1, at most 2.`,
       where: findWidest(d).meta.url, evidence: `type.families at ${widthOf(findWidest(d))} CSS px`, fix: "Use one family for text and at most one for headings." };
   }],
@@ -185,22 +228,54 @@ const CHECKS = [
   }],
   ["fixed-bars", (d) => {
     const m = findNarrowest(d);
-    const f = (m?.fixed || []).filter((x) => x.pointerEvents !== "none").sort((a, b) => b.share - a.share)[0];
+    // A capture with `layers` measured what the layers cover on every screen: reading-band reports that instead.
+    const f = m?.layers ? null : (m?.fixed || []).filter((x) => x.pointerEvents !== "none").sort((a, b) => b.share - a.share)[0];
     return f?.share >= 0.3 && { severity: "medium", category: "Mobile", rule: "mobile.fixed-bars-leave-room",
       title: `A fixed or sticky layer’s box occupies ${Math.round(f.share * 100)}% of the ${widthOf(m)} CSS px viewport.`,
       where: f.where, evidence: `fixed at ${widthOf(m)} CSS px`, fix: "Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it." };
+  }],
+  ["reading-band", (d) => {
+    const m = Object.values(d).filter((x) => x.layers?.tightest).sort((a, b) => a.layers.tightest.share - b.layers.tightest.share)[0];
+    const t = m?.layers.tightest;
+    // As sensitive as fixed-bars: layers that take 30% of the screen height or more.
+    if (!t || t.share > 0.7) return null;
+    const at = m.layers.screens.findIndex((s) => s.y === t.y);
+    return { severity: "medium", category: "Layout", rule: "mobile.fixed-bars-leave-room",
+      title: `Fixed and pinned layers leave a clear band of ${t.px} CSS px, ${Math.round(t.share * 100)}% of the screen height, at ${widthOf(m)} CSS px (scroll offset ${t.y}).`,
+      where: list(m.layers.screens[at].over.map((o) => `${o.where} over ${o.top} to ${o.bottom} px${o.late ? ", shown only after scrolling" : ""}`), 4),
+      evidence: `layers.screens[${at}] at ${widthOf(m)} CSS px; screen file -s${String(at + 1).padStart(2, "0")}.png`,
+      fix: "Scroll the page and note what each layer hides on the way. Let a pinned picture scroll away, shrink the bars, and keep promotions that show on scroll out of the reading area or easy to close." };
+  }],
+  ["first-screen", (d) => {
+    const m = Object.values(d).filter((x) => x.fold?.h1?.state === "covered").sort((a, b) => widthOf(a) - widthOf(b))[0];
+    const h = m?.fold.h1;
+    return h && { severity: "medium", category: "Layout", rule: "mobile.fixed-bars-leave-room",
+      title: `On the first screen the main heading “${h.text}” is behind a fixed or pinned layer at ${widthOf(m)} CSS px.`,
+      where: `${h.where} under ${h.by}`, evidence: `fold.h1 at ${widthOf(m)} CSS px; the -fold.png file`,
+      fix: "Open the page without scrolling and check what the layer hides. Keep the heading clear of it, or show the layer only after the heading has scrolled past." };
+  }],
+  ["price-first-screen", (d) => {
+    // shortcut: buy wording in English, Japanese and Mongolian only; add a language when a site in it is audited.
+    const buys = /\b(add to (my |your )?(bag|cart|basket)|buy|order now|book now|purchase|checkout)\b|カート|購入|予約する|сагс|захиал|худалдан ав/i;
+    const m = Object.values(d).filter((x) => x.fold?.price && x.fold.price.state !== "shown" && x.fold.buttons?.some((b) => buys.test(b)))
+      .sort((a, b) => widthOf(a) - widthOf(b))[0];
+    const p = m?.fold.price;
+    return p && { severity: "medium", category: "Detail", rule: "detail.price-stands-out",
+      title: `The first screen shows “${m.fold.buttons.find((b) => buys.test(b))}” but not the price (${p.text}) at ${widthOf(m)} CSS px. The price ${p.state === "below" ? `starts at ${p.top} CSS px, below the ${m.meta.height} px screen` : `is behind ${p.by}`}.`,
+      where: p.where, evidence: `fold.price and fold.buttons at ${widthOf(m)} CSS px; the -fold.png file`,
+      fix: "Check that the first amount found is the item's price. Show it on the first screen beside the buy button, or keep the button out of view until the price has been seen." };
   }],
   ["slow-paint", (d) => {
     const m = Object.values(d).filter((x) => x.meta.lcpMs > 2500).sort((a, b) => b.meta.lcpMs - a.meta.lcpMs)[0];
     return m && { severity: "low", category: "Speed", rule: "performance.fast-first-view",
       title: `Largest Contentful Paint was ${(m.meta.lcpMs / 1000).toFixed(2)} s at ${widthOf(m)} CSS px in one lab load.`,
-      where: m.meta.url, evidence: "meta.lcpMs before scrolling", fix: "Repeat under documented conditions and check field data where available. Profile the LCP element before choosing an optimization." };
+      where: m.meta.url, evidence: `meta.lcpMs before scrolling${m.images?.oversized?.length ? `; ${n(m.images.oversized.length, "picture")} far larger than drawn (images.oversized)` : ""}`, fix: "Repeat under documented conditions and check field data where available. Profile the LCP element before choosing an optimization." };
   }],
   ["layout-shift", (d) => {
     const m = Object.values(d).filter((x) => x.meta.cls > 0.1).sort((a, b) => b.meta.cls - a.meta.cls)[0];
     return m && { severity: "low", category: "Speed", rule: "performance.fast-first-view",
       title: `Layout shift measured ${m.meta.cls} before scrolling at ${widthOf(m)} CSS px in one lab load.`,
-      where: m.meta.url, evidence: "meta.cls before scrolling", fix: "Record a performance trace to identify which element moved and what caused the shift." };
+      where: m.meta.url, evidence: `meta.cls before scrolling${m.images?.noSize ? `; ${m.images.noSize} of ${n(m.images.total, "picture")} reserve no space (images.noSize)` : ""}`, fix: "Record a performance trace to identify which element moved and what caused the shift." };
   }],
   ["console-errors", (d) => {
     const e = findWidest(d)?.meta.consoleErrors || [];
@@ -210,7 +285,7 @@ const CHECKS = [
   }],
   ["page-language", (d) => {
     const m = findWidest(d)?.meta;
-    return m && !m.lang && { severity: "medium", category: "Accessibility", rule: "wcag-3.1.1",
+    return m && !m.lang && { severity: "medium", category: "Accessibility", rule: "accessibility.page-language-declared",
       title: "the page does not say its language (no lang on <html>), so screen readers may read it with the wrong voice.",
       where: "html", evidence: "meta.lang", fix: 'Add lang="en" (or the page\'s language) to <html>.' };
   }],
@@ -263,7 +338,7 @@ export function renderReport(run) {
       const source = f.source ? `[${f.rule}](${f.source})` : f.rule;
       out.push(
         `${i + 1}. **${f.category}** · ${f.severity}${f.confidence ? ` · ${f.confidence}` : ""} · ${f.title}  \`${f.id}\``,
-        `   - Where · ${page ? `${page.url} · ` : ""}${f.where}`,
+        `   - Where · ${page && page.url !== f.where ? `${page.url} · ` : ""}${f.where}`,
         ...(f.steps ? [`   - Reproduce · ${f.steps}`] : []),
         `   - Evidence · ${[f.evidence, ...(f.shots || []).map((s) => `[${path.basename(s)}](${s})`)].filter(Boolean).join(" · ")}`,
         ...(f.impact ? [`   - Impact · ${f.impact}`] : []),
@@ -282,8 +357,8 @@ export function renderReport(run) {
   return out.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-export const NOT_TESTED = [
-  "Interaction states and complete journeys, including keyboard navigation, screen readers, form errors, and checkout.",
+export const notTested = (keyboardPass) => [
+  `Interaction states and complete journeys: ${keyboardPass ? "activating controls, widget keys, dialogs" : "keyboard operation"}, form errors, checkout and screen readers.${keyboardPass ? " The keyboard pass only presses Tab." : ""}`,
   "Contrast over images or other backgrounds that the collector cannot resolve. Check these in the rendered view.",
   "Real-user performance and responsiveness to input. Load measurements are individual lab samples.",
   "Usability with representative users and effects on conversion.",
@@ -319,11 +394,13 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const captureGaps = pages.flatMap((p) => p.captures.filter((c) => c.state !== "captured")
     .map((c) => `${p.url} at ${c.width} px · ${c.state === "missing" ? "capture missing" : `capture unavailable (${c.status ?? "unknown status"})`}.`));
   const skippedGaps = skipped.map(({ url, reason }) => `${url} · ${reason}.`);
+  const cutShort = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.layers?.complete === false)
+    .map(([w, m]) => `${p.url} at ${w} px · the screen files stop ${m.layers.screens.at(-1).y + m.meta.height} px down a ${m.meta.pageHeight} px page. The rest was measured but has no screen file.`));
   const run = {
     site, origin, date, widths, skipped, review,
     pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),
     findings: [...findings, ...kept], passed: review?.passed ?? [],
-    notTested: [...captureGaps, ...skippedGaps, ...(review?.notTested ?? NOT_TESTED)],
+    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 1) + "\n");
   fs.writeFileSync(path.join(dir, "report.md"), renderReport(run));

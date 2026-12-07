@@ -21,6 +21,10 @@ const worst = s.rules.filter((r) => r.wrong > 0).slice(0, 5);
 console.log(`\n## Fires wrongly most\n\n${worst.length ? worst.map((r) => `- ${r.key}: wrong ${r.wrong} of ${r.correct + r.wrong}`).join("\n") : "- none yet"}`);
 const notes = verdicts.filter((v) => v.verdict === "wrong" && v.note);
 if (notes.length) console.log(`\n## Why they were wrong\n\n${notes.map((v) => `- ${v.rule} (${v.run} ${v.id}): ${v.note}`).join("\n")}`);
+// Every run is listed, marked or not: precision means little while most of a run's findings are unreviewed.
 console.log("\n## Precision per run\n");
-console.log(table(["run", "correct", "wrong", "precision"], s.runs.map((r) => [r.key, r.correct, r.wrong, pct(r.precision)])));
+console.log(table(["run", "correct", "wrong", "unreviewed", "precision"], [...idsByRun].map(([run, ids]) => {
+  const r = s.runs.find((x) => x.key === run) ?? { correct: 0, wrong: 0, precision: NaN };
+  return [run, r.correct, r.wrong, ids.size - r.correct - r.wrong, pct(r.precision)];
+})));
 console.log(`\n## Missed (findings the audit should have had)\n\n${s.missed.length ? s.missed.map((m) => `- ${m.run}${m.rule ? ` [${m.rule}]` : ""}: ${m.note}`).join("\n") : "- none yet"}`);

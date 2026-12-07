@@ -11029,5 +11029,1606 @@
    "https://baymard.com/blog/ecommerce-ux-research-audit-guide",
    "https://baymard.com/blog/ux-research-methods"
   ]
+ },
+ {
+  "id": "own.accessibility.sign-in-without-memory-test",
+  "area": "accessibility",
+  "title": {
+   "en": "Let people sign in without a memory test or puzzle"
+  },
+  "rule": "Signing in never depends on remembering, retyping or working something out unless there is a way round it. Password and one-time-code fields accept paste and password managers, and a distorted-text, sum or puzzle test comes with another route that is not a test of memory or reasoning. Picking out pictures of everyday objects is allowed at this level.",
+  "detect": {
+   "from": "dom",
+   "how": "On the sign-in, password-reset and code-entry pages, without submitting: paste a string into the user name, password and one-time-code fields. Fail when a field refuses the paste, keeps only the first character of a pasted code, or a script stops the browser or a password manager from filling it. Fail when the form asks for chosen characters of a password (the 1st, 3rd and 5th) or shows a distorted-text, sum or puzzle test, and the page offers no other route such as signing in with the device itself or through another provider. A test that only asks to recognise objects in pictures passes. Sign-up forms are not judged here. Tests that appear only after failed attempts, and steps that need a real account, cannot be reached: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
+  ],
+  "wcag": "3.3.8 Accessible Authentication (Minimum), Level AA",
+  "quote": "A cognitive function test (such as remembering a password or solving a puzzle) is not required for any step in an authentication process unless that step provides at least one of the following:"
+ },
+ {
+  "id": "own.accessibility.no-keyboard-trap",
+  "area": "accessibility",
+  "title": {
+   "en": "Never trap keyboard focus inside a widget or pop-up"
+  },
+  "rule": "Wherever the keyboard can go, it can also leave: Tab, Shift+Tab, the arrow keys or Esc take focus out of every embedded map, media player, editor, date picker and third-party frame. A dialog may hold focus while it is open as long as the keyboard can close it. If leaving needs any other key, the page says which.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px, Tab into each embedded or custom component in turn: maps, video and audio players, carousels, text editors, date pickers, chat widgets, consent banners, iframes, open dialogs and menus. From inside, press Tab and Shift+Tab repeatedly, then the arrow keys, then Esc. Fail when focus cannot get back to the rest of the page, or for a dialog when no key and no focusable button closes it, and no visible instruction names another key. Components that appear only after sign-in or payment: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/no-keyboard-trap.html"
+  ],
+  "wcag": "2.1.2 No Keyboard Trap, Level A",
+  "quote": "If keyboard focus can be moved to a component of the page using a keyboard interface, then focus can be moved away from that component using only a keyboard interface"
+ },
+ {
+  "id": "own.accessibility.drag-has-tap-alternative",
+  "area": "accessibility",
+  "title": {
+   "en": "Give every drag, swipe or pinch a simple tap alternative"
+  },
+  "rule": "Anything worked by dragging, swiping or pinching (a slider, a sortable list, a map, a swipe-only gallery) can also be done with plain taps or clicks: arrow buttons, plus and minus buttons, a click on the track, a typed field or a menu. Keyboard support alone is not enough, because some people use only a pointer and cannot hold and move it.",
+  "detect": {
+   "from": "dom",
+   "how": "At 390px with touch and at 1280px with a mouse, find each control that reacts to dragging, swiping or a two-finger gesture: sliders, carousels, maps, sortable lists, drag-and-drop boards, crop and drawing tools. Try to get the same result with single taps or clicks only. Fail when the page offers no such way. Exempt: scrolling and other gestures the browser itself provides, an unmodified browser control such as a native range input, and movement that is essential, such as writing a signature. Controls behind sign-in: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html"
+  ],
+  "wcag": "2.5.7 Dragging Movements, Level AA; 2.5.1 Pointer Gestures, Level A",
+  "quote": "All functionality that uses a dragging movement for operation can be achieved by a single pointer without dragging, unless dragging is essential or the functionality is determined by the user agent and not modified by the author."
+ },
+ {
+  "id": "own.accessibility.time-limits-can-be-extended",
+  "area": "accessibility",
+  "title": {
+   "en": "Warn before a time limit ends and let visitors extend it"
+  },
+  "rule": "Where a session, a held basket or a form runs against a clock, the visitor can switch the limit off or lengthen it beforehand, or is warned before it ends and can extend it with one simple action, with at least 20 seconds to respond and at least ten extensions. Exempt are limits that belong to a real-time event such as an auction, limits that cannot be extended without spoiling the activity, and limits longer than 20 hours.",
+  "detect": {
+   "from": "dom",
+   "how": "Without signing in, look for time limits: a visible countdown on a basket, booking or checkout step, a notice that the session or reservation will expire, a meta refresh or timed redirect in the page source. Where a limit is short enough to watch, stay idle until it runs out. Fail when the page reloads, redirects or drops the entries with no warning, when the warning leaves under 20 seconds to respond, or when nothing lets the visitor extend or switch off the limit. Do not fail a limit that is essential (seats held while others wait, an auction) or longer than 20 hours. Rotating banners are not judged here. A limit that cannot be reached in the run or sits behind sign-in: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html"
+  ],
+  "wcag": "2.2.1 Timing Adjustable, Level A",
+  "quote": "warned before time expires and given at least 20 seconds to extend the time limit with a simple action (for example, \"press the space bar\"), and the user is allowed to extend the time limit at least ten times"
+ },
+ {
+  "id": "own.accessibility.no-rapid-flashing",
+  "area": "accessibility",
+  "title": {
+   "en": "Show nothing that flashes more than three times a second"
+  },
+  "rule": "No part of a page flashes more than three times in any one second: not a video, an animated picture, an advert or an effect. Rapid flashing can set off a seizure faster than the visitor can switch it off, so a stop button does not make it acceptable. Only flashes small or faint enough to stay under the criterion's thresholds are allowed.",
+  "detect": {
+   "from": "human",
+   "how": "Watch the first view of each page, every animated picture and advert, and the opening of each video at its largest size, with short clips left to loop. Fail when an area visibly flashes (light to dark and back, or to and from strong red) more than three times within one second. Where the flashing area is small or faint and may stay under the criterion's size and brightness thresholds, do not guess: run a flash-analysis tool on a screen recording, or report as not tested. Slower blinking is judged by own.accessibility.moving-content-can-be-paused."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html"
+  ],
+  "wcag": "2.3.1 Three Flashes or Below Threshold, Level A",
+  "quote": "Web pages do not contain anything that flashes more than three times in any one second period, or the flash is below the general flash and red flash thresholds."
+ },
+ {
+  "id": "own.accessibility.works-in-both-orientations",
+  "area": "accessibility",
+  "title": {
+   "en": "Let the page work both upright and sideways"
+  },
+  "rule": "The site works with the screen held upright or sideways and never tells visitors to turn their device; some people have a phone or tablet fixed in one position, for instance on a wheelchair. Only content that makes sense in one orientation alone, such as a piano keyboard or a bank cheque, may be locked.",
+  "detect": {
+   "from": "dom",
+   "how": "Load each page at 390x844 and again at 844x390 with a touch device profile. Fail when either view shows a message asking to rotate the device, when the content is drawn turned on its side (a style rule or script that locks the orientation), or when content or controls offered in one orientation cannot be reached in the other. A layout that merely rearranges itself for the new size passes."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/orientation.html"
+  ],
+  "wcag": "1.3.4 Orientation, Level AA",
+  "quote": "Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential."
+ },
+ {
+  "id": "own.accessibility.controls-and-icons-stand-out",
+  "area": "accessibility",
+  "title": {
+   "en": "Make field borders, icons and state marks stand out"
+  },
+  "rule": "The parts a visitor needs in order to spot a control or read its state contrast at least 3:1 with what lies next to them: the border of a text field, an icon without a label, the tick in a checkbox, the focus mark, the selected tab. So do the parts of a chart or icon needed to understand it. Disabled controls and controls left in the browser's default look are exempt.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px and 390px, in each theme, compute the contrast between: the border or fill of each text field, select, checkbox and radio button and the background around it; each icon that has no text label and its background; the tick, dot or slider thumb that shows a checked or chosen state and the control around it; the focus mark (Tab to each control) and the background it sits on; each line, bar or slice of a chart and its neighbours. Fail under 3:1, comparing unrounded values. Skip disabled controls, unstyled browser-default controls, logos, flags, photos, and the border of a button whose visible text already identifies it. A hover effect need not reach 3:1 as long as the control does not lose contrast."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+  ],
+  "wcag": "1.4.11 Non-text Contrast, Level AA",
+  "quote": "Unless the control is inactive, any visual information provided that is necessary for a user to identify that a control is present and how to operate it must have a minimum 3:1 contrast ratio with the adjacent colors."
+ },
+ {
+  "id": "own.accessibility.reflows-at-320px",
+  "area": "accessibility",
+  "title": {
+   "en": "Fit the page into a 320px-wide screen without sideways scrolling"
+  },
+  "rule": "At a width of 320 CSS pixels, which is what a 1280px window shows at 400% zoom, everything can be read and used by scrolling in one direction only. Parts that need two dimensions (a data table, a map, a diagram, a video, a toolbar that must stay in view) may scroll sideways, but the ordinary text around them still wraps.",
+  "detect": {
+   "from": "dom",
+   "how": "Set the viewport to 320px wide, or 1280px at 400% browser zoom. Load each page and open its menus, dialogs and forms. Fail when the page scrolls sideways because of ordinary content (text, forms, cards, navigation), when text or controls are cut off or overlap, or when content or a function present at 1280px is gone with no way to reach it. Pass a sideways scrollbar caused only by a data table, map, diagram or video, and sideways-scrolling rows whose single panels each fit in 320px. Content written in a vertical script is tested at a height of 256px instead."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+  ],
+  "wcag": "1.4.10 Reflow, Level AA",
+  "quote": "Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for: Vertical scrolling content at a width equivalent to 320 CSS pixels;"
+ },
+ {
+  "id": "own.accessibility.text-spacing-survives",
+  "area": "accessibility",
+  "title": {
+   "en": "Let readers widen text spacing without losing content"
+  },
+  "rule": "Some readers override a site's spacing to make text easier to read. When line height, paragraph spacing, letter spacing and word spacing are increased, the text still fits: nothing is cut off, overlaps or disappears, and every control still works.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px and 390px, add one style rule that sets, with !important, line-height 1.5, letter-spacing 0.12em and word-spacing 0.16em on every element and a bottom margin of 2em on paragraphs. Change nothing else. Fail when text is clipped by its box, overlaps other text or controls, or a control can no longer be used. Text cut to an ellipsis passes only if the full text can still be revealed or is on the linked page. Words inside pictures or canvas and captions burned into a video are exempt, and a property the page's language does not use in writing (Japanese has no paragraph spacing) is left out."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html"
+  ],
+  "wcag": "1.4.12 Text Spacing, Level AA",
+  "quote": "Line height (line spacing) to at least 1.5 times the font size; Spacing following paragraphs to at least 2 times the font size; Letter spacing (tracking) to at least 0.12 times the font size;"
+ },
+ {
+  "id": "own.accessibility.hover-content-stays-and-closes",
+  "area": "accessibility",
+  "title": {
+   "en": "Make tooltips and hover menus stay open and easy to close"
+  },
+  "rule": "Content that appears when a control is hovered or focused, such as a custom tooltip, a sub-menu or a preview card, can be closed without moving the pointer or the focus (usually with Esc), stays open while the pointer moves onto it, and does not vanish by itself while it still applies.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px, hover over and then Tab to each control that reveals extra content. For each one: press Esc without moving the pointer, and fail if the content stays and covers other content; move the pointer from the trigger onto the new content, and fail if it closes on the way; keep the pointer or focus still for several seconds, and fail if the content disappears by itself. Exempt from the Esc test: content that only reports an input error, or that covers nothing but empty space. Not judged here: browser tooltips from the title attribute, and dialogs that take focus."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html"
+  ],
+  "wcag": "1.4.13 Content on Hover or Focus, Level AA",
+  "quote": "A mechanism is available to dismiss the additional content without moving pointer hover or keyboard focus, unless the additional content communicates an input error or does not obscure or replace other content;"
+ },
+ {
+  "id": "own.accessibility.moving-content-can-be-paused",
+  "area": "accessibility",
+  "title": {
+   "en": "Let visitors pause anything that moves or plays by itself"
+  },
+  "rule": "Anything that starts moving, blinking or scrolling by itself beside other content and goes on for more than five seconds (a rotating banner, a background video, a news ticker, an animated illustration) has a control to pause, stop or hide it. Content that keeps updating by itself, such as a live feed, has one however short it runs, or a setting for how often it updates. Sound that starts by itself and lasts more than 3 seconds can be paused, stopped or turned down on the page itself.",
+  "detect": {
+   "from": "dom",
+   "how": "Load each page at 1280px and 390px and leave it untouched. List what moves, blinks, scrolls or updates by itself: autoplaying video and audio, animations, tickers, rotating banners, animated pictures, live feeds. For each moving item still running after five seconds, and for each self-updating item whatever its length, look for a pause, stop or hide control (for updates a frequency setting also does) that works by click and by keyboard and leaves the rest of the page usable; a pause that holds only while focus stays on the item does not count. Fail when there is none. For sound that plays by itself for more than 3 seconds, fail when the page has no pause, stop or volume control of its own. Exempt: a loading indicator shown while nothing else can be done, and movement that is essential to the activity."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html"
+  ],
+  "wcag": "2.2.2 Pause, Stop, Hide, Level A; 1.4.2 Audio Control, Level A",
+  "quote": "For any moving, blinking or scrolling information that (1) starts automatically, (2) lasts more than five seconds, and (3) is presented in parallel with other content, there is a mechanism for the user to pause, stop, or hide it"
+ },
+ {
+  "id": "own.accessibility.status-messages-announced",
+  "area": "accessibility",
+  "title": {
+   "en": "Announce on-page messages such as “added to basket” to screen readers"
+  },
+  "rule": "A short message that appears without a page change and reports a result, a wait, progress or an error (“added to basket”, “18 results”, “searching…”, “no results”) is marked up so that screen readers announce it without focus having to move to it.",
+  "detect": {
+   "from": "dom",
+   "how": "Trigger such messages with actions that send no personal data: add an item to the basket, apply a filter, run a search, change a quantity, start a loading state. For each message that appears while focus stays where it was, inspect it and its ancestors. Pass when one of them carries role=\"status\", role=\"alert\", role=\"log\" or an aria-live value. Fail when the message is plain inserted text with none of these. Not judged here: a message that takes focus or opens as a dialog, a full page reload, and the new content itself, such as the list of results. Messages that need a real order or sign-in: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+  ],
+  "wcag": "4.1.3 Status Messages, Level AA",
+  "quote": "In content implemented using markup languages, status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus."
+ },
+ {
+  "id": "own.accessibility.no-surprise-on-focus-or-input",
+  "area": "accessibility",
+  "title": {
+   "en": "Do not move visitors elsewhere when they focus or fill a field"
+  },
+  "rule": "Putting focus on a control never by itself opens a new window, sends a form, loads another page or throws focus somewhere else. Picking an option, ticking a box or typing does not do so either, unless the page said beforehand that it would. Content that updates in place, such as a filtered list or a new total, is fine.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px, Tab through every control without activating anything. Fail when focus alone opens a dialog or new window, submits a form, loads another page or moves focus elsewhere. Then change each select, radio button, checkbox and text field in forms, filters and language or country switches, by keyboard and by pointer, using made-up values and pressing no submit button. Fail when the change alone loads a different page, opens a new window, submits the form or moves focus, and no text before the control said it would. A list, price or section that updates in place while focus stays put passes. Controls whose change would place an order or send personal data: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/on-input.html"
+  ],
+  "wcag": "3.2.1 On Focus, Level A; 3.2.2 On Input, Level A",
+  "quote": "Changing the setting of any user interface component does not automatically cause a change of context unless the user has been advised of the behavior before using the component."
+ },
+ {
+  "id": "own.accessibility.no-asking-twice",
+  "area": "accessibility",
+  "title": {
+   "en": "Do not ask for the same information twice in one process"
+  },
+  "rule": "Within one process, such as a checkout or a booking, anything the visitor has already entered is filled in for them or can be picked or copied on the same page, for instance with a box to use the delivery address for billing. The browser's own autofill does not count; the site has to supply it. Asking again is allowed when repeating is the point of the task, for security such as confirming a new password, or when the earlier entry is no longer valid.",
+  "detect": {
+   "from": "dom",
+   "how": "Without submitting anything, inspect each form page that can be reached. List the fields that ask again for something requested earlier in the same process: billing details after delivery details, a name, e-mail address or phone number asked a second time. Fail when such a field is empty and the page gives no way to reuse the earlier value: no pre-filled value, no “same as” box, no list to pick from, and the earlier value not shown on the same page where it can be copied (a repeat field that blocks paste fails). Do not fail a repeated new-password field. Steps that open only after a submission or payment: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html"
+  ],
+  "wcag": "3.3.7 Redundant Entry, Level A",
+  "quote": "Information previously entered by or provided to the user that is required to be entered again in the same process is either: auto-populated, or available for the user to select."
+ },
+ {
+  "id": "own.accessibility.fields-declare-their-purpose",
+  "area": "accessibility",
+  "title": {
+   "en": "Mark personal-detail fields so browsers can fill them in"
+  },
+  "rule": "Each field that asks for the visitor's own details (name, e-mail, phone, address, birthday, user name) states in the markup what it collects, so the browser can fill it in and assistive tools can show a familiar icon beside it. Fields about someone else, such as a gift recipient, need not.",
+  "detect": {
+   "from": "dom",
+   "how": "For every input, select and textarea that collects information about the visitor themselves, read the autocomplete attribute. Fail when it is missing, holds only on or off, or holds a value that does not fit the field (autocomplete=\"name\" on a phone field). The value is the matching token of the HTML autofill list: name, given-name, family-name, tel, bday, username and so on, with billing or shipping in front where a form has both addresses. Skip fields about another person and fields that are not personal details (search, quantity, message). Forms behind sign-in: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html"
+  ],
+  "wcag": "1.3.5 Identify Input Purpose, Level AA",
+  "quote": "The purpose of each input field collecting information about the user can be programmatically determined when:"
+ },
+ {
+  "id": "own.accessibility.tables-and-lists-marked-up",
+  "area": "accessibility",
+  "title": {
+   "en": "Build tables and lists as real tables and lists"
+  },
+  "rule": "Structure the eye picks up from the layout is also in the markup: a grid of data is a real table whose header cells are marked as headers, and a run of bullet points or numbered steps is a real list. Otherwise a screen reader delivers a flat stream of words, with no way to tell which figure belongs to which row and column.",
+  "detect": {
+   "from": "dom",
+   "how": "On each page find content laid out in rows and columns (size charts, price and plan tables, opening hours, order summaries, comparison grids) and content shown as bullets, numbered steps or term-and-value pairs. Fail a data grid built from div or span elements with no table roles, and a table element whose header row or column has no th cells. Fail bullets or numbered steps made of separate paragraphs or line breaks with typed dashes, dots or numbers instead of ul, ol or dl. A table used only for layout is not judged here. Headings and page regions are judged by baymard.accessibility.page-titles-and-heading-order."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+  ],
+  "wcag": "1.3.1 Info and Relationships, Level A",
+  "quote": "Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text."
+ },
+ {
+  "id": "own.accessibility.meaning-not-by-colour-alone",
+  "area": "accessibility",
+  "title": {
+   "en": "Do not let colour alone carry a meaning"
+  },
+  "rule": "Wherever colour tells visitors something (a status dot or badge, the series in a chart, a figure shown in green or red), a second visible cue says the same: a word, an icon, a shape, a pattern. A clear difference in lightness between the two colours, 3:1 or more, also counts, unless the visitor has to recognise the colour itself, as with green for valid and red for invalid.",
+  "detect": {
+   "from": "human",
+   "how": "At 1280px and 390px, list the places where elements differ only in colour and the difference means something: status badges and dots, chart lines, bars, slices and legend keys, figures coloured for a rise or fall, colour-coded categories. View the page in greyscale (filter: grayscale(1) on the root element). Fail when the elements can no longer be told apart and no text, icon, shape or pattern separates them. Where the only cue is two colours, compute their contrast: pass at 3:1 or more if seeing a difference is enough, fail if the visitor must know which colour it is. Judged by other rules: links in text (baymard.navigation.links-look-like-links), form errors (baymard.accessibility.errors-not-shown-by-colour-alone), notices (baymard.accessibility.notice-not-colour-only), chosen options (baymard.detail.option-states-clear), required marks (baymard.forms.mark-required-and-optional) and availability (baymard.checkout-inquiry.available-dates-visible, baymard.list.mark-unavailable-on-list-items)."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html"
+  ],
+  "wcag": "1.4.1 Use of Color, Level A",
+  "quote": "Color is not used as the only visual means of conveying information, indicating an action, prompting a response, or distinguishing a visual element."
+ },
+ {
+  "id": "own.accessibility.videos-have-captions",
+  "area": "accessibility",
+  "title": {
+   "en": "Give videos captions and audio recordings a written version"
+  },
+  "rule": "Every recorded video with speech or meaningful sound has captions that carry the dialogue, who is speaking and the sounds that matter. A recording that is sound only, such as a podcast, has a transcript, and a silent video that shows information has a text or spoken version of what it shows. A clip that only repeats text already on the page, and is labelled as such, needs none.",
+  "detect": {
+   "from": "human",
+   "how": "List every video and audio player on the pages audited, embedded ones included. For a video with sound, look for a caption track (a track element of kind captions or subtitles, or a captions button in the player) or captions shown in the picture, switch them on and play a short stretch. Fail when a video with speech has none. For a sound-only recording, fail when no transcript is on the page or linked beside the player. For a silent video that conveys information, fail when it has neither a text version nor a spoken track. Skip a clip that is labelled as an alternative to text on the same page. If it cannot be told whether the sound carries speech, report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html"
+  ],
+  "wcag": "1.2.2 Captions (Prerecorded), Level A; 1.2.1 Audio-only and Video-only (Prerecorded), Level A",
+  "quote": "Captions are provided for all prerecorded audio content in synchronized media, except when the media is a media alternative for text and is clearly labeled as such."
+ },
+ {
+  "id": "own.accessibility.page-language-declared",
+  "area": "accessibility",
+  "title": {
+   "en": "Declare the language of the page and of foreign passages"
+  },
+  "rule": "The page states its main language in the markup, and a passage in another language states its own, so screen readers switch to the right pronunciation. Names, technical terms and borrowed words that have become part of the surrounding language need no mark.",
+  "detect": {
+   "from": "dom",
+   "how": "Read the lang attribute of the html element. Fail when it is missing, empty, not a valid language code, or names a language other than the one most of the visible text is written in. Then find sentences, blocks and language-switch links written in a different language from the page, and fail each one that has no lang attribute of its own, on the element or an ancestor below html. Skip proper names, technical terms and single borrowed words. Check every language version of the site, because a translated page often keeps the code of the original."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html"
+  ],
+  "wcag": "3.1.1 Language of Page, Level A; 3.1.2 Language of Parts, Level AA",
+  "quote": "The default human language of each web page can be programmatically determined."
+ },
+ {
+  "id": "own.accessibility.skip-repeated-blocks",
+  "area": "accessibility",
+  "title": {
+   "en": "Offer a way to skip the header and menu on every page"
+  },
+  "rule": "Keyboard and screen-reader users can get past the header, the menu and other blocks repeated on every page without stepping through each link. Either a “skip to content” link is the first thing Tab reaches, or the page's regions (header, navigation, main content, footer) or its section headings are marked up so that assistive software can jump between them.",
+  "detect": {
+   "from": "dom",
+   "how": "Load each page type at 1280px and press Tab once. Pass when the first focused element is a link that becomes visible, its target exists, and after activating it the next Tab lands inside the main content rather than back in the menu. Otherwise pass when the main content sits in a main element or role=\"main\" with the repeated blocks outside it in header, nav and footer regions, or when a heading marks the start of the main content. Fail when none of these is present, or when a skip link is the only mechanism and its target is missing or focus stays in the header."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html"
+  ],
+  "wcag": "2.4.1 Bypass Blocks, Level A",
+  "quote": "A mechanism is available to bypass blocks of content that are repeated on multiple web pages."
+ },
+ {
+  "id": "own.accessibility.help-in-same-place",
+  "area": "accessibility",
+  "title": {
+   "en": "Keep help and contact links in the same place on every page"
+  },
+  "rule": "Where a site offers help on several pages (a phone number or e-mail address, a contact form or chat, an FAQ or support link, a chatbot), it sits in the same position relative to the rest of the page on each of them. Nothing here demands that help exists, only that people need not hunt for it afresh on every page.",
+  "detect": {
+   "from": "dom",
+   "how": "At one viewport at a time (1280px, then 390px), open at least three pages of different types and list the help items repeated on them: contact details, a contact form or chat, an FAQ or support link, a chatbot. For each, note which repeated blocks come before and after it in page order, for example after the menu and before the footer links. Fail when that order differs between pages. A page that lacks the item does not fail, and a different position at another viewport width is allowed. Pages behind sign-in: report as not tested."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html"
+  ],
+  "wcag": "3.2.6 Consistent Help, Level A",
+  "quote": "Regardless of which approach is used, the mechanism must be located in the same relative order on each page within the set of pages."
+ },
+ {
+  "id": "own.accessibility.respects-reduced-motion",
+  "area": "accessibility",
+  "title": {
+   "en": "Tone down motion for visitors who ask for less"
+  },
+  "rule": "When a visitor has switched on the reduce-motion setting of their device, the site drops movement that is there only for effect: parallax, parts that slide or grow into place while scrolling, animated page changes. This goes beyond AA: the criterion behind it, 2.3.3, is Level AAA, so a miss is a refinement to suggest, not a conformance failure.",
+  "detect": {
+   "from": "dom",
+   "how": "Emulate prefers-reduced-motion: reduce, reload at 1280px and 390px, then scroll the page and open menus, dialogs and galleries. Fail when parts still slide, grow, shrink or drift in response to scrolling or clicking and the movement is not needed to understand or operate the page. A change of colour or opacity that moves nothing is not motion. Also pass when the site has its own switch that turns such movement off. Movement that starts by itself is judged by own.accessibility.moving-content-can-be-paused."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
+  ],
+  "wcag": "2.3.3 Animation from Interactions, Level AAA (not required for A or AA)",
+  "quote": "Motion animation triggered by interaction can be disabled, unless the animation is essential to the functionality or the information being conveyed."
+ },
+ {
+  "id": "own.app.progress-for-long-waits",
+  "area": "app",
+  "title": {
+   "en": "Show progress and a stop control for waits over ten seconds"
+  },
+  "rule": "A wait of more than about 1 second shows that the system is working. A wait of more than about 10 seconds shows how far it has got (a percentage, a step count or the items done) and offers a way to stop it; a looping spinner alone does not carry a long wait.",
+  "detect": {
+   "from": "dom",
+   "how": "Open the views that load or compute the most (reports, dashboards, long lists, search, export previews) and time each wait from the click to the finished content. Fail if a wait over 1 second shows no busy sign. Fail if a wait over 10 seconds shows only a looping spinner or placeholder with no percentage, step count or time estimate, or offers no cancel or stop control. Do not start imports, exports or other jobs that change data. If no wait over 10 seconds can be reached read-only, report that part as 'not tested'. The 1-second sign after a form's main button is checked by checkout-inquiry.feedback-after-main-button."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/response-times-3-important-limits/",
+   "https://www.nngroup.com/articles/progress-indicators/"
+  ],
+  "quote": "Anything slower than 10 seconds needs a percent-done indicator as well as a clearly signposted way for the user to interrupt the operation."
+ },
+ {
+  "id": "own.app.page-load-shows-content-outline",
+  "area": "app",
+  "title": {
+   "en": "Show the page's outline while it loads, not a blank screen"
+  },
+  "rule": "While a whole view takes between about 1 and 10 seconds to load, the content area shows a placeholder in the shape of the coming content (a skeleton), so the screen is never blank or reduced to a bare header and footer. A spinner suits a single panel that is loading, and a load under 1 second needs neither.",
+  "detect": {
+   "from": "dom",
+   "how": "Slow the network down (throttling only delays requests), reload each main view and take a screenshot 1 second after navigation starts. Fail if the load takes more than 1 second and the content area is blank or shows only the header, footer and background. Report a lone spinner in an otherwise empty full page as a lead, not a failure. A spinner inside one card or panel passes. Without throttling, note any placeholder that flashes for a load finishing in under 1 second as a lead."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/skeleton-screens/",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/loading",
+   "https://developer.apple.com/design/human-interface-guidelines/loading"
+  ],
+  "quote": "A frame display is not recommended because, if users are forced to wait for too long, they will assume the page isn’t working because the screen is mostly blank."
+ },
+ {
+  "id": "own.app.empty-view-explains-and-starts",
+  "area": "app",
+  "title": {
+   "en": "Say what belongs in an empty view and offer the first step"
+  },
+  "rule": "A list, panel or dashboard with nothing in it yet says what will appear there and gives a button or link that starts adding it. A blank area or a lone 'No data' leaves people unsure whether the app is still loading, has failed or is simply unused.",
+  "detect": {
+   "from": "dom",
+   "how": "Open views that hold no content yet: a new or demo account, an empty list, favourites, notifications, a dashboard panel without data. Fail if the area is blank, or shows only a short 'No data' or 'No records' line with neither a sentence saying what would appear there nor a button or link that starts creating or adding it. Exception: where the person has no right to add content, the explanation alone passes. If every reachable view has content, report 'not tested'. An empty result after filtering belongs to list.empty-filter-result-has-way-back."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/empty-state-interface-design/",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/empty-states"
+  ],
+  "quote": "Tell the user what could be displayed, and how to populate the area with that content."
+ },
+ {
+  "id": "own.app.saved-state-is-shown",
+  "area": "app",
+  "title": {
+   "en": "Show that a change was saved, including automatic saves"
+  },
+  "rule": "After a save, a submit or another change, a visible message near the action confirms the result. Where changes save by themselves, the view says so, for example with 'Saved' beside the field, so nobody hunts for a Save button or wonders whether the change took effect.",
+  "detect": {
+   "from": "dom",
+   "how": "Read-only part: open each editing view (settings, profile, record forms). Fail if it has no save or submit control and also no visible text or indicator saying that changes are saved automatically. Do not save or submit anything yourself. If a save does happen during the audit (demo or sandbox data), fail when no visible confirmation follows at or near the control that was used, or when the only confirmation is a message that closes by itself; otherwise report the confirmation part as 'not tested'."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/efficiency-vs-expectations/",
+   "https://www.nngroup.com/articles/visibility-system-status/",
+   "https://design-system.service.gov.uk/components/notification-banner/",
+   "https://m3.material.io/components/snackbar/guidelines"
+  ],
+  "quote": "In order to preserve the user’s sense of control and understanding of the system status, visual feedback communicating that a new setting has been saved must be added to the interface."
+ },
+ {
+  "id": "own.app.failed-load-explains-and-retries",
+  "area": "app",
+  "title": {
+   "en": "When data fails to load, say so and offer a retry"
+  },
+  "rule": "When part of a screen cannot load its data, the loading sign goes away and a message in that place says what went wrong and offers a button to try again.",
+  "detect": {
+   "from": "dom",
+   "how": "Block one read-only data request of a list, table or dashboard panel (intercept a GET call; never block or replay a request that writes) and reload the view. Fail if the spinner or placeholder stays with no message, if the area is left blank, or if a message appears without a retry control. Then unblock the request and press the retry control: fail if the content still does not load. If the view's read requests cannot be told apart from writes, report 'not tested'. Whole error pages and failed form submissions are checked by errors.error-page-offers-way-forward, failing third-party add-ons by performance.works-when-extras-fail."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://web.dev/articles/fetch-api-error-handling",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/empty-states",
+   "https://www.nngroup.com/articles/empty-state-interface-design/"
+  ],
+  "quote": "Based on the available options, present a \"Try again\" button to the user."
+ },
+ {
+  "id": "own.app.delete-confirmation-names-item",
+  "area": "app",
+  "title": {
+   "en": "Make a delete confirmation name the item and the consequence"
+  },
+  "rule": "A confirmation before an action that cannot be undone names the exact item (or how many items), says what will be lost, and labels its buttons with the outcomes, such as 'Delete file' and 'Keep file', instead of Yes and No. Routine actions get no confirmation, and actions that are easy to reverse get an undo instead.",
+  "detect": {
+   "from": "dom",
+   "how": "Only on sample or sandbox items already present in the session the audit was given (demo data; never create an item for the test): press the delete or remove control, read the dialog, then cancel; never confirm. Fail if the text only asks 'Are you sure?' without the item's name or count, if it does not say what is lost or that it cannot be undone, if the buttons read Yes/No or OK/Cancel, or if the destructive button is the default (focused when the dialog opens). Where no safe item exists, or it is unknown whether the control deletes at once, do not press it and report 'not tested'. Whether an undo or a confirmation exists at all is checked by mobile.undo-or-confirm-risky-actions."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.nngroup.com/articles/confirmation-dialog/",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/common-actions",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/dialogs"
+  ],
+  "quote": "A confirmation dialog must restate the user’s request and explain what the computer is about to do, with specific information that allows users to understand the effects of their action."
+ },
+ {
+  "id": "own.app.blocking-dialog-only-when-needed",
+  "area": "app",
+  "title": {
+   "en": "Block the screen only for warnings and steps the task needs"
+  },
+  "rule": "A dialog that blocks the rest of the screen is kept for warnings about lost work or irreversible actions and for input the current task cannot continue without. Surveys, announcements and other content unrelated to what the person is doing do not interrupt in a blocking dialog, and Escape closes any dialog.",
+  "detect": {
+   "from": "human",
+   "how": "List every blocking dialog met while walking the main tasks, with what opened it. Fail a dialog whose content is unrelated to the task in progress (a survey, a rating request, a feature announcement, an upsell), and one that opens with no action by the person unless it warns of an error or of work about to be lost. Fail a dialog that asks for a decision which needs information visible only on the page behind it. Press Escape in each (it cancels, it does not confirm) and fail if the dialog stays open. Dialogs on first page load are checked by home.no-popup-on-load; focus moving into the dialog and back by accessibility.controls-built-as-what-they-are and accessibility.keyboard-works-with-visible-focus."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/modal-nonmodal-dialog/",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/dialogs",
+   "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+  ],
+  "quote": "Do not use modal dialogs for nonessential information that is not related to the current user flow."
+ },
+ {
+  "id": "own.app.self-closing-message-not-for-errors",
+  "area": "app",
+  "title": {
+   "en": "Keep errors and required actions out of messages that close themselves"
+  },
+  "rule": "A message that disappears by itself (a toast) carries only minor confirmations whose content can also be seen elsewhere. Errors, warnings and anything the person must act on stay until dismissed, and each message is announced to screen readers without taking keyboard focus.",
+  "detect": {
+   "from": "dom",
+   "how": "Trigger a passing message with a harmless action such as a copy-link button, and watch for any that appear during the audit; record how long each stays on screen. Fail if an error or warning message closes by itself, if a message that closes by itself is the only place where its information or its action appears, if its container has no role=status, role=alert or aria-live, or if keyboard focus jumps to a message that holds no control. If no such message can be triggered read-only, report 'not tested'."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://atlassian.design/components/flag/usage",
+   "https://www.w3.org/WAI/ARIA/apg/patterns/alert/",
+   "https://www.carbondesignsystem.com/building-blocks/core/components/notification/guidelines",
+   "https://m3.material.io/components/snackbar/guidelines",
+   "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+  ],
+  "quote": "Never use auto dismiss flags for any critical warning or error messages, or anything else where it's important that people don't miss the message."
+ },
+ {
+  "id": "own.app.unavailable-button-says-why",
+  "area": "app",
+  "title": {
+   "en": "Say why a button is unavailable, or keep it enabled"
+  },
+  "rule": "A greyed-out button gives no reason and often cannot be reached by keyboard, so the main action stays enabled and explains what is missing when pressed. Where a control has to be disabled, visible text next to it says what will enable it; a tooltip does not count.",
+  "detect": {
+   "from": "dom",
+   "how": "On each form, dialog and toolbar in its first state, list the visible controls with the disabled attribute or aria-disabled=true. Fail each main action (save, continue, submit, create) that is disabled while no visible text nearby states what is needed to enable it. Exceptions: controls whose condition is plain from the same component, such as Previous on the first page of a pager, or bulk actions while no row is selected."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://atlassian.design/components/button/usage",
+   "https://design-system.service.gov.uk/components/button/",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/disabled-states"
+  ],
+  "quote": "Disabled buttons don’t explain why the button isn’t usable."
+ },
+ {
+  "id": "own.app.table-numbers-header-sort",
+  "area": "app",
+  "title": {
+   "en": "Right-align numbers, keep headers in view and mark the sorted column"
+  },
+  "rule": "In a data table, numbers that people compare are right-aligned so the digits line up, the header row stays visible while a long table scrolls, and the column the table is sorted by shows its direction both on screen and in code (aria-sort).",
+  "detect": {
+   "from": "dom",
+   "how": "For each data table at 1280px: read the computed text-align of the cells in columns of amounts, counts or measures and fail if they are not right-aligned; identifiers such as order numbers, phone numbers and dates are exempt. If the table is taller than the viewport, scroll to its middle and fail if the header row is no longer visible. Click a sortable column header (sorting only changes the view) and fail if no arrow or other mark shows the sorted column and its direction, or if that header cell has no aria-sort attribute."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://design-system.service.gov.uk/components/table/",
+   "https://www.nngroup.com/articles/data-tables/",
+   "https://www.w3.org/WAI/ARIA/apg/patterns/table/examples/sortable-table/",
+   "https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines"
+  ],
+  "quote": "When comparing columns of numbers, align the numbers to the right in table cells."
+ },
+ {
+  "id": "own.app.row-and-bulk-actions-in-view",
+  "area": "app",
+  "title": {
+   "en": "Show row actions without hover and bulk actions once rows are selected"
+  },
+  "rule": "Each row of a table or list shows its actions, or one menu button for them, without the pointer having to rest on the row. Where people apply one action to many rows, rows can be selected with checkboxes, including a select-all, and the actions for the selection then appear above or below the table.",
+  "detect": {
+   "from": "dom",
+   "how": "With the pointer away from the table, fail if rows have actions that appear only on hover and show no action or menu button otherwise; Tab into a row and fail if its actions cannot be reached by keyboard. If rows have checkboxes, tick two of them (selecting changes nothing), fail if no action buttons or menu for the selection appear above or below the table or if there is no select-all checkbox, then untick them; press no action. A long list with a repeatable row action and no way to select several rows is reported as a lead for a human, not a failure."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/data-tables/",
+   "https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines"
+  ],
+  "quote": "Batch actions usually involve a mechanism for selecting records (e.g., a checkbox for each record) and then a series of action buttons or menus above or below the table."
+ },
+ {
+  "id": "own.app.unsaved-changes-not-lost-silently",
+  "area": "app",
+  "title": {
+   "en": "Ask before closing a view throws away unsaved changes"
+  },
+  "rule": "Closing, cancelling or leaving a form, dialog or editor that holds unsaved changes never discards them silently: the app either keeps them as a draft or asks whether to save, discard or carry on editing.",
+  "detect": {
+   "from": "dom",
+   "how": "Only in forms with an explicit Save button (skip auto-saving forms, where typing already changes stored data; if no form with a Save button can be reached, report 'not tested'): type a few characters into one field without saving, then in turn press the close X, Cancel, Escape and an in-app navigation link. Pass if a prompt offers to keep editing, save or discard, or if the typed text is still there on return. Fail if the view closes and the text is gone with no prompt. Always finish by discarding. The browser's own 'Leave site?' prompt on reload or tab close counts as a prompt."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.nngroup.com/articles/cancel-vs-close/",
+   "https://www.carbondesignsystem.com/building-blocks/core/patterns/common-actions",
+   "https://shopify.dev/docs/apps/launch/built-for-shopify/requirements"
+  ],
+  "quote": "To avoid losing users’ work, systems need to determine the user’s intent — cancel or close — and provide clear options."
+ },
+ {
+  "id": "own.app.no-forced-tour",
+  "area": "app",
+  "title": {
+   "en": "Let new users start working; keep tours short and skippable"
+  },
+  "rule": "First use leads straight into the product. A tour, walkthrough or set of setup questions is brief, can be skipped from its first step and can be found again later; help shown in context at the moment of need replaces long tutorials up front.",
+  "detect": {
+   "from": "dom",
+   "how": "In a fresh browser profile open the app's first-run state through a demo, trial or sample workspace that needs no sign-in; if there is none, report 'not tested'. Fail if a tour, carousel or setup wizard of several steps opens by itself and its first step has no visible Skip or Close control, or if the interface behind it cannot be used until every step has been viewed. Report the number of steps. After skipping, fail if no help or menu entry reopens the tour. Setup the product cannot work without, such as choosing a workspace, is exempt."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/mobile-app-onboarding/",
+   "https://www.nngroup.com/articles/onboarding-tutorials/",
+   "https://developer.apple.com/design/human-interface-guidelines/onboarding"
+  ],
+  "quote": "No matter the form, instructional onboarding should be brief, optional, and should only highlight the minimum that users need to know to use the app."
+ },
+ {
+  "id": "own.app.session-timeout-warns-and-keeps-work",
+  "area": "app",
+  "title": {
+   "en": "Warn before a session times out and keep the work"
+  },
+  "rule": "Before signing someone out for inactivity the app warns them and gives at least 20 seconds to extend the session with one simple action. If the session does end, signing in again brings back the same screen with everything entered so far.",
+  "detect": {
+   "from": "spec",
+   "how": "Do not sign in and do not wait out a session on purpose. Read the help pages, the sign-in page and any notice on screen for a stated time limit and for what happens to unsaved work when it runs out. If a timeout warning appears during the audit, fail if it leaves less than 20 seconds to respond or has no control to stay signed in. If the session ends during the audit, fail if no warning came first. Whether entered data survives signing in again cannot be checked read-only: report that part as 'not tested'. Landing on the right page after sign-in is checked by account.return-to-place-after-sign-in."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "high",
+  "sources": [
+   "https://www.w3.org/WAI/WCAG22/Understanding/re-authenticating.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/timeouts.html"
+  ],
+  "quote": "When an authenticated session expires, the user can continue the activity without loss of data after re-authenticating."
+ },
+ {
+  "id": "own.app.view-state-in-address",
+  "area": "app",
+  "title": {
+   "en": "Keep filters, search, sorting, tab and page in the address"
+  },
+  "rule": "The address in the browser reflects the view on screen: the applied filters, search words, sort order, open tab and page number. Reloading, bookmarking or sending the link then shows the same view instead of the default one.",
+  "detect": {
+   "from": "dom",
+   "how": "On a list, table or dashboard, apply a filter, a sort order and a search, switch a tab and go to page 2 (all read-only). After each step read location.href and open that address in a new tab of the same session. Fail if the new tab shows a different view, with the filter, sort order, search words, tab or page lost. Exempt: passing states such as open menus, hover and unsaved form input. What the Back button does is checked by list.back-undoes-filter-sort."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.w3.org/2001/tag/doc/IdentifyingApplicationState"
+  ],
+  "quote": "Applications should be designed so that as the state of the resource and the display changes, sharable, reproducible states can be identified by URIs."
+ },
+ {
+  "id": "own.app.main-button-same-position",
+  "area": "app",
+  "title": {
+   "en": "Keep the main button in the same place across dialogs and forms"
+  },
+  "rule": "Within one product the confirming button always sits on the same side of the cancelling one, and button rows are aligned the same way in the same kind of container. Which side is chosen matters less than never switching it.",
+  "detect": {
+   "from": "dom",
+   "how": "Open every dialog and every page form that has both a confirming button (save, create, apply, delete) and a cancelling one. For each, record from the bounding boxes which of the two is further left and whether the button row is aligned to the left or the right edge of its container. Compare dialogs with dialogs and page forms with page forms: fail if the order or the alignment differs within one group. If fewer than two dialogs and fewer than two page forms can be reached, report 'not tested'. A documented design-system rule that sets different placements for dialogs and for full pages is not a failure."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/ok-cancel-or-cancel-ok/",
+   "https://www.nngroup.com/articles/consistency-and-standards/"
+  ],
+  "quote": "Applying consistent design that follows user expectations saves people much more time (and many more mistakes) than doing something that might be a tiny bit more optimal for your application but introduces an inconsistency."
+ },
+ {
+  "id": "own.app.shortcuts-shown-beside-commands",
+  "area": "app",
+  "title": {
+   "en": "Show keyboard shortcuts beside the commands they trigger"
+  },
+  "rule": "If the app has keyboard shortcuts, each one is shown next to its command in the menu, tooltip or button, or in a shortcut list that opens from the interface. Shortcuts made of a single letter, digit or symbol can be switched off or changed.",
+  "detect": {
+   "from": "spec",
+   "how": "Applies only if shortcuts exist: look for a shortcuts entry in the help or account menu, kbd elements, aria-keyshortcuts attributes and key hints in tooltips and menus. Do not press shortcut keys to find out what they do, because they may change data. Fail if the help text or the code shows that shortcuts exist but no menu, tooltip or in-app list displays them. If single-character shortcuts are listed, fail when the settings offer no way to turn them off or remap them (shortcuts that only work while their own component has focus are exempt). If no shortcut is found, skip the rule."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/flexibility-efficiency-heuristic/",
+   "https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/",
+   "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html"
+  ],
+  "quote": "The classic solution for keyboard-shortcut accelerators is to show them next to the associated commands in a menu or toolbar."
+ },
+ {
+  "id": "own.app.settings-where-expected",
+  "area": "app",
+  "title": {
+   "en": "Put general settings in one expected place, view options in the view"
+  },
+  "rule": "Settings that affect the whole account or app sit in one place reached from the main navigation or the account menu under a plain name such as Settings. Options that affect only the current view, such as columns, sorting or filters, are changed in that view, not on a separate settings page.",
+  "detect": {
+   "from": "dom",
+   "how": "From three different app screens that the audit session can already reach (demo screens or a session that is already signed in; otherwise report 'not tested'), look for a control named Settings or Preferences in the main navigation or the account menu. Fail if it is missing from any of them, or if account-wide settings can be reached only through a three-dot (kebab or meatball) menu attached to a content item. Report as a lead for a human any option that changes only the current view but can be set only on a separate settings page."
+  },
+  "applies_to": [
+   "app"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/contextual-menus-guidelines/",
+   "https://developer.apple.com/design/human-interface-guidelines/settings"
+  ],
+  "quote": "Likewise, don’t use kebab or meatball icons to house global actions like account settings or site-wide preferences."
+ },
+ {
+  "id": "own.visual.one-high-emphasis-button-per-view",
+  "area": "visual",
+  "title": {
+   "en": "Give each view only one high-emphasis button"
+  },
+  "rule": "A page, dialog, card or toolbar has at most one button in the filled, most prominent style; every other action uses a quieter style. Several loud buttons compete with each other and hide which step comes next.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px, find in each view the most prominent button style (filled with the brand or action colour) and count the visible buttons that use it, per page and per dialog, card or panel. Fail if two or more different actions in the same area use it. One action repeated on every row or card of a list is reported as a lead for a human, not a failure. Pages with a form or an order action are already covered by forms.main-button-stands-out; apply this rule to dashboards, toolbars, dialogs, cards and the sections of a landing page."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.carbondesignsystem.com/building-blocks/core/components/button/guidelines",
+   "https://design-system.service.gov.uk/components/button/",
+   "https://atlassian.design/components/button/usage"
+  ],
+  "quote": "As a general rule, a layout should contain a single high-emphasis button that makes it clear that other buttons have less importance in the hierarchy."
+ },
+ {
+  "id": "own.visual.spacing-from-one-scale",
+  "area": "visual",
+  "title": {
+   "en": "Take every gap and padding from one spacing scale"
+  },
+  "rule": "Margins, paddings and gaps come from one short list of values that step up from a base unit, and the same kind of component uses the same values everywhere. Which base unit a product uses does not matter; staying on its own scale does.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px on two or three views, read the computed margin, padding and gap of the visible components. Take the expected scale from the product's documented tokens or spacing custom properties; where there are none, from the values used most often. Compare like with like: fail if the same kind of component in the same role (cards, form rows, buttons of one size, table cells) has different padding or gaps. Report values that sit off the scale or occur only once as leads, and state the population measured, for example 'eleven distinct gap values across 140 elements on the dashboard at 1280px'."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview",
+   "https://atlassian.design/foundations/spacing",
+   "https://designsystem.digital.gov/design-tokens/spacing-units/",
+   "https://developer.apple.com/design/human-interface-guidelines/layout"
+  ],
+  "quote": "There are always exceptions to the rule, but deviating from the spacing scales should be avoided whenever possible."
+ },
+ {
+  "id": "own.visual.related-items-closer",
+  "area": "visual",
+  "title": {
+   "en": "Put related items closer together than unrelated ones"
+  },
+  "rule": "Space shows what belongs together: a label is nearer to its own field than to the field before it, a heading is nearer to the content it introduces than to the section above, and a button sits next to the thing it acts on. Gaps inside a group are smaller than gaps between groups.",
+  "detect": {
+   "from": "dom",
+   "how": "From bounding boxes at 1280px and at 390px: for every label and field pair, fail if the gap between the label and its own field is not smaller than the gap between the label and the previous field. For every heading inside content, fail if the space below it is larger than the space above it. For sets of cards, fields or buttons that form groups, fail if the gap between two groups is not larger than the gaps inside them. Report a button placed outside the container of the item it acts on as a lead for a human."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/form-design-white-space/",
+   "https://www.nngroup.com/articles/gestalt-proximity/",
+   "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/",
+   "https://www.nngroup.com/articles/closeness-of-actions-and-objects-gui/",
+   "https://www.carbondesignsystem.com/building-blocks/foundations/spacing/overview"
+  ],
+  "quote": "Place the label closer to the associated text field than to other text fields."
+ },
+ {
+  "id": "own.visual.shared-edges-aligned",
+  "area": "visual",
+  "title": {
+   "en": "Line up the edges of elements that share a column"
+  },
+  "rule": "Blocks stacked in one column or container start on the same vertical line, and columns follow the page grid. Indentation is used only on purpose, to show that one item belongs under another.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px, within each container read the left edge of the stacked blocks, fields, cards and buttons with getBoundingClientRect(): the start of the text for plain text, the border edge for boxes with a visible border or background. Fail if siblings in the same column start at positions that differ by less than the smallest step of the product's spacing scale, since that is a near miss and not an indent. A difference of a full step or more counts as deliberate indentation and passes. On right-to-left pages compare right edges. Centred sections and right-aligned number columns are exempt."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://developer.apple.com/design/human-interface-guidelines/layout",
+   "https://www.carbondesignsystem.com/building-blocks/foundations/2x-grid/overview",
+   "https://atlassian.design/foundations/grid"
+  ],
+  "quote": "Align elements to make them easier to scan, and use indentation to convey hierarchy."
+ },
+ {
+  "id": "own.visual.few-type-styles",
+  "area": "visual",
+  "title": {
+   "en": "Use a small fixed set of text sizes and weights"
+  },
+  "rule": "Text sizes, weights and line heights come from one defined type scale, and text in the same role (page title, section heading, body, label, table cell, button) looks the same wherever it appears.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px on two or three views, read the computed font-family, font-size, font-weight and line-height of all visible text and group it by role: h1, h2, h3, body paragraph, field label, button, table header, table cell, caption. Fail if one role shows more than one size or weight on like-for-like elements in the same state. Report the number of distinct sizes together with the population measured, and any size used by a single element, as leads. Sizes that change with the breakpoint, theme or script are not failures. Whether headings outrank body text is checked by content.visual-hierarchy-matches-importance."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://design-system.service.gov.uk/styles/type-scale/",
+   "https://www.carbondesignsystem.com/building-blocks/foundations/typography/overview",
+   "https://web.dev/learn/design/typography"
+  ],
+  "quote": "If you need to create a new style, align it with one of the points on the type scale."
+ },
+ {
+  "id": "own.visual.one-meaning-per-colour",
+  "area": "visual",
+  "title": {
+   "en": "Give each status colour one meaning and use it everywhere"
+  },
+  "rule": "A colour that signals meaning (error, warning, success, information) means the same thing on every screen. The error colour is kept for errors and destructive actions and is not reused as decoration.",
+  "detect": {
+   "from": "dom",
+   "how": "Across views and within one theme, collect the computed text, background and border colours of alerts, badges, tags and validation messages together with the status each one names (error, warning, success, information). Compare like with like (alert with alert, badge with badge): fail if the same status uses different colour values for the same part (text, background or border) in different places, or if one colour value is used for two different statuses. Report as a lead for a human any element in the error colour that signals neither an error nor a destructive action; a brand surface that happens to be red is not a failure."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/",
+   "https://atlassian.design/foundations/color",
+   "https://designsystem.digital.gov/design-tokens/color/overview/"
+  ],
+  "quote": "Reserve warm bright colors, like red, for warnings or errors."
+ },
+ {
+  "id": "own.visual.control-states-visible-and-same",
+  "area": "visual",
+  "title": {
+   "en": "Give each control clear hover, pressed, selected and disabled looks"
+  },
+  "rule": "Every interactive control changes its look when hovered, pressed, selected and disabled, and controls of the same kind show each state in the same way. A control that looks unchanged leaves people unsure whether it can be clicked or whether the click registered.",
+  "detect": {
+   "from": "dom",
+   "how": "For one instance of each button-like control (main button, secondary button, tab, menu item, clickable row or card), compare the computed styles of the default state with the forced :hover and :active states (force the pseudo-class in the developer tools; do not click). Fail if hover or pressed changes none of background, border, text colour, text decoration, opacity, shadow, outline or transform. For any control that has a selected or a disabled instance on the page (fields, checkboxes and options included), fail if that instance looks the same as the default one. Then compare two instances of the same kind and fail if their styles differ in the same state. Touch-only layouts are exempt from the hover part; links inside text are judged by navigation.links-look-like-links and keyboard focus by accessibility.keyboard-works-with-visible-focus."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/button-states-communicate-interaction/",
+   "https://m3.material.io/foundations/interaction/states/applying-states"
+  ],
+  "quote": "Minor visual changes help users distinguish between 5 different button states: enabled, disabled, hovered, focused, pressed."
+ },
+ {
+  "id": "own.visual.icons-one-meaning-one-style",
+  "area": "visual",
+  "title": {
+   "en": "Use one icon for one meaning, in one style and size"
+  },
+  "rule": "An icon stands for the same thing wherever it appears, and one action is never drawn with two different icons. Icons in the same kind of control share one size and one drawing style.",
+  "detect": {
+   "from": "dom",
+   "how": "Across views, collect the icons inside controls (svg, img and icon-font glyphs) with their accessible name or visible label, rendered width and height, and a fingerprint of the graphic (path data or file name). Fail if one graphic carries two different names or actions, or if one action is shown with two different graphics. Within one kind of control (toolbar buttons, navigation items, row actions) fail if the rendered sizes differ. Report outline and filled styles mixed within one set as a lead for a human; a filled version used only for the selected state passes. Text labels beside icons are checked by navigation.icons-carry-text-labels."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://designsystem.digital.gov/components/icon/",
+   "https://www.carbondesignsystem.com/building-blocks/foundations/icons/guidelines",
+   "https://atlassian.design/foundations/iconography",
+   "https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html"
+  ],
+  "quote": "Viewers should be able to trust that a certain icon always means the same thing, no matter where it’s used."
+ },
+ {
+  "id": "own.visual.same-height-in-a-row",
+  "area": "visual",
+  "title": {
+   "en": "Give controls that sit side by side the same height"
+  },
+  "rule": "Buttons, fields and selects placed in one row share one height, so the row reads as one line and its edges and labels line up.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px, for each row that holds two or more controls (toolbars, filter bars, inline forms, dialog footers), read the rendered height of every button, text field and select in it with getBoundingClientRect(). Fail if the heights differ within one row. Controls whose content wraps onto a second line are exempt."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines"
+  ],
+  "quote": "Use consistent component sizes throughout a layout to maintain alignment and visual harmony."
+ },
+ {
+  "id": "own.visual.dark-theme-parity",
+  "area": "visual",
+  "title": {
+   "en": "Make every surface, icon and image follow the dark theme"
+  },
+  "rule": "Where a dark theme exists, every screen switches completely: no panel, field, dialog or embedded widget keeps its light-theme colours, and icons and logos stay visible on the dark background.",
+  "detect": {
+   "from": "dom",
+   "how": "Applies only if the product has a dark theme (a prefers-color-scheme: dark rule in its CSS, or a theme switch). Emulate prefers-color-scheme: dark; use a theme switch only if it stores the choice in the browser, and set it back afterwards; otherwise report 'not tested'. On the same views as in the light theme, fail if a panel, field, dialog, menu or embedded widget has the same computed background colour as in the light theme while the page background has turned dark, or if an icon or logo has a contrast below 3:1 against its new background. Report photos or illustrations with a hard white background as leads. Text contrast in the dark theme is checked by accessibility.text-contrast-sufficient."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://developer.apple.com/design/human-interface-guidelines/dark-mode",
+   "https://web.dev/articles/prefers-color-scheme",
+   "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
+  ],
+  "quote": "Avoid using hard-coded color values or colors that don’t adapt."
+ },
+ {
+  "id": "own.visual.motion-short",
+  "area": "visual",
+  "title": {
+   "en": "Keep interface animation under half a second"
+  },
+  "rule": "Animations that answer an action (menus, dialogs, panels, state changes) last roughly 100 to 500 ms; longer ones feel like a delay.",
+  "detect": {
+   "from": "dom",
+   "how": "Open menus, dialogs, accordions, tabs and hover states, and read the duration plus delay of each running animation with document.getAnimations() or the computed transition and animation properties. Fail if an animation triggered by the person's action runs longer than 500 ms. Progress indicators, loading placeholders and media are exempt; where the product's documented design system sets a longer duration for a large full-screen transition, report it as a lead. Reduced-motion behaviour is judged by own.accessibility.respects-reduced-motion."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/animation-duration/"
+  ],
+  "quote": "In general, the duration of most animations should be in the range of 100–500 ms, depending on complexity and on how far the element is traveling."
+ },
+ {
+  "id": "own.home.main-action-in-first-screen",
+  "area": "home",
+  "title": {
+   "en": "Show the page's main action on the first screen"
+  },
+  "rule": "On a home or landing page the first screen shows, next to what is offered, the main action the page exists for (sign up, start a trial, search, book) or an obvious start of it. People do scroll, but the first screen gets more attention than everything below it, so an action that starts lower is seen by fewer visitors.",
+  "detect": {
+   "from": "human",
+   "how": "Open the first-screen capture at 1280px and at 390px, taken before any scrolling. Find the page's main action: the one its sections and buttons lead to most often. Report a width where no control for it is visible in the first screen; a control that sits only inside a closed menu, or in a bar that appears after scrolling, does not count. A first screen that is itself the start of the action, such as a search field or a booking form, passes. Say how far down the first such control starts. The sources show where attention goes, not a threshold, so treat this as a lead to weigh with the rest of the page."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "home"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/scrolling-and-attention/",
+   "https://www.nngroup.com/articles/page-fold-manifesto/"
+  ],
+  "quote": "In our most recent study, users spent about 57% of their page-viewing time above the fold."
+ },
+ {
+  "id": "own.trust.consent-banner-lets-visitors-refuse",
+  "area": "trust",
+  "title": {
+   "en": "Let visitors reject non-essential cookies in the banner itself"
+  },
+  "rule": "A cookie or consent banner lets visitors accept or reject anything that is not essential to the service, with both choices in the banner, and it does not sit on top of the content or the control that has keyboard focus.",
+  "detect": {
+   "from": "dom",
+   "how": "Load the first page in a fresh session and read the banner without choosing. Fail when the banner has a control to accept and none to reject in the same banner. Tab through the page with the banner still open and fail when the banner covers the focused control (the collector lists these under keyboard.stops[].coveredBy). How the reject choice is worded and styled is judged by baymard.trust.neutral-decline-wording. A site that sets only essential cookies needs no banner: report not applicable."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://design-system.service.gov.uk/components/cookie-banner/"
+  ],
+  "quote": "let users accept or reject any cookies that are not essential to providing your service"
+ },
+ {
+  "id": "own.motion.entering-eases-out",
+  "area": "motion",
+  "title": {
+   "en": "Start entering motion fast and let it slow to a stop"
+  },
+  "rule": "A part that slides, grows or moves into place after an action starts at full speed and slows down as it arrives (ease-out). It does not start slowly and then speed up, or travel at one constant speed; a slow start reads as a late response.",
+  "detect": {
+   "from": "dom",
+   "how": "Open menus, dialogs, drawers, accordions, tabs and tooltips. For each part that moves or changes size as it appears, read the computed transition-timing-function or animation-timing-function, or the easing on the keyframes of its entry in document.getAnimations(). Fail if it is ease-in, the keyword linear, or a custom curve of the same shape (slow start, no slow-down at the end). ease, ease-out, ease-in-out and a multi-stop linear() curve that imitates a spring pass. Exempt: parts that are leaving the screen, where speeding up is accepted; steady motion such as spinners, progress bars and tickers; fades and colour changes that move nothing. Movement drawn by script that getAnimations() does not list is reported as 'not measured'. How long the motion lasts is judged by own.visual.motion-short."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://web.dev/articles/the-basics-of-easing"
+  ],
+  "quote": "Easing out is typically the best for user interface work, because the fast start gives your animations a feeling of responsiveness, while still allowing for a natural slowdown at the end."
+ },
+ {
+  "id": "own.motion.no-layout-property-animation",
+  "area": "motion",
+  "title": {
+   "en": "Move and resize with transform, not with width, height or offsets"
+  },
+  "rule": "Animated movement, growing and shrinking are done with transform and opacity. Animating width, height, top, left, margin or padding makes the browser work out the layout again on every frame, which can stutter on slower phones and pushes the content around it.",
+  "detect": {
+   "from": "dom",
+   "how": "Open menus, drawers, tabs and accordions, and hover cards and buttons. While each animation runs, list what is being animated: transitionProperty on the transition entries of document.getAnimations(), and the property names in effect.getKeyframes() on the others. Fail if width, height, top, right, bottom, left, inset, margin or padding is among them, including the per-side and min- and max- forms (margin-left or marginLeft, max-height or maxHeight). A computed transition-property of all is where this usually comes from: it is a fail only when one of those properties really changes between the two states; otherwise note it as a lead. Exempt: an accordion or 'show more' panel that animates its own height, because the content below has to move with it. Colour, background and shadow changes are not judged here. Stutter itself needs a recording on a real device, so report what is animated, not how smooth it looked."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://web.dev/articles/animations-and-performance"
+  ],
+  "quote": "Where you can, you should avoid animating properties that trigger layout or paint."
+ },
+ {
+  "id": "own.motion.closing-not-slower-than-opening",
+  "area": "motion",
+  "title": {
+   "en": "Close things at least as fast as they open"
+  },
+  "rule": "A menu, dialog, drawer or tooltip takes no longer to go away than it took to appear; the way out can be the quicker of the two.",
+  "detect": {
+   "from": "dom",
+   "how": "Open and close each menu, dropdown, dialog, drawer, accordion and tooltip. For both directions read the duration of the animations on the part that moves, from document.getAnimations() or the computed transition and animation properties. Fail if closing runs longer than opening. Equal durations pass, and so does a part that closes with no animation. A pause before a hover menu or tooltip starts to close is not part of the animation; it is judged by own.accessibility.hover-content-stays-and-closes. The durations themselves are judged by own.visual.motion-short."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/animation-duration/"
+  ],
+  "quote": "animating objects appearing or entering the screen usually need a subtly longer duration than objects disappearing or exiting the screen"
+ },
+ {
+  "id": "own.motion.frequent-controls-subtler",
+  "area": "motion",
+  "title": {
+   "en": "Keep motion lightest on the controls people use most"
+  },
+  "rule": "The more often a control is used in one visit (tabs, list rows, pagination, sort and filter switches), the shorter and quieter its animation is. Larger movement is kept for things opened now and then, such as a dialog.",
+  "detect": {
+   "from": "dom",
+   "how": "Pick the controls a person works repeatedly on the page: tabs and segmented switches, rows and cards in a list (hover), pagination, sort and filter toggles, arrow-key movement through a menu. Read the duration of each one's animation and whether it moves or resizes anything, then do the same for the site's occasional surfaces (a dialog, a drawer, a full-screen menu). Fail if a repeated control animates for longer than those occasional surfaces do. Report as a lead when sweeping the pointer over a list makes each row or card move, grow or lift instead of only changing colour. Where the page has no occasional surface to compare with, report 'not compared'. Absolute durations are judged by own.visual.motion-short, and the look of hover and pressed states by own.visual.control-states-visible-and-same."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/animation-duration/"
+  ],
+  "quote": "Also, keep in mind how frequently users will encounter the animation: the more frequent the animation, the more subtle and shorter you’ll want it to be."
+ },
+ {
+  "id": "own.motion.never-blocks-input",
+  "area": "motion",
+  "title": {
+   "en": "Let people act without waiting for an animation to finish"
+  },
+  "rule": "Anything visible can be clicked, tapped or typed into straight away, and a second action made while something is still moving takes effect at once. Motion never makes a person wait before they can carry on.",
+  "detect": {
+   "from": "dom",
+   "how": "Open each reversible control (menu, dialog, accordion, tab, carousel arrow). While its entry still shows in document.getAnimations(), check the controls inside it: computed pointer-events is not none, document.elementFromPoint() at the control's centre returns the control or something inside it and not an overlay, and it is not disabled or inert. Then trigger the same control twice in quick succession (open then close, next then previous) and check that the page ends in the state of the last action. Fail if a visible control cannot be used until the motion ends, if the second action is ignored or queued behind the first, or if a staged entrance, on load or after an action, keeps a view's main button or links hidden after the rest of the view has appeared. Exempt: a button disabled while its own request is being sent, and real loading states, which are judged by own.app.progress-for-long-waits and baymard.checkout-inquiry.feedback-after-main-button. Do not double-click anything that submits or changes data."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://developer.wordpress.org/block-editor/explanations/user-interface/animation/",
+   "https://atlassian.design/foundations/motion"
+  ],
+  "quote": "A user should not have to wait for an animation to finish before they can interact."
+ },
+ {
+  "id": "own.motion.scroll-reveal-not-on-main-text",
+  "area": "motion",
+  "title": {
+   "en": "Show main text at once when it scrolls into view"
+  },
+  "rule": "Headings, body text and prices are readable the moment they scroll into view. Effects that fade or slide content in on scroll are kept for supporting pictures and decoration; on text they make every section feel as if it is still loading.",
+  "detect": {
+   "from": "dom",
+   "how": "Before scrolling, read the computed opacity, visibility and transform of headings, paragraphs and prices below the first screen, and of every wrapper around them, since the effect is usually set on a section and opacity is not inherited: text that sits at opacity 0 or shifted out of place until it is scrolled to is a scroll-triggered reveal. Then scroll the page at 1280px and 390px, slowly and in large jumps, and compare with the full-page screenshot. Fail if headings, body text or prices start hidden and animate in when scrolled to, or are blank in the screenshot. In the finding, say whether the effect plays again each time the block comes back into view; the same source asks for it to play only once. Exempt: supporting images, illustrations and decoration, pictures that load late, and a single entrance in the first screen at page load. Controls held back by an entrance are judged by own.motion.never-blocks-input, behaviour under the reduce-motion setting by own.accessibility.respects-reduced-motion, and the length of each effect by own.visual.motion-short."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/scroll-animations/"
+  ],
+  "quote": "If users can read all areas of text without any artificial load time, they will succeed in their task of consuming important information, without getting delayed or distracted by the interface itself."
+ },
+ {
+  "id": "own.motion.no-decorative-loops-beside-content",
+  "area": "motion",
+  "title": {
+   "en": "Keep looping decoration away from what people are reading"
+  },
+  "rule": "Motion that starts by itself tells the visitor something: a part is loading, has changed or needs a response. Decoration that keeps moving beside text, a form or a product list says nothing and pulls the eye off the content.",
+  "detect": {
+   "from": "dom",
+   "how": "Load each page at 1280px and 390px and leave it untouched. List the entries of document.getAnimations() that repeat without end (iterations is Infinity) and anything else that keeps moving, such as animated pictures. For each one, name what it tells the visitor. Fail if a looping animation that signals nothing (not loading, progress, live status or a new item) sits inside or right beside main text, a form or a list the visitor is working through. Report as a lead when several unrelated parts animate at the same moment on load. Exempt: loading indicators and placeholders (own.app.page-load-shows-content-outline), rotating banners (baymard.home.carousel-rotation-pace) and video. Whether a loop can be paused is judged by own.accessibility.moving-content-can-be-paused; this rule asks whether it should be there at all."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/animation-purpose-ux/"
+  ],
+  "quote": "Distracting: The moving squiggle on Outline’s content pages adds no benefit, but needlessly draws the attention of the user away from the content."
+ },
+ {
+  "id": "own.motion.popover-grows-from-trigger",
+  "area": "motion",
+  "title": {
+   "en": "Grow a menu or popover out of the control that opened it"
+  },
+  "rule": "A menu, popover or tooltip that grows as it opens grows out of the button or link that opened it, so it is clear where it came from. One that swells from its own centre loses that link.",
+  "detect": {
+   "from": "dom",
+   "how": "Open each menu, dropdown, popover and tooltip that is attached to a trigger. Where the opening animation changes scale (a scale or transform entry in effect.getKeyframes() from document.getAnimations(), or a transition on transform), read the computed transform-origin of the element that scales, which may be a wrapper inside the positioned panel; it is given in pixels from that element's top left corner. Compare it with where the trigger sits against the panel. Report as a lead, not a failure, when the origin is the centre (half the width and half the height) while the trigger sits at one of its edges or corners, for example a dropdown hanging below its button that grows from its middle: the source gives growing from the trigger as an example of good practice, not as a requirement. Exempt: panels that only fade or slide, and dialogs centred in the window, which are not attached to a trigger. Duration is judged by own.visual.motion-short."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://developer.wordpress.org/block-editor/explanations/user-interface/animation/"
+  ],
+  "quote": "Animation can help anchor an interface element. For example a menu can scale up from the button that opened it."
+ },
+ {
+  "id": "own.motion.response-starts-at-once",
+  "area": "motion",
+  "title": {
+   "en": "Start the response to a click or tap within a tenth of a second"
+  },
+  "rule": "When someone clicks, taps or presses a key on a control, the first visible change (a pressed look, a panel starting to open, a tab switching) begins within about 0.1 second. A change that starts later no longer reads as caused by the action.",
+  "detect": {
+   "from": "dom",
+   "how": "For one instance of each kind of control that changes the page without loading a new one (button, tab, accordion header, menu button, switch), force the :active state in the developer tools and open the control if it is reversible. Read the delay of every animation this starts, on the control and on the part it reveals, with document.getAnimations() or the computed transition-delay and animation-delay. Fail if the change that answers the click, tap or key press is held back by a declared delay of more than 100 ms. Where the tools can time it, also record the gap between the press and the first changed frame and report a gap over 100 ms as a lead, because the auditor's machine affects it. This counts the time until the response starts, not how long it runs: length is judged by own.visual.motion-short. Later items of a list that appear one after another are exempt as long as the first one starts in time. Not judged here: content opened by hover (baymard.navigation.hover-menu-delay), whether a pressed look exists at all (own.visual.control-states-visible-and-same), and the busy sign after a form's main button (baymard.checkout-inquiry.feedback-after-main-button)."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/animation-usability/"
+  ],
+  "quote": "For an animation to effectively convey a cause-and-effect relationship between UI elements, the effect must begin within 0.1 seconds of the initial user action."
+ },
+ {
+  "id": "own.motion.no-reliance-on-hover-on-touch",
+  "area": "motion",
+  "title": {
+   "en": "Do not rely on hover on touch screens"
+  },
+  "rule": "A touch screen has no pointer to rest on a control, so whatever a mouse user gets by hovering (a sub-menu, the buttons on a card, a preview, an explanation) is also reachable by tapping or is simply visible. A tap does not leave a control stuck in its hover look.",
+  "detect": {
+   "from": "dom",
+   "how": "In a touch-emulated capture at 390px (the browser reports hover: none and pointer: coarse), list the elements whose :hover styles reveal something: a child that goes from hidden to shown, or text or controls that appear over a picture. Fail if what is revealed cannot be reached by a tap, by a control that is always visible, or on the linked page. Then tap two or three reversible controls (a tab, an accordion header, a menu button) and check afterwards whether the control still matches :hover and looks different from its resting state. Report a look that stays stuck as a lead, once per page and not per control; hover rules placed inside @media (hover: hover) pass this part. Not judged here: row actions in tables (own.app.row-and-bulk-actions-in-view), how hover content behaves for mouse and keyboard users (own.accessibility.hover-content-stays-and-closes), and tooltips that only repeat a visible label."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:hover"
+  ],
+  "quote": "Depending on the browser, the :hover pseudo-class might never match, match only for a moment after touching an element, or continue to match even after the user has stopped touching and until the user touches another element."
+ },
+ {
+  "id": "own.motion.text-readable-on-see-through-surfaces",
+  "area": "motion",
+  "title": {
+   "en": "Keep text readable on see-through bars and panels"
+  },
+  "rule": "Text and icons on a translucent or blurred surface (a sticky header, a floating toolbar, a glass-style card) stay easy to read whatever lies or scrolls behind it. The surface is opaque or blurred enough that what is underneath never shows through as clutter or eats the contrast.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px and 390px, find fixed, sticky and overlaid surfaces that carry text or icons and whose computed background colour has an alpha below 1 or that use backdrop-filter. Scroll so that, in turn, the lightest, the darkest and the busiest content of the page (a photo, a dark band, dense text) sits behind each one, and take a screenshot each time. Fail if at any of these positions the text or icons on the surface fall below the contrast required by baymard.accessibility.text-contrast-sufficient, measured against the pixels actually behind them in the screenshot. Also fail if text underneath stays legible through the surface and runs into the surface's own text. A fully opaque surface is not judged here; what a fixed bar covers is judged by baymard.mobile.fixed-bars-leave-room."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "medium",
+  "sources": [
+   "https://www.nngroup.com/articles/glassmorphism/"
+  ],
+  "quote": "Since glassmorphic components are translucent, textual elements can fall over multiple colors, which can affect readability."
+ },
+ {
+  "id": "own.motion.dialog-dims-page-behind",
+  "area": "motion",
+  "title": {
+   "en": "Dim the page behind a blocking dialog"
+  },
+  "rule": "When a dialog blocks the page, the page behind it is visibly dimmed or blurred, so it is plain which layer is on top and that the rest cannot be used until the dialog is closed.",
+  "detect": {
+   "from": "dom",
+   "how": "Open each dialog that blocks the page (aria-modal=\"true\", a dialog element opened as modal, or any pop-up that stops clicks on the page behind it). Compare a screenshot taken just before with one taken while it is open. Fail if the page outside the dialog looks the same in both: no darker or lighter layer, no blur, no ::backdrop with a visible fill. A dialog or sheet that fills the whole viewport is exempt, and so are menus, popovers, tooltips and side panels that leave the page usable. Whether a blocking dialog is justified at all is judged by own.app.blocking-dialog-only-when-needed, its role and focus handling by baymard.accessibility.controls-built-as-what-they-are, and closing it on a phone by baymard.mobile.overlays-easy-to-close."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/"
+  ],
+  "quote": "Inert content outside an active dialog is typically visually obscured or dimmed so it is difficult to discern, and in some implementations, attempts to interact with the inert content cause the dialog to close."
+ },
+ {
+  "id": "own.motion.leaves-the-way-it-came",
+  "area": "motion",
+  "title": {
+   "en": "Send a panel out the way it came in"
+  },
+  "rule": "A drawer, sheet, side panel or message that slides in from one edge leaves towards that same edge. The way it arrived tells people where it went and how to send it away; a different exit can blur that.",
+  "detect": {
+   "from": "dom",
+   "how": "At 1280px and 390px, open and close each surface that moves into view: the mobile menu, drawers, bottom sheets, side panels, messages that close themselves. While it opens and while it closes, sample its bounding box or read the transform keyframes from document.getAnimations(), and note the edge it enters from and the edge it leaves to. Report as a lead, not a failure, when the two differ, for example a menu that slides in from the left and drops out through the bottom edge: the source says the direction of motion signals how a surface can be dismissed, and does not rule on exit edges. Surfaces that only fade or scale in place are exempt, and so is one that is replaced by a new page. Length is judged by own.visual.motion-short and behaviour under the reduce-motion setting by own.accessibility.respects-reduced-motion."
+  },
+  "applies_to": [
+   "any"
+  ],
+  "pages": [
+   "any"
+  ],
+  "severity": "low",
+  "sources": [
+   "https://www.nngroup.com/articles/animation-purpose-ux/"
+  ],
+  "quote": "The direction (or other attributes) of the motion signifies the type of acceptable actions. For example, a card that expands from the bottom of the screen towards the top signals to the user that it can be closed by pulling down."
  }
 ]
