@@ -14,7 +14,7 @@ const out = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-test-"));
 const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
-  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html"];
+  "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html"];
 
 const code = await new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -82,6 +82,16 @@ assert.deepEqual(smallLabels("layers-html").filter((l) => /link/i.test(l)), ["Sh
 assert.ok(read("hang-html").type, "hung load not measured");
 // 23 No "(no form element)" group from hidden inputs alone.
 assert.deepEqual(read("phantom-html").forms.map((f) => f.where).filter((w) => w === "(no form element)"), []);
+
+// Visual text checks and semantic headings use different evidence.
+const evidence = read("audit-evidence-html");
+assert.equal(evidence.headings.h1, 1);
+assert.deepEqual(evidence.headings.outline.map((h) => h.text), ["Page heading"]);
+assert.equal(evidence.colour.unknownContrast, 2);
+assert.deepEqual(evidence.colour.textOnImage.map((x) => x.where), ["p#photo", "p#pseudo"]);
+assert.deepEqual(evidence.colour.lowContrast.map((x) => x.where), ["p#flat", "p#near"]);
+assert.deepEqual(smallLabels("audit-evidence-html"), ["Go"]);
+assert.ok(bars.some((b) => b.pointerEvents === "none" && b.share === 1));
 
 fs.rmSync(out, { recursive: true, force: true });
 console.log("collector ok");

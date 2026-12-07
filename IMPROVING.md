@@ -2,14 +2,14 @@
 
 ## What "training" means here
 
-Claude models cannot be fine-tuned from this project. "Training" means improving what the skill gives Claude:
-the rules, the method, the instructions in SKILL.md and the measuring checks, using your marks as the data.
-A change counts as better when the same sites score higher than before.
+Use review marks to improve the rules, workflow and measuring checks. Compare the same tasks and captures where
+possible. Track precision alongside the number of reviewed candidates and known misses. These measures help
+identify when reducing noise also removes useful findings.
 
 ## The loop
 
-1. **Run**: `npm run audit -- <url>` (or rerun the five seeded sites), then ask Claude to audit the run folder
-   with the skill so judgement findings are added.
+1. **Run.** Use `npm run audit -- <url>`, then ask the agent to audit the saved run with the skill. Record the task
+   and scope with any manual findings.
 2. **Review**: `npm run review`. Mark each finding Correct or Wrong, with a note on why, and add what was Missed.
 3. **Score**: `npm run score`. Start with the rules that are wrong most often and the missed list.
 4. **Change**: fix the cause, not the one site. A wrong measured finding usually means a check in
@@ -24,7 +24,7 @@ A change counts as better when the same sites score higher than before.
    run has none). Score again and compare the precision-per-run rows (old run against new run). The per-rule table adds up
    every run, old ones included.
 
-For the skill's instructions and description, the five cases in `skill/evals/` follow the skill-creator format.
+For the skill's instructions and description, the five live cases in `skill/evals/` follow the skill-creator format.
 The path that works: ask Claude to "improve the ui-ux-audit skill with skill-creator using its evals". It runs
 each case with the skill and without it (or with the old version), grades the graders, and opens a viewer to
 compare. Turn repeated review notes into new graders there.

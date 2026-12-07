@@ -51,11 +51,11 @@ Sources: https://baymard.com/research-articles/accessibility-benchmark-launch ht
 ### accessibility.keyboard-works-with-visible-focus: Make everything usable by keyboard, with a visible focus mark
 high | measure on the page | any / any
 
-Everything on the site can be reached and operated with the keyboard alone: Tab and Shift+Tab move through menus, list items, filters and form fields in a sensible order, Enter activates them, and nothing traps the focus. The focused element is always visibly marked, and a skip link at the top jumps past the menu to the main content.
+Keyboard users can reach and operate the controls needed for the task. Focus follows a meaningful order, remains visible and can leave each component. Repeated content has a way to be bypassed.
 
-Check: At 1280px press Tab repeatedly from the top of each page. Fail if any link, button or field never receives focus; if the focused element looks the same as when unfocused (no outline, border or background change); if the order jumps against the visual order; if focus cannot leave a component with Tab or Shift+Tab; or if the first focusable element is not a link to the main content.
+Check: Follow the task at the relevant viewport and state. Use Tab and Shift+Tab to move between widgets and the widget’s expected keys within it. Check visible focus, escape routes, focus order and restore behavior after dismissing dialogs. Look for a usable mechanism to bypass repeated content.
 
-Sources: https://baymard.com/blog/website-usability https://baymard.com/research-articles/accessibility-benchmark-launch https://baymard.com/research-articles/european-accessibility-act-2025 https://baymard.com/research-articles/links-accessibility
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html
 
 ### accessibility.controls-built-as-what-they-are: Build buttons, links, tabs and pop-ups as what they are
 medium | measure on the page | any / any
@@ -114,20 +114,20 @@ Sources: https://baymard.com/blog/banner-ui
 ### accessibility.page-titles-and-heading-order: Give each page its own title and orderly headings
 medium | measure on the page | any / any
 
-Every page has its own accurate browser title, ideally also showing where the page sits within the site. Headings are marked up as real headings and descend in order from a main heading without skipping levels, and the main page regions are marked as landmarks, so screen-reader users can jump around the page the way sighted visitors scan it.
+Use an accurate browser title, meaningful heading structure and useful landmarks so people can navigate.
 
-Check: Per page: fail if the title element is missing, empty, or identical to another page's title. Read the h1 to h6 sequence and fail if there is no h1, if a level is skipped going down (an h2 followed by an h4), or if visually prominent section titles are not heading elements. Fail if the page lacks navigation and main landmarks.
+Check: Check whether the title describes the page. Compare visible section labels with the heading outline exposed to assistive technology. Review apparent level skips, missing landmarks and repeated titles in context. A single h1 is a convention.
 
-Sources: https://baymard.com/research-articles/european-accessibility-act-2025
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html https://www.w3.org/WAI/tutorials/page-structure/headings/
 
 ### accessibility.text-contrast-sufficient: Keep text clearly distinct from its background
 medium | measure on the page | any / any
 
-Normal-size text, including link text, button labels and placeholder text, contrasts with its background by at least 4.5:1. Large text such as headings, and the outlines of buttons and form fields, reach at least 3:1. Words that sit on a picture keep at least 3:1 against the picture.
+Apply WCAG 2.2 AA text contrast to the rendered foreground and background. Normal text needs 4.5:1 and large text needs 3:1, including when text is over a photo. Check the exemptions in the criterion. Essential control boundaries and graphics use the separate non-text contrast criterion.
 
-Check: Compute the contrast ratio of every text colour against its effective background at 1280px and 390px, including placeholders and unselected buttons or chips. Fail below 4.5:1 for normal text and below 3:1 for large headings and for button and field borders.
+Check: Check text, including placeholders, under the relevant themes and states. Verify the effective background across photos or gradients. Use unrounded ratios for the threshold comparison. Verify control boundaries under 1.4.11 where the boundary communicates the control or state.
 
-Sources: https://baymard.com/blog/ux-design-examples https://baymard.com/blog/website-usability https://baymard.com/research-articles/european-accessibility-act-2025 https://baymard.com/research-articles/informational-image-accessibility https://baymard.com/research-articles/links-accessibility
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html
 
 ### accessibility.works-when-zoomed: Let visitors zoom in without breaking the page
 medium | measure on the page | any / any

@@ -9,7 +9,10 @@ const rulesSource = JSON.parse(fs.readFileSync(path.join(ROOT, "skill/data/rules
 const RULES = new Map(rulesSource.map((r) => [r.id.split(".").slice(1).join("."), r]));
 const YARDSTICK = "https://designsystem.digital.gov/components/typography/"; // method.md section 2 sources
 const OTHER = {
-  "wcag-1.3.5": ["Identify input purpose", "https://www.w3.org/WAI/WCAG22/quickref/#identify-input-purpose"],
+  "wcag-1.3.5": ["Identify input purpose", "https://www.w3.org/WAI/WCAG22/Understanding/identify-input-purpose.html"],
+  "wcag-1.4.3": ["Contrast (Minimum)", "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"],
+  "mobile.tap-target-size": ["Target size and spacing", "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"],
+  "performance.fast-first-view": ["Web Vitals", "https://web.dev/articles/vitals"],
   "wcag-3.1.1": ["Language of page", "https://www.w3.org/WAI/WCAG22/quickref/#language-of-page"],
   "system.type-sizes": ["Few font sizes on one page", YARDSTICK],
   "system.font-weights": ["Two or three font weights", YARDSTICK],
@@ -27,255 +30,300 @@ const bestSource = (id, sources) => {
 };
 const n = (count, word) => `${count} ${count === 1 ? word : word + "s"}`;
 export const ruleInfo = (id) => {
-  const r = RULES.get(id);
-  if (r) return { title: r.title.en, source: bestSource(id, r.sources) };
   const o = OTHER[id];
   if (o) return { title: o[0], source: o[1] };
+  const r = RULES.get(id);
+  if (r) return { title: r.title.en, source: bestSource(id, r.sources) };
   if (/^rams-\d+$/.test(id)) return { title: `Dieter Rams, principle ${id.slice(5)}`, source: "https://www.vitsoe.com/us/about/good-design" };
   if (/^wcag-/.test(id)) return { title: `WCAG 2.2 ${id.slice(5)}`, source: "https://www.w3.org/WAI/WCAG22/quickref/" };
   return { title: id, source: "" };
 };
 
-const list = (xs, n = 3) => xs.slice(0, n).join("; ") + (xs.length > n ? `; and ${xs.length - n} more` : "");
+const list = (examples, limit = 3, total = examples.length) => {
+  const shown = examples.slice(0, limit);
+  const remaining = total - shown.length;
+  return shown.length && remaining > 0 ? `${shown.join("; ")}; and ${remaining} more` : shown.join("; ");
+};
+const widthOf = (measurement) => measurement.meta.width;
+const findWidest = (d) => Object.values(d).at(-1);
+const findNarrowest = (d) => Object.values(d).find((m) => (m.meta.viewport?.width ?? widthOf(m)) <= 480);
 const px = (v) => parseFloat(v);
 
-// One check = one possible finding per page. d = { 1280: data, 390: data } (either may be missing).
-// Each returns null (passed) or { severity, category, rule, title, where, evidence, fix }.
+// Each check takes available measurements keyed by numeric viewport width and returns a candidate or no signal.
 const CHECKS = [
   ["contrast", (d) => {
-    const all = [1280, 390].flatMap((w) => (d[w]?.colour.lowContrast || []).map((x) => ({ ...x, w })));
-    const total = Math.max(d[1280]?.colour.lowContrastTotal || 0, d[390]?.colour.lowContrastTotal || 0);
-    if (!total) return null;
-    const f = all.sort((a, b) => a.ratio - b.ratio)[0];
-    return { severity: f.ratio < 3 || total >= 5 ? "high" : "medium", category: "Contrast", rule: "accessibility.text-contrast-sufficient",
-      title: `Contrast: ${n(total, "piece")} of text under the standard; the faintest is ${f.ink} on ${f.ground} at ${f.ratio}:1 (${f.size}, "${f.text}"). WCAG 2.2 asks ${f.need}:1.`,
-      where: list([...new Set(all.map((x) => x.where))]), evidence: `colour.lowContrast at ${f.w} px`,
-      fix: `Darken ${f.ink} (or lighten its background) until it reaches ${f.need}:1 against ${f.ground}.` };
+    const measurements = Object.values(d).filter((m) => m.colour?.lowContrast?.length);
+    const m = measurements.sort((a, b) => b.colour.lowContrastTotal - a.colour.lowContrastTotal)[0];
+    if (!m) return null;
+    const { lowContrast: samples, lowContrastTotal: total } = m.colour;
+    const f = samples[0];
+    const legacy = m.colour.unknownContrast === undefined;
+    const rounded = Number(f.ratio.toFixed(2));
+    const reading = rounded < f.need ? `${rounded}:1` : `just under ${f.need}:1`;
+    return { severity: "medium", category: "Contrast", rule: "accessibility.text-contrast-sufficient",
+      title: `${n(total, "text element")} below its contrast threshold at ${widthOf(m)} CSS px. The lowest measured ratio is ${reading} for “${f.text}” (required ${f.need}:1).`,
+      where: list(samples.map((x) => x.where), 3, total), evidence: `colour.lowContrast at ${widthOf(m)} CSS px${legacy ? " (older collector, recheck the rendered background)" : ""}`,
+      fix: "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio." };
   }],
   ["tap-targets", (d) => {
-    const t = d[390]?.targets;
+    const m = findNarrowest(d), t = m?.targets;
     if (!t?.smallTotal) return null;
-    return { severity: t.belowAATotal ? "high" : "medium", category: "Tap targets", rule: "mobile.tap-target-size",
-      title: `Tap targets: ${n(t.smallTotal, "control")} smaller than 44 px at 390 px, ${t.belowAATotal} of them under 24 px (the WCAG AA floor). The yardstick is 44 px.`,
-      where: list(t.small.map((x) => `${x.where} "${x.label}" ${x.w}x${x.h}`)), evidence: "targets.small at 390 px",
-      fix: "Give each link and button at least 44 x 44 px of hit area with padding or a larger ::before, starting with the smallest." };
+    return { severity: "medium", category: "Tap targets", rule: "mobile.tap-target-size",
+      title: `${n(t.smallTotal, "target")} below the 44 × 44 CSS px yardstick at ${widthOf(m)} CSS px. ${t.belowAATotal} have a dimension below 24 CSS px.`,
+      where: list(t.small.map((x) => `${x.where} “${x.label}” ${x.w}×${x.h}`), 3, t.smallTotal), evidence: `targets.small at ${widthOf(m)} CSS px`,
+      fix: "Check actual hit areas, spacing and applicable exceptions. Enlarge or separate controls that are difficult to activate." };
   }],
   ["sideways", (d) => {
-    const m = d[390]?.meta;
-    if (!m?.sideways) return null;
-    return { severity: "high", category: "Layout", rule: "performance.no-overlap-at-any-width",
-      title: `Layout: the page scrolls sideways at 390 px (${m.scrollWidth} px wide on a 390 px screen).`,
-      where: m.url, evidence: "meta.scrollWidth at 390 px", fix: "Find the element wider than the screen and let it wrap or shrink (max-width: 100%)." };
+    const m = Object.values(d).find((x) => x.meta.sideways)?.meta;
+    if (!m) return null;
+    return { severity: "medium", category: "Layout", rule: "performance.no-overlap-at-any-width",
+      title: `Document width is ${m.scrollWidth} CSS px in a ${m.width} CSS px layout viewport.`,
+      where: m.url, evidence: `meta.scrollWidth at ${m.width} CSS px`, fix: "Check which content requires sideways scrolling. Let unintended overflow wrap or shrink and keep necessary two-dimensional content in its own scroll region." };
   }],
   ["headings", (d) => {
-    const h = d[1280]?.headings || d[390]?.headings;
+    const h = findWidest(d)?.headings;
     if (!h || (h.h1 === 1 && !h.skips.length)) return null;
     const bits = [h.h1 !== 1 && `${h.h1} main headings (h1)`, h.skips.length && `${h.skips.length} skipped levels (${list(h.skips, 2)})`].filter(Boolean);
     return { severity: h.h1 === 0 ? "medium" : "low", category: "Headings", rule: "accessibility.page-titles-and-heading-order",
-      title: `Headings: ${bits.join(", ")}. The standard is one h1 and no skipped levels.`,
+      title: `${bits.join(", ")}. Review whether the outline reflects the visible structure.`,
       where: "h1-h6", evidence: "headings.h1, headings.skips", fix: h.h1 !== 1 ? "Mark the page's one main title as h1 and the rest as h2 and below." : "Use the next heading level down instead of jumping levels." };
   }],
   ["form-labels", (d) => {
-    const un = (d[1280]?.forms || []).flatMap((f) => f.unlabelled);
+    const m = findWidest(d);
+    const un = (m?.forms || []).flatMap((f) => f.unlabelled);
     if (!un.length) return null;
     const ph = un.filter((u) => u.includes("placeholder only"));
-    return { severity: "high", category: "Forms", rule: ph.length ? "forms.label-stays-visible" : "accessibility.controls-and-fields-have-names",
-      title: `Forms: ${n(un.length, "field")} without a label${ph.length ? `, ${ph.length} of them with only placeholder text that disappears on typing` : ""}. The standard is a visible label on every field.`,
-      where: list(un), evidence: "forms[].unlabelled at 1280 px", fix: "Add a visible <label for> above each field; keep the placeholder only as an example." };
+    return { severity: "medium", category: "Forms", rule: ph.length ? "forms.label-stays-visible" : "accessibility.controls-and-fields-have-names",
+      title: `${n(un.length, "field")} without a label detected by the scan${ph.length ? `, ${ph.length} of them with only placeholder text that disappears on typing` : ""}. Check visible labels and accessible names.`,
+      where: list(un), evidence: `forms[].unlabelled at ${widthOf(m)} CSS px`, fix: "Add a visible <label for> above each field; keep the placeholder only as an example." };
   }],
   ["field-font", (d) => {
-    const small = (d[390]?.forms || []).flatMap((f) => f.under16px);
+    const m = findNarrowest(d);
+    const small = (m?.forms || []).flatMap((f) => f.under16px);
     if (!small.length) return null;
     return { severity: "medium", category: "Forms", rule: "content.readable-font-size",
-      title: `Forms: ${n(small.length, "field")} with text under 16 px at 390 px, so iPhones zoom in when they are tapped. The yardstick is 16 px.`,
-      where: list(small), evidence: "forms[].under16px at 390 px", fix: "Set input, select and textarea font-size to 16 px on phones." };
+      title: `${n(small.length, "field")} with text under 16 px at ${widthOf(m)} CSS px. Check readability and focus zoom on the target devices.`,
+      where: list(small), evidence: `forms[].under16px at ${widthOf(m)} CSS px`, fix: "Set input, select and textarea font-size to 16 px on phones." };
   }],
   ["autocomplete", (d) => {
-    const rows = (d[1280]?.forms || []).flatMap((f) => f.rows).filter((r) => !r.autocomplete && (["email", "tel"].includes(r.type) || /name|mail|phone|tel|address|zip|postal|city/i.test(r.name)));
+    const rows = (findWidest(d)?.forms || []).flatMap((f) => f.rows).filter((r) => !r.autocomplete && (["email", "tel"].includes(r.type) || /name|mail|phone|tel|address|zip|postal|city/i.test(r.name)));
     if (!rows.length) return null;
     return { severity: "low", category: "Forms", rule: "wcag-1.3.5",
-      title: `Forms: ${n(rows.length, "personal-detail field")} without an autocomplete hint, so browsers cannot fill them in.`,
-      where: list(rows.map((r) => r.name || r.where)), evidence: "forms[].rows autocomplete", fix: 'Add autocomplete="name", "email", "tel", "postal-code" and so on.' };
+      title: `${n(rows.length, "possible personal-information field")} without an explicit autocomplete token.`,
+      where: list(rows.map((r) => r.name || r.where)), evidence: "forms[].rows autocomplete", fix: 'Confirm each field’s purpose and set the corresponding autocomplete token when applicable.' };
   }],
   ["img-alt", (d) => {
-    const i = d[1280]?.images;
+    const i = findWidest(d)?.images;
     const total = i?.noAltTotal ?? i?.noAlt.length;
     if (!total) return null;
     return { severity: "medium", category: "Pictures", rule: "accessibility.meaningful-images-have-text",
-      title: `Pictures: ${total} of ${i.total} pictures have no alt attribute. Every picture needs one (empty for decoration).`,
-      where: list(i.noAlt), evidence: "images.noAlt at 1280 px", fix: 'Describe meaningful pictures in alt; give decorative ones alt="".' };
+      title: `${total} of ${i.total} pictures have no alt attribute. Review their purpose and accessible alternatives.`,
+      where: list(i.noAlt, 3, total), evidence: `images.noAlt at ${widthOf(findWidest(d))} CSS px`, fix: 'Describe meaningful pictures in alt; give decorative ones alt="".' };
   }],
   ["unnamed-controls", (d) => {
-    const u = d[1280]?.names.unnamed || [], total = d[1280]?.names.unnamedTotal ?? u.length;
+    const u = findWidest(d)?.names?.unnamed || [], total = findWidest(d)?.names?.unnamedTotal ?? u.length;
     if (!total) return null;
-    return { severity: "high", category: "Names", rule: "accessibility.controls-and-fields-have-names",
-      title: `Names: ${n(total, "link or button")} without text or label a screen reader can read.`,
-      where: list(u.map((x) => x.where)), evidence: "names.unnamed at 1280 px", fix: "Add visible text or an aria-label that says what each one does." };
+    return { severity: "medium", category: "Names", rule: "accessibility.controls-and-fields-have-names",
+      title: `${n(total, "control")} with no name detected by the scan.`,
+      where: list(u.map((x) => x.where), 3, total), evidence: `names.unnamed at ${widthOf(findWidest(d))} CSS px`, fix: "Verify the computed accessible name. Where missing, provide visible text or a name that describes the control." };
   }],
   ["vague-links", (d) => {
-    const v = d[1280]?.names.vagueLinks || [], total = d[1280]?.names.vagueLinksTotal ?? v.length;
+    const v = findWidest(d)?.names?.vagueLinks || [], total = findWidest(d)?.names?.vagueLinksTotal ?? v.length;
     if (!total) return null;
     return { severity: "medium", category: "Links", rule: "accessibility.link-text-names-destination",
-      title: `Links: ${n(total, "link")} saying only "${v[0].text}" or similar, not where they lead.`,
-      where: list(v.map((x) => `${x.where} -> ${x.href}`)), evidence: "names.vagueLinks", fix: 'Name the destination: "Read the delivery terms", not "Read more".' };
+      title: `${n(total, "link")} saying only "${v[0].text}" or similar. Check whether their surrounding context identifies the destination.`,
+      where: list(v.map((x) => `${x.where} → ${x.href}`), 3, total), evidence: "names.vagueLinks", fix: 'Name the destination: "Read the delivery terms", not "Read more".' };
   }],
   ["type-sizes", (d) => {
-    const t = d[1280];
+    const t = findWidest(d);
     if (!t) return null;
-    const defined = t.tokens.fontSizes.length, limit = defined || 6, n = t.type.sizes.length;
+    const limit = 6, n = t.type.sizes.length;
     if (n <= limit) return null;
-    return { severity: "medium", category: "Type", rule: "system.type-sizes",
-      title: `Type: ${n} font sizes on the page (${list(t.type.sizes.map((s) => s.value), 8)}). ${defined ? `The site's tokens define ${defined}.` : "The default yardstick is 6."}`,
-      where: t.meta.url, evidence: "type.sizes at 1280 px", fix: "Map each size to the nearest step of one type scale and drop the in-between sizes." };
+    return { severity: "low", category: "Type", rule: "system.type-sizes",
+      title: `${n} font sizes on the page (${list(t.type.sizes.map((s) => s.value), 8)}). The default review threshold is ${limit}.`,
+      where: t.meta.url, evidence: `type.sizes at ${widthOf(findWidest(d))} CSS px`, fix: "Compare equivalent text roles against the documented scale and consolidate unintended variants." };
   }],
   ["tiny-text", (d) => {
-    const tiny = (d[390]?.type.sizes || []).filter((s) => px(s.value) < 12);
+    const m = findNarrowest(d);
+    const tiny = (m?.type.sizes || []).filter((s) => px(s.value) < 12);
     if (!tiny.length) return null;
     return { severity: "medium", category: "Type", rule: "content.readable-font-size",
-      title: `Type: ${tiny.reduce((a, s) => a + s.n, 0)} pieces of text under 12 px at 390 px (${list(tiny.map((s) => s.value))}). Nothing should be under 12 px.`,
-      where: d[390].meta.url, evidence: "type.sizes at 390 px", fix: "Raise the smallest text to 12 px or more; body text to 16 px." };
+      title: `${n(tiny.reduce((a, s) => a + s.n, 0), "text element")} under 12 CSS px at ${widthOf(m)} CSS px (${list(tiny.map((s) => s.value))}). Check whether essential text is legible.`,
+      where: m.meta.url, evidence: `type.sizes at ${widthOf(m)} CSS px`, fix: "Raise the smallest text to 12 px or more; body text to 16 px." };
   }],
   ["font-weights", (d) => {
-    const w = d[1280]?.type.weights || [];
+    const w = findWidest(d)?.type.weights || [];
     return w.length > 3 && { severity: "low", category: "Type", rule: "system.font-weights",
-      title: `Type: ${w.length} font weights (${list(w.map((x) => x.value), 6)}). The default yardstick is 2 to 3.`,
-      where: d[1280].meta.url, evidence: "type.weights at 1280 px", fix: "Keep regular, one strong weight, and at most one more." };
+      title: `${w.length} font weights (${list(w.map((x) => x.value), 6)}). The default yardstick is 2 to 3.`,
+      where: findWidest(d).meta.url, evidence: `type.weights at ${widthOf(findWidest(d))} CSS px`, fix: "Keep regular, one strong weight, and at most one more." };
   }],
   ["typefaces", (d) => {
-    const f = d[1280]?.type.families || [];
+    const f = findWidest(d)?.type.families || [];
     return f.length > 2 && { severity: "low", category: "Type", rule: "system.typefaces",
-      title: `Type: ${f.length} typefaces (${list(f.map((x) => x.value), 5)}). The default yardstick is 1, at most 2.`,
-      where: d[1280].meta.url, evidence: "type.families at 1280 px", fix: "Use one family for text and at most one for headings." };
+      title: `${f.length} typefaces (${list(f.map((x) => x.value), 5)}). The default yardstick is 1, at most 2.`,
+      where: findWidest(d).meta.url, evidence: `type.families at ${widthOf(findWidest(d))} CSS px`, fix: "Use one family for text and at most one for headings." };
   }],
   ["text-colours", (d) => {
-    const c = d[1280]?.colour.text || [];
+    const c = findWidest(d)?.colour.text || [];
     return c.length > 5 && { severity: "low", category: "Colour", rule: "system.text-colours",
-      title: `Colour: ${c.length} text colours (${list(c.map((x) => x.value), 6)}). The default yardstick is 3 plus white on dark.`,
-      where: d[1280].meta.url, evidence: "colour.text at 1280 px", fix: "Merge near-identical greys into primary, secondary and muted text colours." };
+      title: `${c.length} text colours (${list(c.map((x) => x.value), 6)}). The default yardstick is 3 plus white on dark.`,
+      where: findWidest(d).meta.url, evidence: `colour.text at ${widthOf(findWidest(d))} CSS px`, fix: "Merge near-identical greys into primary, secondary and muted text colours." };
   }],
   ["radii", (d) => {
-    const t = d[1280];
+    const t = findWidest(d);
     const r = t?.shape.radii || [];
-    const limit = t?.tokens.radii.length || 3;
+    const limit = 3;
     return r.length > limit && { severity: "low", category: "Shape", rule: "system.radii",
-      title: `Shape: ${r.length} corner radii (${list(r.map((x) => x.value), 6)}). ${t.tokens.radii.length ? `The site's tokens define ${limit}.` : "The default yardstick is 3."}`,
-      where: t.meta.url, evidence: "shape.radii at 1280 px", fix: "Use one radius for controls, one for containers, and full for pills." };
+      title: `${r.length} corner radii (${list(r.map((x) => x.value), 6)}). The default review threshold is ${limit}.`,
+      where: t.meta.url, evidence: `shape.radii at ${widthOf(findWidest(d))} CSS px`, fix: "Compare the radii of equivalent components with their documented variants." };
   }],
   ["button-looks", (d) => {
-    const b = d[1280]?.shape.controlLooks || [];
-    return b.length > 3 && { severity: "medium", category: "Buttons", rule: "system.button-looks",
-      title: `Buttons: ${b.length} different button looks on one page. The default yardstick is 3 (main, secondary, text).`,
-      where: list(b.map((x) => `${x.example} (${x.value})`), 4), evidence: "shape.controlLooks at 1280 px", fix: "Make every button one of three components with fixed height, radius and padding." };
+    const b = findWidest(d)?.shape.controlLooks || [];
+    return b.length > 3 && { severity: "low", category: "Buttons", rule: "system.button-looks",
+      title: `${b.length} different button looks on one page. The default yardstick is 3 (main, secondary, text).`,
+      where: list(b.map((x) => `${x.example} (${x.value})`), 4), evidence: `shape.controlLooks at ${widthOf(findWidest(d))} CSS px`, fix: "Compare buttons that have the same role, size and state, then consolidate unintended variants." };
   }],
   ["fixed-bars", (d) => {
-    const f = (d[390]?.fixed || []).sort((a, b) => b.share - a.share)[0];
-    return f?.share >= 0.3 && { severity: "high", category: "Mobile", rule: "mobile.fixed-bars-leave-room",
-      title: `Mobile: a fixed or sticky layer covers ${Math.round(f.share * 100)}% of the 390 px screen (${f.h} px high).`,
-      where: f.where, evidence: "fixed at 390 px; check the screenshot (often a cookie or sign-up layer)", fix: "Shrink it to a slim bar or let visitors close it with one tap; keep the page's buttons visible." };
+    const m = findNarrowest(d);
+    const f = (m?.fixed || []).filter((x) => x.pointerEvents !== "none").sort((a, b) => b.share - a.share)[0];
+    return f?.share >= 0.3 && { severity: "medium", category: "Mobile", rule: "mobile.fixed-bars-leave-room",
+      title: `A fixed or sticky layer’s box occupies ${Math.round(f.share * 100)}% of the ${widthOf(m)} CSS px viewport.`,
+      where: f.where, evidence: `fixed at ${widthOf(m)} CSS px`, fix: "Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it." };
   }],
   ["slow-paint", (d) => {
-    const w = [390, 1280].find((x) => d[x]?.meta.lcpMs > 2500);
-    return w && { severity: "medium", category: "Speed", rule: "performance.fast-first-view",
-      title: `Speed: the largest element painted after ${(d[w].meta.lcpMs / 1000).toFixed(1)} s at ${w} px (one lab load). The target is 2.5 s.`,
-      where: d[w].meta.url, evidence: "meta.lcpMs", fix: "Find the largest picture or text block in the first screen and load it first (preload, smaller file, no render-blocking scripts)." };
+    const m = Object.values(d).filter((x) => x.meta.lcpMs > 2500).sort((a, b) => b.meta.lcpMs - a.meta.lcpMs)[0];
+    return m && { severity: "low", category: "Speed", rule: "performance.fast-first-view",
+      title: `Largest Contentful Paint was ${(m.meta.lcpMs / 1000).toFixed(2)} s at ${widthOf(m)} CSS px in one lab load.`,
+      where: m.meta.url, evidence: "meta.lcpMs before scrolling", fix: "Repeat under documented conditions and check field data where available. Profile the LCP element before choosing an optimization." };
   }],
   ["layout-shift", (d) => {
-    const w = [390, 1280].find((x) => d[x]?.meta.cls > 0.1);
-    return w && { severity: "low", category: "Speed", rule: "performance.fast-first-view",
-      title: `Speed: content jumps while loading (layout shift ${d[w].meta.cls} at ${w} px). The target is 0.1 or less.`,
-      where: d[w].meta.url, evidence: "meta.cls", fix: "Reserve space for pictures, banners and embeds (width and height or aspect-ratio)." };
+    const m = Object.values(d).filter((x) => x.meta.cls > 0.1).sort((a, b) => b.meta.cls - a.meta.cls)[0];
+    return m && { severity: "low", category: "Speed", rule: "performance.fast-first-view",
+      title: `Layout shift measured ${m.meta.cls} before scrolling at ${widthOf(m)} CSS px in one lab load.`,
+      where: m.meta.url, evidence: "meta.cls before scrolling", fix: "Record a performance trace to identify which element moved and what caused the shift." };
   }],
   ["console-errors", (d) => {
-    const e = d[1280]?.meta.consoleErrors || [];
+    const e = findWidest(d)?.meta.consoleErrors || [];
     return e.length > 0 && { severity: "low", category: "Reliability", rule: "performance.works-when-extras-fail",
-      title: `Reliability: ${n(e.length, "script error")} in the browser console on load.`,
-      where: d[1280].meta.url, evidence: list(e.map((x) => x.slice(0, 80)), 2), fix: "Fix or remove the failing scripts; check nothing visible depends on them." };
+      title: `${n(e.length, "console error")} during capture.`,
+      where: findWidest(d).meta.url, evidence: list(e.map((x) => x.slice(0, 80)), 2), fix: "Reproduce the error and check whether it affects a visitor task." };
   }],
   ["page-language", (d) => {
-    const m = d[1280]?.meta;
+    const m = findWidest(d)?.meta;
     return m && !m.lang && { severity: "medium", category: "Accessibility", rule: "wcag-3.1.1",
-      title: "Accessibility: the page does not say its language (no lang on <html>), so screen readers may read it with the wrong voice.",
+      title: "the page does not say its language (no lang on <html>), so screen readers may read it with the wrong voice.",
       where: "html", evidence: "meta.lang", fix: 'Add lang="en" (or the page\'s language) to <html>.' };
   }],
   ["line-length", (d) => {
-    const l = d[1280]?.type.longLines || [], total = d[1280]?.type.longLinesTotal ?? l.length;
+    const l = findWidest(d)?.type.longLines || [], total = findWidest(d)?.type.longLinesTotal ?? l.length;
     return total > 0 && { severity: "medium", category: "Reading", rule: "content.line-length-readable",
-      title: `Reading: ${n(total, "paragraph")} running over 80 characters a line at 1280 px (longest listed ${Math.max(...l.map((x) => x.charsPerLine))}). The yardstick is 45 to 75.`,
-      where: list(l.map((x) => x.where)), evidence: "type.longLines at 1280 px", fix: "Cap the text column at about 65ch." };
+      title: `${n(total, "paragraph")} estimated at over 80 characters per line (longest listed ${Math.max(...l.map((x) => x.charsPerLine))}). The yardstick is 45 to 75.`,
+      where: list(l.map((x) => x.where), 3, total), evidence: `type.longLines at ${widthOf(findWidest(d))} CSS px`, fix: "Cap the text column at about 65ch." };
   }],
   ["line-height", (d) => {
-    const t = d[1280]?.type.tightBody || [], total = d[1280]?.type.tightBodyTotal ?? t.length;
+    const t = findWidest(d)?.type.tightBody || [], total = findWidest(d)?.type.tightBodyTotal ?? t.length;
     return total > 0 && { severity: "low", category: "Reading", rule: "system.line-height",
-      title: `Reading: ${n(total, "long paragraph")} with line height under 1.4 (tightest listed ${Math.min(...t.map((x) => x.lineHeight))}). The yardstick is 1.4 to 1.6.`,
-      where: list(t.map((x) => x.where)), evidence: "type.tightBody at 1280 px", fix: "Set body line-height to 1.5." };
+      title: `${n(total, "long paragraph")} with line height under 1.4 (tightest listed ${Math.min(...t.map((x) => x.lineHeight))}). The yardstick is 1.4 to 1.6.`,
+      where: list(t.map((x) => x.where), 3, total), evidence: `type.tightBody at ${widthOf(findWidest(d))} CSS px`, fix: "Set body line-height to 1.5." };
   }],
 ];
-export const CHECK_NAMES = CHECKS.map(([n]) => n);
-
-// pages: [{ slug, url, data: { 1280, 390 } }] -> findings with stable ids "<check>:<slug>", so re-drafting a run
-// (npm run report) keeps its marks lined up. A new audit is a new run folder with its own marks.
+// Stable ids keep review marks aligned when a run is re-drafted.
 export function draftFindings(pages) {
-  const findings = [], passed = new Set(CHECK_NAMES);
-  for (const p of pages) {
-    for (const [name, check] of CHECKS) {
-      const f = check(p.data);
-      if (!f) continue;
-      passed.delete(name);
-      findings.push({ id: `${name}:${p.slug}`, origin: "measured", page: p.slug, ...f, source: ruleInfo(f.rule).source,
-        shots: Object.keys(p.data).map((w) => `shots/${p.slug}-${w}.png`) });
-    }
-  }
-  return { findings, passed: [...passed] };
+  return pages.flatMap((p) => CHECKS.flatMap(([name, check]) => {
+    const finding = check(p.data);
+    return finding ? [{ id: `${name}:${p.slug}`, origin: "measured", page: p.slug, ...finding,
+      source: ruleInfo(finding.rule).source, shots: p.shots ?? [] }] : [];
+  }));
 }
 
 const RANK = { high: 0, medium: 1, low: 2 };
 export function renderReport(run) {
-  const fs_ = [...run.findings].sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+  const { review = {} } = run;
+  const ranked = [...run.findings].sort((a, b) => RANK[a.severity] - RANK[b.severity]);
+  const reviewed = ranked.filter((f) => f.origin === "judgement");
+  const confirmed = reviewed.filter((f) => f.confidence === "confirmed");
+  const candidates = ranked.filter((f) => !confirmed.includes(f));
   const out = [
-    `# UI/UX audit: ${run.site} (${run.date})`,
-    `Pages: ${run.pages.map((p) => `${p.url} (status ${p.status})`).join(", ")} at ${run.widths.join(" and ")} px. Read-only: no forms sent, no accounts made, robots.txt respected.`,
+    `# UI/UX audit of ${run.site} (${run.date})`,
     "",
-    run.findings.some((f) => f.origin === "judgement") ? "" : "Draft: measured findings only. Judgement findings (J01 ...) are added when Claude runs the skill on this folder.",
+    "## Scope",
     "",
-    "## Top fixes",
+    `Collector captures at configured viewport widths of ${run.widths.join(", ")} px in Chromium. Narrow profiles use mobile emulation.`,
+    "",
+    ...run.pages.map((p) => `- ${p.url} · ${p.captures.map(({ width, state, status, landedUrl }) =>
+      `${width} px ${state}${state === "unavailable" && status != null ? ` (${status})` : ""}${landedUrl && landedUrl !== p.url ? ` → ${landedUrl}` : ""}`).join(", ")}`),
+    "",
+    ...(review.scope || []).map((x) => `- ${x}`),
     "",
   ];
-  fs_.forEach((f, i) => out.push(
-    `${i + 1}. [${f.severity}] ${f.title}  \`${f.id}\``,
-    `   Where: ${f.where}`,
-    `   Evidence: ${f.evidence}; ${f.shots?.join(", ") || ""}`,
-    `   Rule: ${f.rule}, ${f.source}`,
-    `   Fix: ${f.fix}`,
-    ""));
-  if (!fs_.length) out.push("No measured problems.", "");
-  out.push("## Passed", "", run.passed.length ? `Measured and passed: ${run.passed.join(", ")}.` : "Nothing passed every page.", "",
-    "## Not tested", "", run.notTested.join(" "), "");
+  const section = (title, findings, intro) => {
+    out.push(`## ${title}`, "", intro, "");
+    findings.forEach((f, i) => {
+      const page = run.pages.find((p) => p.slug === f.page);
+      const source = f.source ? `[${f.rule}](${f.source})` : f.rule;
+      out.push(
+        `${i + 1}. **${f.category}** · ${f.severity}${f.confidence ? ` · ${f.confidence}` : ""} · ${f.title}  \`${f.id}\``,
+        `   - Where · ${page ? `${page.url} · ` : ""}${f.where}`,
+        ...(f.steps ? [`   - Reproduce · ${f.steps}`] : []),
+        `   - Evidence · ${[f.evidence, ...(f.shots || []).map((s) => `[${path.basename(s)}](${s})`)].filter(Boolean).join(" · ")}`,
+        ...(f.impact ? [`   - Impact · ${f.impact}`] : []),
+        `   - Fix · ${f.fix}`,
+        ...(f.verify ? [`   - Verify · ${f.verify}`] : []),
+        `   - Basis · ${source}`,
+        "");
+    });
+  };
+  section("Top fixes", confirmed.slice(0, 10), confirmed.length ? "" : "No findings have been confirmed in the review.");
+  if (confirmed.length > 10) section("Additional confirmed findings", confirmed.slice(10), "");
+  if (candidates.length) section("Candidates to verify", candidates, "Use the evidence to reproduce each candidate and establish its effect on a task.");
+  if (review.keep?.length) out.push("## Keep", "", ...review.keep.map((x) => `- ${x}`), "");
+  out.push("## Passed", "", run.passed.length ? run.passed.map((x) => `- ${x}`).join("\n") : "No check was recorded as passed.", "",
+    "## Not tested", "", run.notTested.map((x) => `- ${x}`).join("\n"), "");
   return out.join("\n").replace(/\n{3,}/g, "\n\n");
 }
 
-export const NOT_TESTED = ["Anything that needs a form send, a sign-in, a purchase or a search (error messages, checkout, accounts).",
-  "Keyboard focus and screen-reader order (needs a person or a scripted keyboard pass).",
-  "Judgement rules: menu wording, offer on the first screen, trust, content; Claude adds these when the skill runs."];
+export const NOT_TESTED = [
+  "Interaction states and complete journeys, including keyboard navigation, screen readers, form errors, and checkout.",
+  "Contrast over images or other backgrounds that the collector cannot resolve. Check these in the rendered view.",
+  "Real-user performance and responsiveness to input. Load measurements are individual lab samples.",
+  "Usability with representative users and effects on conversion.",
+];
 
-// Build findings.json and report.md from the measurements saved in a run folder. Judgement findings already in
-// findings.json are kept, so re-drafting after a check or rule change never loses Claude's or the owner's work.
-export function writeRun(dir, { site, origin, date, widths = [1280, 390] }) {
-  const pages = fs.readdirSync(path.join(dir, String(widths[0]))).filter((f) => f.endsWith(".json")).map((f) => {
+// Keep the manual review and rebuild measured candidates from captures still on disk.
+export function writeRun(dir, { site, origin, date, widths = [1280, 390], skipped = [] }) {
+  const widthDir = (w) => path.join(dir, String(w));
+  const filenames = new Set(widths.flatMap((w) => fs.existsSync(widthDir(w))
+    ? fs.readdirSync(widthDir(w)).filter((f) => f.endsWith(".json")) : []));
+  const pages = [...filenames].sort().map((f) => {
     const slug = f.replace(/\.json$/, "");
-    const data = Object.fromEntries(widths.map((w) => [w, path.join(dir, String(w), f)]).filter(([, file]) => fs.existsSync(file))
-      .map(([w, file]) => [w, JSON.parse(fs.readFileSync(file, "utf8"))]));
-    return { slug, url: data[widths[0]].meta.url, status: data[widths[0]].meta.status, data };
+    const snapshots = Object.fromEntries(widths.map((w) => [w, path.join(widthDir(w), f)])
+      .filter(([, file]) => fs.existsSync(file)).map(([w, file]) => [w, JSON.parse(fs.readFileSync(file, "utf8"))]));
+    const data = Object.fromEntries(Object.entries(snapshots).filter(([, m]) => m.type && m.meta.status >= 200 && m.meta.status < 400));
+    const meta = (snapshots[widths[0]] ?? Object.values(snapshots)[0]).meta;
+    const url = meta.requestedUrl ?? meta.url;
+    const captures = widths.map((width) => ({
+      width, status: snapshots[width]?.meta.status ?? null,
+      state: data[width] ? "captured" : snapshots[width] ? "unavailable" : "missing",
+      ...(data[width] ? { landedUrl: data[width].meta.url } : {}),
+    }));
+    const shots = Object.keys(data).map((w) => `shots/${slug}-${w}.png`).filter((shot) => fs.existsSync(path.join(dir, shot)));
+    return { slug, url, status: meta.status, data, captures, shots };
   });
-  // A page that did not load (error, 403 bot wall, timeout) is reported as not audited, never measured.
-  const ok = pages.filter((p) => widths.every((w) => p.data[w]?.type && p.data[w].meta.status < 400));
+  const ok = pages.filter((p) => Object.keys(p.data).length);
   const file = path.join(dir, "findings.json");
-  const kept = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).findings.filter((f) => f.origin === "judgement") : [];
+  const previous = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  const kept = (previous.findings ?? []).filter((f) => f.origin === "judgement");
   for (const f of kept) f.source ||= ruleInfo(f.rule).source;
-  const { findings, passed } = draftFindings(ok);
+  const findings = draftFindings(ok);
+  const review = previous.review;
+  const captureGaps = pages.flatMap((p) => p.captures.filter((c) => c.state !== "captured")
+    .map((c) => `${p.url} at ${c.width} px · ${c.state === "missing" ? "capture missing" : `capture unavailable (${c.status ?? "unknown status"})`}.`));
+  const skippedGaps = skipped.map(({ url, reason }) => `${url} · ${reason}.`);
   const run = {
-    site, origin, date, widths,
-    pages: pages.map(({ slug, url, status }) => ({ slug, url, status, audited: ok.some((p) => p.slug === slug) })),
-    findings: [...findings, ...kept], passed: ok.length ? passed : [], notTested: NOT_TESTED,
+    site, origin, date, widths, skipped, review,
+    pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),
+    findings: [...findings, ...kept], passed: review?.passed ?? [],
+    notTested: [...captureGaps, ...skippedGaps, ...(review?.notTested ?? NOT_TESTED)],
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 1) + "\n");
   fs.writeFileSync(path.join(dir, "report.md"), renderReport(run));

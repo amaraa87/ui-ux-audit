@@ -62,14 +62,36 @@ for (const p of paths) {
 // Speed is read as the page loads, before the scroll pass: scrolling brings lazy pictures into view and would
 // count them (and anything they push around) as the largest paint and as layout shift.
 const vitalsInit = () => {
-  window.__uxaVitals = { lcp: 0, cls: 0 };
-  try {
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.__uxaVitals.lcp = e.startTime))).observe({ type: "largest-contentful-paint", buffered: true });
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => !e.hadRecentInput && (window.__uxaVitals.cls += e.value))).observe({ type: "layout-shift", buffered: true });
-  } catch {}
+  const supported = PerformanceObserver.supportedEntryTypes;
+  let lcp = null, cls = null, sessionStart, lastShift, sessionValue = 0;
+  const observe = (type, consume) => {
+    if (!supported.includes(type)) return null;
+    const observer = new PerformanceObserver((list) => list.getEntries().forEach(consume));
+    observer.observe({ type, buffered: true });
+    return () => observer.takeRecords().forEach(consume);
+  };
+  const lcpEntries = observe("largest-contentful-paint", (e) => { lcp = e.startTime; });
+  const shiftEntries = observe("layout-shift", (e) => {
+    if (e.hadRecentInput) return;
+    if (lastShift !== undefined && e.startTime - lastShift < 1000 && e.startTime - sessionStart < 5000) {
+      sessionValue += e.value;
+    } else {
+      sessionStart = e.startTime;
+      sessionValue = e.value;
+    }
+    lastShift = e.startTime;
+    cls = Math.max(cls ?? 0, sessionValue);
+  });
+  window.__uxaVitals = () => {
+    lcpEntries?.();
+    shiftEntries?.();
+    return { lcpMs: lcp === null ? null : Math.round(lcp), cls: shiftEntries ? +(cls ?? 0).toFixed(3) : null };
+  };
 };
 for (const width of widths) {
-  const ctx = await browser.newContext({ viewport: { width, height: width <= 480 ? 844 : 900 }, deviceScaleFactor: width <= 480 ? 2 : 1, isMobile: width <= 480, hasTouch: width <= 480 });
+  const mobile = width <= 480;
+  const viewport = { width, height: mobile ? 844 : 900 };
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile });
   await ctx.addInitScript(vitalsInit);
   // The page's own background requests run as they would for any visitor. --get-only refuses all but GET/HEAD,
   // which can break demos and widgets that fetch with POST: a failure seen only under --get-only is not a finding.
@@ -93,7 +115,7 @@ for (const width of widths) {
       // An error page or a failed load is not the site: save its status and screenshot, measure nothing.
       if (!res || res.status() >= 400) throw Object.assign(new Error(`status ${res ? res.status() : "none"}`), { status: res?.status() ?? null });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
-      const vitals = await page.evaluate(() => ({ lcpMs: Math.round(window.__uxaVitals?.lcp || 0), cls: +(window.__uxaVitals?.cls || 0).toFixed(3) }));
+      const vitals = await page.evaluate(() => window.__uxaVitals?.() ?? { lcpMs: null, cls: null });
       // Lazy pictures: load them all (in this tab only) so measurements and full-page shots are complete. The cap
       // of 20 screens stops pages that keep growing as you scroll.
       await page.evaluate(async () => {
@@ -105,7 +127,8 @@ for (const width of widths) {
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(800);
       const data = await page.evaluate(`(${collect})()`);
-      Object.assign(data.meta, { status: res.status(), loadMs, consoleErrors: [...errors], ...vitals });
+      Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: mobile,
+        loadMs, consoleErrors: [...errors], ...vitals });
       fs.writeFileSync(file, JSON.stringify(data, null, 1));
       await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));
       const m = data.meta;

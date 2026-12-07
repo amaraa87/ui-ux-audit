@@ -31,11 +31,11 @@ Highest severity first. Each rule: id, severity, how to check it, the site types
 ### mobile.fixed-bars-leave-room: Stop banners and fixed bars from hiding buttons on phones
 high | measure on the page | any / any
 
-On phones, anything pinned to the screen (an offer or app banner, a cookie notice, a promo strip, a fixed header or bottom bar) never sits on top of a main action button, an apply or done button, or the way out of an open panel, and together such elements leave most of the screen to the page. Many visitors never dismiss a banner, so whatever it hides stays hidden. Promotional banners show on a few pages only, such as the home page, go away once the visitor moves on, and stay away after being closed.
+Pinned content leaves essential controls and information visible and operable.
 
-Check: At 390 × 844 and at 844 × 390 (landscape), on each page type and with each panel open (menu, filter panel, gallery, added-to-cart notice), collect all fixed or sticky elements. Fail if any of them intersects a primary button, an apply, done or close control, or a form field; fail if together they cover half or more of the viewport height. Dismiss each banner and open a second page: fail if it is shown again.
+Check: Check the first view and relevant scrolled, open-panel and focused states. Verify what the layer actually covers and whether it prevents the next action or fully obscures the focused component. Treat area measurements as leads about what to inspect. If dismissal is available and safe, check the return to the task.
 
-Sources: https://baymard.com/blog/benefits-ux-audit-ecommerce https://baymard.com/blog/ux-audit-checklist-template https://baymard.com/blog/website-usability https://baymard.com/research-articles/back-button-expectations https://baymard.com/research-articles/deemphasize-install-app-ads https://baymard.com/research-articles/food-delivery-takeout-launch https://baymard.com/research-articles/live-chat-usability-issues https://baymard.com/research-articles/mobile-commerce-design https://baymard.com/research-articles/responsive-upscaling https://baymard.com/research-articles/travel-accommodations-booking-search
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html https://baymard.com/research-articles/deemphasize-install-app-ads
 
 ### mobile.floating-chat-covers-content: Keep floating chat buttons from covering the page on phones
 high | measure on the page | any / any
@@ -85,11 +85,11 @@ Sources: https://baymard.com/blog/heuristic-evaluation-find-ux-issues https://ba
 ### mobile.tap-target-size: Make everything tappable big enough and well spaced
 high | measure on the page | any / any
 
-On phones every link, button, menu row, close mark and slider handle has a touch area of at least about 7 × 7 mm, with clear space between neighbours, so taps register and do not land on the wrong thing. Missed and stray taps are nearly always caused by the page, not by clumsy fingers.
+Provide comfortable, separated pointer targets. Use 44 × 44 CSS px as an ergonomic review prompt. WCAG 2.2 separately specifies minimum target size at AA and enhanced target size at AAA.
 
-Check: At 390px width, measure the clickable box of every link, button, input and custom control (including close marks, menu rows, slider handles, list-page controls). Fail any box smaller than about 7 × 7 mm (roughly 44 × 44 CSS px on a common phone), and flag neighbouring targets whose boxes overlap or touch with no gap.
+Check: Measure the actual hit area, including padding and clickable overlays. Under 2.5.8 verify whether it meets 24 × 24 CSS px or an exception applies, including the 24 CSS px diameter spacing test. Verify the control with the relevant input method before ranking it.
 
-Sources: https://baymard.com/blog/benefits-ux-audit-ecommerce https://baymard.com/blog/button-design https://baymard.com/blog/conversion-audit https://baymard.com/blog/heuristic-evaluation-find-ux-issues https://baymard.com/blog/ux-audit-checklist-template https://baymard.com/blog/ux-design-examples https://baymard.com/blog/ux-statistics https://baymard.com/blog/website-usability https://baymard.com/research-articles/2021-luxury-ecommerce-benchmark https://baymard.com/research-articles/2021-telco-benchmark https://baymard.com/research-articles/back-button-expectations https://baymard.com/research-articles/handling-accidental-taps-on-touch-devices https://baymard.com/research-articles/live-chat-usability-issues https://baymard.com/research-articles/mobile-commerce-design https://baymard.com/research-articles/mobile-dropdown-navigation https://baymard.com/research-articles/provide-comparison-features
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html
 
 ### mobile.ask-permissions-in-context: Ask for location or notifications only when needed
 medium | measure on the page | any / any

@@ -1,22 +1,18 @@
 # ui-ux-audit
 
-A Claude Code skill that audits a website for UI and UX problems and writes a ranked, plain-English report:
-each finding has a measured count or value, a rule id with a source link, and a concrete fix. Around it: a
-harness to try it on any site, a review page to mark findings right or wrong, and a score that shows which
-rules to improve.
+An agent skill for auditing web usability, visual design, responsive layouts and accessibility. It follows the visitor’s task and produces ranked findings with evidence, user impact, a source and a fix to verify. The repository includes a Playwright collector, a review page and precision scoring.
 
-## Use the skill in Claude Code
+## Use the skill
 
-The skill folder is linked into Claude Code (`~/.claude/skills/ui-ux-audit -> skill/`). Ask in plain words:
+Open [skill/SKILL.md](skill/SKILL.md) or load the skill from your agent’s skill directory. This workspace’s Claude Code install links to the repository’s skill folder. Try one of these requests.
 
 ```
-audit https://example.com
-check the UX of https://example.com/pricing on desktop and phone
-why does https://example.com convert badly?
+Audit https://example.com/pricing for someone comparing plans on a phone.
+Review the checkout steps I can reach without submitting an order.
+Use this saved audit run to review the homepage for a keyboard-only visitor.
 ```
 
-It opens the pages read-only (no form sends, no sign-ins), measures them at 1280 and 390 px, walks the rule
-files and writes the report.
+For live pages, the audit opens the site in read-only mode, collects evidence and verifies the relevant interaction states. Saved runs, screenshots and source code support a review within the scope of the artifacts supplied.
 
 ## Setup
 
@@ -39,11 +35,9 @@ folder per run, `runs/<host>/<run>/` (`<run>` is the date and time, such as `202
 - `1280/*.json`, `390/*.json`: the measurements (type, colours, contrast, radii, buttons, tap targets, headings,
   labels, pictures, fixed bars, speed)
 - `shots/*.png`: full-page screenshots (not committed)
-- `findings.json` and `report.md`: the measured findings, each with an id such as `contrast:home`
+- `findings.json` and `report.md`: capture coverage and automated candidates with stable ids such as `contrast:home`
 
-The draft holds only what can be measured. For judgement findings (menu wording, the offer, trust), ask Claude
-to "audit runs/<host>/<run> with the ui-ux-audit skill"; it adds `J01...` findings and re-renders the report.
-A page that fails to load or returns an error is listed as not audited, never measured.
+For an expert review, ask the agent to audit the saved run with the skill. Confirmed findings go under Top fixes, with other leads under Candidates to verify. The report records failures and missing captures per viewport and still uses the available measurements. Add reviewed findings and coverage using the [saved run format](skill/references/method.md#6-reviewable-runs).
 
 `npm run report -- runs/<host>/<run>` re-drafts a run from its saved measurements without loading the site,
 so you can re-score old runs after changing a check.
@@ -89,15 +83,10 @@ feedback.jsonl       your review marks
 test/                collector test pages
 ```
 
-## Known limits
+## Capture limits
 
-Open accuracy problems seen in the seeded runs are listed in [BACKLOG.md](BACKLOG.md) as the first items for
-the improvement loop.
-
-- A fixed layer with `pointer-events: none` (a decorative gradient or watermark) still counts as covering the
-  screen in the "fixed or sticky layer" finding; check the screenshot before marking it correct.
-- Pages are measured as a first-time visitor sees them, consent and country pop-ups included; nothing is
-  clicked away.
-
-The rules are paraphrased from public usability research, WCAG 2.2 and design-system practice; each rule keeps
-its source links.
+- The preset narrow capture uses Chromium mobile emulation. Use the target device or browser to verify platform-specific behavior.
+- The collector measures the DOM after a bounded scroll pass and takes a full-page screenshot when possible. Sample first-view and interaction states separately when the task depends on them.
+- The contrast check handles common solid backgrounds. Inspect media, gradients, generated layers and other complex backgrounds in the rendered UI.
+- The checked-in runs come from the original collector. Re-drafting improves report interpretation. A fresh capture is needed to apply measurement changes.
+- The rule library combines standards with research and design heuristics. The [audit method](skill/references/method.md) explains the evidence each kind of claim requires.

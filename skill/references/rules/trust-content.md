@@ -254,11 +254,11 @@ Sources: https://baymard.com/research-articles/new-research-digital-subscription
 ### content.readable-font-size: Use text large enough to read on a phone
 medium | measure on the page | any / any
 
-Running text is set in a size that reads comfortably on a phone without zooming, and small print is not used for anything visitors need to know. However well the rest of a site works, people will not order from it if they struggle to read it.
+Keep decision-critical text legible at the supported viewports and text sizes.
 
-Check: At 390px width, read the computed font size of paragraphs, list text and form labels. Fail if body text is below 16 CSS pixels, or if any visible text that carries information (prices, conditions, labels) is below 12 CSS pixels.
+Check: Inspect essential text in context, including prices, conditions and field labels. Use the collector’s 12 CSS px and 16 CSS px flags as prompts to inspect legibility and hierarchy. Test text resizing independently when making a WCAG 1.4.4 claim.
 
-Sources: https://baymard.com/blog/website-usability https://baymard.com/research-articles/conversion-design
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html https://baymard.com/research-articles/conversion-design
 
 ### content.shortened-list-says-so: Make a shortened list clearly say there is more
 medium | measure on the page | any / any

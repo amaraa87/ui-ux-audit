@@ -43,7 +43,10 @@ for (const [host, { origin, paths }] of byHost) {
   first = false;
   const txt = await robots(origin);
   const allowed = txt === null ? [] : paths.filter((p) => robotsAllows(txt, p));
-  for (const p of paths.filter((x) => !allowed.includes(x))) console.error(`skip ${origin}${p}: ${txt === null ? "robots.txt unreachable" : "disallowed by robots.txt"}`);
+  const skipped = paths.filter((p) => !allowed.includes(p)).map((p) => ({
+    url: origin + p, reason: txt === null ? "robots.txt unreachable" : "disallowed by robots.txt",
+  }));
+  for (const { url, reason } of skipped) console.error(`skip ${url}: ${reason}`);
   if (!allowed.length) { failed++; continue; }
 
   // Claim a new folder atomically (non-recursive mkdir fails on an existing one), so this process only ever
@@ -59,8 +62,12 @@ for (const [host, { origin, paths }] of byHost) {
   // A failed collector leaves a half-made folder of this run only (it is always new): remove it.
   if (r.status !== 0) { console.error(`collector failed for ${host}`); fs.rmSync(dir, { recursive: true, force: true }); failed++; continue; }
 
-  const { ok, pages, measured, kept } = writeRun(dir, { site: host, origin, date, widths: WIDTHS });
-  for (const p of pages.filter((x) => !ok.includes(x))) console.error(`not audited ${p.url}: status ${WIDTHS.map((w) => p.data[w]?.meta.status).join("/")}`);
+  const { ok, pages, measured, kept } = writeRun(dir, { site: host, origin, date, widths: WIDTHS, skipped });
+  for (const p of pages) {
+    for (const c of p.captures.filter((capture) => capture.state !== "captured")) {
+      console.error(`not captured ${p.url} at ${c.width} px: ${c.status ?? c.state}`);
+    }
+  }
   console.log(`${path.relative(ROOT, dir)}: ${measured} measured findings${kept ? `, ${kept} judgement kept` : ""}`);
   if (!ok.length) failed++;
 }

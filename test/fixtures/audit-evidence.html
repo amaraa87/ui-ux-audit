@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit evidence</title>
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .hero { position: relative; background: #fff; }
+  .hero img { display: block; width: 100%; height: 90px; }
+  .hero p { position: absolute; inset: 8px; color: #fff; }
+  .generated { position: relative; color: #fff; }
+  .generated::before { position: absolute; inset: 0; content: ""; background: #151515; z-index: -1; }
+  .flat { color: #b0b0b0; background: #fff; }
+  .near { margin-top: 40px; color: #b0b0b0; }
+  button { width: 20px; height: 20px; padding: 0; }
+  button::after { position: absolute; inset: 0; content: ""; pointer-events: none; }
+</style>
+<body>
+<h1 class="sr">Page heading</h1>
+<h1 hidden>Hidden heading</h1>
+<h2 aria-hidden="true">Ignored heading</h2>
+<div class="hero">
+  <img src="/noise.png" alt="">
+  <p id="photo">White text over an in-flow photo</p>
+</div>
+<p class="generated" id="pseudo">White text over a generated background</p>
+<p class="flat" id="flat">Low contrast on a solid color</p>
+<img src="/noise.png" width="30" height="30" alt="">
+<p class="near" id="near">Low contrast near a non-overlapping image</p>
+<button>Go</button>
+<button disabled>Stop</button>
+</body>
+</html>

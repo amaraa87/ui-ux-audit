@@ -79,29 +79,53 @@
     return out;
   };
   const hex = (c) => "#" + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
-  const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
   const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
   const ratio = (a, b) => {
     const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
     return (x + 0.05) / (y + 0.05);
   };
   const over = (top, under) => [0, 1, 2].map((i) => top[3] * top[i] + (1 - top[3]) * under[i]).concat(1);
-  // The colour behind an element: see-through layers flattened down to the first solid one.
-  // A background picture or gradient makes the answer unknown; such text is listed apart, not judged.
-  const ground = (el) => {
+  const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  const mediaSelector = "img, video, canvas, svg";
+  const mediaByBranch = new WeakMap();
+  const mediaIn = (branch) => {
+    if (!mediaByBranch.has(branch)) {
+      mediaByBranch.set(branch, branch.matches(mediaSelector) ? [branch] : [...branch.querySelectorAll(mediaSelector)]);
+    }
+    return mediaByBranch.get(branch);
+  };
+  const pseudoByElement = new WeakMap();
+  const pseudoPaint = (el) => {
+    if (!pseudoByElement.has(el)) {
+      pseudoByElement.set(el, ["::before", "::after"].some((pseudo) => {
+        const s = cs(el, pseudo);
+        return s.content !== "none" && s.content !== "normal" && s.display !== "none" &&
+          (s.backgroundImage !== "none" || rgba(s.backgroundColor)[3] > 0 || s.content.startsWith("url("));
+      }));
+    }
+    return pseudoByElement.get(el);
+  };
+  const complexPaint = (s) => +s.opacity !== 1 || s.mixBlendMode !== "normal" || s.filter !== "none" ||
+    (s.backdropFilter && s.backdropFilter !== "none");
+  // Measure solid backgrounds. Overlapping media and generated paint can change the effective colour.
+  const ground = (el, rects) => {
     const layers = [];
-    for (let e = el; e; e = e.parentElement) {
+    let solid = false;
+    for (let e = el, child = null; e; child = e, e = e.parentElement) {
       const s = cs(e);
-      if (s.backgroundImage !== "none") return { image: true };
-      // A photo laid under the content: an absolutely placed img/video/picture sibling that covers the text.
-      const r = el.getBoundingClientRect();
-      const photo = [...e.children].some((c) => c !== el && !c.contains(el) && (/^(IMG|VIDEO|PICTURE)$/.test(c.tagName) || c.querySelector?.("img, video")) && cs(c).position === "absolute" && (({ left, top, right, bottom }) => left <= r.left + 1 && top <= r.top + 1 && right >= r.right - 1 && bottom >= r.bottom - 1)(c.getBoundingClientRect()));
-      if (photo) return { image: true };
+      if (complexPaint(s) || pseudoPaint(e)) return null;
+      if (solid) continue;
+      if (s.backgroundImage !== "none") return null;
+      for (const branch of e.children) {
+        if (branch === child || !rects.some((r) => overlaps(r, branch.getBoundingClientRect()))) continue;
+        if (pseudoPaint(branch) || mediaIn(branch).some((m) => visible(m) && rects.some((r) => overlaps(r, m.getBoundingClientRect())))) return null;
+      }
       const c = rgba(s.backgroundColor);
       if (c[3] > 0) layers.push(c);
-      if (c[3] >= 0.999) break;
+      solid = c[3] >= 0.999;
     }
-    return { rgb: layers.reduceRight((under, top) => over(top, under), [255, 255, 255, 1]) };
+    return layers.reduceRight((under, top) => over(top, under), [255, 255, 255, 1]);
   };
 
   // What the system defines: custom properties declared in same-origin style sheets.
@@ -140,7 +164,7 @@
 
   const sizes = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
   const lowContrast = [], textOnImage = [], longLines = [], tightBody = [];
-  let textNodes = 0;
+  let textNodes = 0, unknownContrast = 0;
   const all = [...document.body.querySelectorAll("*")].filter((el) => !el.closest("svg, noscript, template") && visible(el));
   for (const el of all) {
     const s = cs(el);
@@ -148,8 +172,8 @@
     if (bg[3] > 0) count(surfaces, hex(bg) + (bg[3] < 1 ? ` @${Math.round(bg[3] * 100)}%` : ""));
     const rad = s.borderTopLeftRadius;
     if (rad !== "0px" && (bg[3] > 0 || s.borderTopWidth !== "0px" || el.tagName === "IMG")) count(radii, parseFloat(rad) >= 999 ? "full" : rad);
-    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (!own) continue;
+    const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own.length) continue;
     textNodes++;
     const px = parseFloat(s.fontSize);
     count(sizes, `${Math.round(px * 10) / 10}px`);
@@ -157,13 +181,21 @@
     count(families, s.fontFamily.split(",")[0].replace(/["']/g, "").trim());
     const ink = rgba(s.color);
     count(inks, hex(ink));
-    const g = ground(el);
-    const large = px >= 24 || (px >= 18.66 && +s.fontWeight >= 700);
-    if (g.image) {
-      if (textOnImage.length < 15) textOnImage.push({ where: sel(el), text: text(el, 30), colour: hex(ink) });
-    } else {
-      const r = ratio(over(ink, g.rgb), g.rgb);
-      if (r < (large ? 3 : 4.5)) lowContrast.push({ where: sel(el), text: text(el, 30), ratio: +r.toFixed(2), need: large ? 3 : 4.5, ink: hex(ink), ground: hex(g.rgb), size: s.fontSize });
+    if (!el.closest("button:disabled, select:disabled, input:disabled, textarea:disabled, option:disabled, optgroup:disabled")) {
+      const rects = own.flatMap((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return [...range.getClientRects()];
+      });
+      const g = ground(el, rects);
+      const need = px >= 24 || (px >= 56 / 3 && +s.fontWeight >= 700) ? 3 : 4.5;
+      if (!g) {
+        unknownContrast++;
+        if (textOnImage.length < 15) textOnImage.push({ where: sel(el), text: text(el, 30), colour: hex(ink) });
+      } else {
+        const r = ratio(over(ink, g), g);
+        if (r < need) lowContrast.push({ where: sel(el), text: text(el, 30), ratio: r, need, ink: hex(ink), ground: hex(g), size: s.fontSize });
+      }
     }
     // Reading comfort on long paragraphs: characters per line and line height.
     if (el.tagName === "P" && text(el, 2000).length > 160) {
@@ -192,7 +224,7 @@
     // else the nearest positioned ancestor (a "stretched link" whose ::after covers the whole card).
     const inSentence = el.tagName === "A" && !!el.closest("p");
     let box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-    for (const p of ["::before", "::after"].map((x) => cs(el, x)).filter((x) => x.content !== "none" && x.position === "absolute")) {
+    for (const p of ["::before", "::after"].map((x) => cs(el, x)).filter((x) => x.content !== "none" && x.position === "absolute" && x.pointerEvents !== "none")) {
       let cb = el;
       if (s.position === "static" && s.transform === "none") {
         cb = el.parentElement;
@@ -210,7 +242,7 @@
       box = { left: Math.min(box.left, x1), top: Math.min(box.top, y1), right: Math.max(box.right, x2), bottom: Math.max(box.bottom, y2) };
     }
     const tw = box.right - box.left, th = box.bottom - box.top;
-    if (W <= 480 && !inSentence && (tw < 44 || th < 44)) {
+    if (W <= 480 && !inSentence && !el.matches(":disabled") && s.pointerEvents !== "none" && (tw < 44 || th < 44)) {
       small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
     }
     const name = (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt || el.querySelector("[aria-label]")?.getAttribute("aria-label") || el.querySelector("svg title")?.textContent || el.value || "").trim();
@@ -219,7 +251,10 @@
   }
 
   // Headings: order, skipped levels, main heading count.
-  const heads = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")].filter(visible).map((h) => ({ level: +(h.getAttribute("aria-level") || h.tagName[1]), text: text(h, 50), size: cs(h).fontSize }));
+  const heads = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")]
+    .filter((h) => !h.closest('[inert], [aria-hidden="true"]') && cs(h).visibility === "visible" &&
+      ((h.checkVisibility?.() ?? !!h.getClientRects().length) || cs(h).display === "contents"))
+    .map((h) => ({ level: +(h.getAttribute("aria-level") || h.tagName[1]) || 2, text: text(h, 50), size: cs(h).fontSize }));
   const skips = [];
   heads.forEach((h, i) => { if (i && h.level > heads[i - 1].level + 1) skips.push(`h${heads[i - 1].level} -> h${h.level} at "${h.text}"`); });
 
@@ -272,7 +307,7 @@
   const fixed = all.map((el) => [el, cs(el), el.getBoundingClientRect()]).filter(([, s, r]) => stuck(s, r)).map(([el, s, r]) => {
     const h = s.position === "sticky" ? Math.min(r.height, H) : Math.max(0, Math.min(r.bottom, H) - Math.max(r.top, 0));
     const w = Math.max(0, Math.min(r.right, W) - Math.max(r.left, 0));
-    return { where: sel(el), position: s.position, h: Math.round(h), share: +((h * w) / (W * H)).toFixed(2) };
+    return { where: sel(el), position: s.position, h: Math.round(h), share: +((h * w) / (W * H)).toFixed(2), pointerEvents: s.pointerEvents };
   }).filter((x) => x.h > 0);
 
   const navs = [...document.querySelectorAll("nav, [role=navigation]")].filter(visible).map((n) => ({ where: sel(n), items: n.querySelectorAll("a[href], button").length, current: !!n.querySelector("[aria-current]") }));
@@ -289,7 +324,7 @@
   return {
     meta, tokens,
     type: { textElements: textNodes, sizes: sorted(sizes), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
-    colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage },
+    colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage, unknownContrast },
     shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
     targets: { checked: W <= 480, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },

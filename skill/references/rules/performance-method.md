@@ -95,11 +95,11 @@ Sources: https://baymard.com/blog/benefits-ux-audit-ecommerce https://baymard.co
 ### performance.fast-first-view: Make pages show their main content quickly
 high | measure on the page | any / any
 
-Pages load fast on an ordinary phone connection: pictures are compressed and sized for the screen, files are cached, and the content in view comes first. Where a wait cannot be avoided, a loading indicator shows that something is happening. Slow pages lose visitors before they have seen anything.
+Make meaningful content visible early and minimize unexpected layout movement. Communicate progress during meaningful waits.
 
-Check: Load each page at 390px width with a mid-range phone and 4G throttling profile. Fail if the largest visible element takes longer than about 3 seconds to appear, if any image file is more than twice the size at which it is displayed, or if an action that takes over a second shows no loading cue.
+Check: Repeat lab runs under recorded device, network and cache conditions. Record LCP and load-window CLS as diagnostics. Where field data exists, report its scope and compare LCP, INP and CLS against their 75th-percentile thresholds. Test feedback for waits as an interaction check.
 
-Sources: https://baymard.com/blog/ux-statistics https://baymard.com/blog/website-usability https://baymard.com/blog/what-is-ux
+Sources: https://web.dev/articles/vitals https://web.dev/articles/cls
 
 ### performance.key-paths-work: Test the main path of the live site regularly
 high | measure on the page | any / any
@@ -113,11 +113,11 @@ Sources: https://baymard.com/research-articles/bugs-and-user-experience https://
 ### performance.no-overlap-at-any-width: Keep content from overlapping or being cut off at any width
 high | measure on the page | any / any
 
-A page holds together not only at typical phone and desktop sizes but at the widths in between and in every state: with the menu or a fold-out open, with error messages showing, with fields filled in by the browser. Text never stacks on other text, nothing covers a button, nothing is cut off. Visitors read such breakage as an unprofessional or even hacked site and leave, most of all on order and payment pages.
+Keep essential content and controls available when the layout changes, including while menus or validation messages are open.
 
-Check: Render each page at 320, 360, 390, 480, 600, 768, 900, 1024, 1280, 1440 and 1920px width, in its default state and with the menu open, each fold-out open, the form submitted empty (errors showing) and the form fields autofilled. In each case fail if two text boxes, or a text box and a control, intersect; if text overflows its container and is clipped; if an element lies partly outside the viewport; or if the page scrolls sideways (document width greater than viewport width).
+Check: Inspect widths around the affected breakpoint and reproduce clipping, unwanted overlap or page-level scrolling in the relevant state. For WCAG 1.4.10, test the applicable reflow dimensions and check exceptions for content that needs a two-dimensional layout.
 
-Sources: https://baymard.com/research-articles/bugs-and-user-experience https://baymard.com/research-articles/ecommerce-layout-bugs https://baymard.com/research-articles/mobile-commerce-design https://baymard.com/research-articles/native-mobile-apps-launch https://baymard.com/research-articles/perceived-security-of-payment-form
+Sources: https://www.w3.org/WAI/WCAG22/Understanding/reflow.html https://baymard.com/research-articles/ecommerce-layout-bugs
 
 ### performance.quick-response-on-phones: Make pages respond quickly to taps on phones
 high | measure on the page | any / any

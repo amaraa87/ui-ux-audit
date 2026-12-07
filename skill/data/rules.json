@@ -6585,10 +6585,10 @@
    "en": "Stop banners and fixed bars from hiding buttons on phones",
    "mn": "Гар утсан дээр наалдсан самбар, зар товчийг халхлахгүй байлгаарай"
   },
-  "rule": "On phones, anything pinned to the screen (an offer or app banner, a cookie notice, a promo strip, a fixed header or bottom bar) never sits on top of a main action button, an apply or done button, or the way out of an open panel, and together such elements leave most of the screen to the page. Many visitors never dismiss a banner, so whatever it hides stays hidden. Promotional banners show on a few pages only, such as the home page, go away once the visitor moves on, and stay away after being closed.",
+  "rule": "Pinned content leaves essential controls and information visible and operable.",
   "detect": {
    "from": "dom",
-   "how": "At 390 × 844 and at 844 × 390 (landscape), on each page type and with each panel open (menu, filter panel, gallery, added-to-cart notice), collect all fixed or sticky elements. Fail if any of them intersects a primary button, an apply, done or close control, or a form field; fail if together they cover half or more of the viewport height. Dismiss each banner and open a second page: fail if it is shown again."
+   "how": "Check the first view and relevant scrolled, open-panel and focused states. Verify what the layer actually covers and whether it prevents the next action or fully obscures the focused component. Treat area measurements as leads about what to inspect. If dismissal is available and safe, check the return to the task."
   },
   "applies_to": [
    "any"
@@ -6603,16 +6603,8 @@
    "mn": "Гар утсан дээр «{page}» хуудсанд дэлгэцэнд наалдсан «{label}» самбар «{label2}»-г халхалж, наалдсан самбарууд нийлээд дэлгэцийн {count} хувийг эзэлж байна. Зарыг зөвхөн нүүр хуудсанд харуулж, хуудастай хамт гүйлгэгддэг болгоорой, зочин хаасны дараа дахин бүү гаргаарай."
   },
   "sources": [
-   "https://baymard.com/blog/benefits-ux-audit-ecommerce",
-   "https://baymard.com/blog/ux-audit-checklist-template",
-   "https://baymard.com/blog/website-usability",
-   "https://baymard.com/research-articles/back-button-expectations",
-   "https://baymard.com/research-articles/deemphasize-install-app-ads",
-   "https://baymard.com/research-articles/food-delivery-takeout-launch",
-   "https://baymard.com/research-articles/live-chat-usability-issues",
-   "https://baymard.com/research-articles/mobile-commerce-design",
-   "https://baymard.com/research-articles/responsive-upscaling",
-   "https://baymard.com/research-articles/travel-accommodations-booking-search"
+   "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html",
+   "https://baymard.com/research-articles/deemphasize-install-app-ads"
   ]
  },
  {
@@ -7046,10 +7038,10 @@
    "en": "Make everything tappable big enough and well spaced",
    "mn": "Дардаг зүйл бүрийг хангалттай том, хоорондоо зайтай болгоорой"
   },
-  "rule": "On phones every link, button, menu row, close mark and slider handle has a touch area of at least about 7 × 7 mm, with clear space between neighbours, so taps register and do not land on the wrong thing. Missed and stray taps are nearly always caused by the page, not by clumsy fingers.",
+  "rule": "Provide comfortable, separated pointer targets. Use 44 × 44 CSS px as an ergonomic review prompt. WCAG 2.2 separately specifies minimum target size at AA and enhanced target size at AAA.",
   "detect": {
    "from": "dom",
-   "how": "At 390px width, measure the clickable box of every link, button, input and custom control (including close marks, menu rows, slider handles, list-page controls). Fail any box smaller than about 7 × 7 mm (roughly 44 × 44 CSS px on a common phone), and flag neighbouring targets whose boxes overlap or touch with no gap."
+   "how": "Measure the actual hit area, including padding and clickable overlays. Under 2.5.8 verify whether it meets 24 × 24 CSS px or an exception applies, including the 24 CSS px diameter spacing test. Verify the control with the relevant input method before ranking it."
   },
   "applies_to": [
    "any"
@@ -7064,22 +7056,8 @@
    "mn": "Гар утсан дээр «{page}» хуудасны {count} холбоос, товч {limit} мм-ээс жижиг эсвэл хоорондоо хэт ойрхон байна (жишээ нь «{label}»). Хуруугаар дарахад онохгүй, эсвэл буруу зүйл дарагдаж байна. Тэдгээрийг томруулж, хооронд нь зай гаргаарай."
   },
   "sources": [
-   "https://baymard.com/blog/benefits-ux-audit-ecommerce",
-   "https://baymard.com/blog/button-design",
-   "https://baymard.com/blog/conversion-audit",
-   "https://baymard.com/blog/heuristic-evaluation-find-ux-issues",
-   "https://baymard.com/blog/ux-audit-checklist-template",
-   "https://baymard.com/blog/ux-design-examples",
-   "https://baymard.com/blog/ux-statistics",
-   "https://baymard.com/blog/website-usability",
-   "https://baymard.com/research-articles/2021-luxury-ecommerce-benchmark",
-   "https://baymard.com/research-articles/2021-telco-benchmark",
-   "https://baymard.com/research-articles/back-button-expectations",
-   "https://baymard.com/research-articles/handling-accidental-taps-on-touch-devices",
-   "https://baymard.com/research-articles/live-chat-usability-issues",
-   "https://baymard.com/research-articles/mobile-commerce-design",
-   "https://baymard.com/research-articles/mobile-dropdown-navigation",
-   "https://baymard.com/research-articles/provide-comparison-features"
+   "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/target-size-enhanced.html"
   ]
  },
  {
@@ -8836,10 +8814,10 @@
    "en": "Use text large enough to read on a phone",
    "mn": "Гар утсан дээр уншихад хангалттай том үсэг ашиглаарай"
   },
-  "rule": "Running text is set in a size that reads comfortably on a phone without zooming, and small print is not used for anything visitors need to know. However well the rest of a site works, people will not order from it if they struggle to read it.",
+  "rule": "Keep decision-critical text legible at the supported viewports and text sizes.",
   "detect": {
    "from": "dom",
-   "how": "At 390px width, read the computed font size of paragraphs, list text and form labels. Fail if body text is below 16 CSS pixels, or if any visible text that carries information (prices, conditions, labels) is below 12 CSS pixels."
+   "how": "Inspect essential text in context, including prices, conditions and field labels. Use the collector’s 12 CSS px and 16 CSS px flags as prompts to inspect legibility and hierarchy. Test text resizing independently when making a WCAG 1.4.4 claim."
   },
   "applies_to": [
    "any"
@@ -8854,7 +8832,7 @@
    "mn": "«{page}» хуудасны бичвэр {count} пикселийн хэмжээтэй тул гар утсан дээр уншихад хэтэрхий жижиг байна. Дор хаяж {limit} пиксел болгож томруулаарай."
   },
   "sources": [
-   "https://baymard.com/blog/website-usability",
+   "https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html",
    "https://baymard.com/research-articles/conversion-design"
   ]
  },
@@ -9132,10 +9110,10 @@
    "en": "Make everything usable by keyboard, with a visible focus mark",
    "mn": "Бүх зүйлийг хулганагүйгээр, зөвхөн компьютерын гараар ашиглаж болдог байг"
   },
-  "rule": "Everything on the site can be reached and operated with the keyboard alone: Tab and Shift+Tab move through menus, list items, filters and form fields in a sensible order, Enter activates them, and nothing traps the focus. The focused element is always visibly marked, and a skip link at the top jumps past the menu to the main content.",
+  "rule": "Keyboard users can reach and operate the controls needed for the task. Focus follows a meaningful order, remains visible and can leave each component. Repeated content has a way to be bypassed.",
   "detect": {
    "from": "dom",
-   "how": "At 1280px press Tab repeatedly from the top of each page. Fail if any link, button or field never receives focus; if the focused element looks the same as when unfocused (no outline, border or background change); if the order jumps against the visual order; if focus cannot leave a component with Tab or Shift+Tab; or if the first focusable element is not a link to the main content."
+   "how": "Follow the task at the relevant viewport and state. Use Tab and Shift+Tab to move between widgets and the widget’s expected keys within it. Check visible focus, escape routes, focus order and restore behavior after dismissing dialogs. Look for a usable mechanism to bypass repeated content."
   },
   "applies_to": [
    "any"
@@ -9150,10 +9128,10 @@
    "mn": "«{page}» хуудасны {count} товч, холбоос, талбар руу хулганагүйгээр, зөвхөн гарын товчоор очих боломжгүй, эсвэл сонгогдсон үедээ ямар ч тэмдэггүй байна. Хулгана ашиглаж чадахгүй зочид энд гацна. Бүгдэд нь гарын товчоор очдог, сонгогдоход тод хүрээтэй болгоорой."
   },
   "sources": [
-   "https://baymard.com/blog/website-usability",
-   "https://baymard.com/research-articles/accessibility-benchmark-launch",
-   "https://baymard.com/research-articles/european-accessibility-act-2025",
-   "https://baymard.com/research-articles/links-accessibility"
+   "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"
   ]
  },
  {
@@ -9313,10 +9291,10 @@
    "en": "Give each page its own title and orderly headings",
    "mn": "Хуудас бүрд өөрийн нэр, дэс дараатай гарчиг өгөөрэй"
   },
-  "rule": "Every page has its own accurate browser title, ideally also showing where the page sits within the site. Headings are marked up as real headings and descend in order from a main heading without skipping levels, and the main page regions are marked as landmarks, so screen-reader users can jump around the page the way sighted visitors scan it.",
+  "rule": "Use an accurate browser title, meaningful heading structure and useful landmarks so people can navigate.",
   "detect": {
    "from": "dom",
-   "how": "Per page: fail if the title element is missing, empty, or identical to another page's title. Read the h1 to h6 sequence and fail if there is no h1, if a level is skipped going down (an h2 followed by an h4), or if visually prominent section titles are not heading elements. Fail if the page lacks navigation and main landmarks."
+   "how": "Check whether the title describes the page. Compare visible section labels with the heading outline exposed to assistive technology. Review apparent level skips, missing landmarks and repeated titles in context. A single h1 is a convention."
   },
   "applies_to": [
    "any"
@@ -9331,7 +9309,8 @@
    "mn": "«{page}» хуудасны гарчгууд дэс дараалалгүй, эсвэл хөтчийн цонхонд харагдах «{label}» нэр нь бусад хуудастай ижил байна. Ингэвэл дэлгэц уншигч програмаар хуудсан дотор чиглэлээ олоход хэцүү. Хуудас бүрд өөрийн нэр өгч, гарчгуудыг дараалалд нь оруулаарай."
   },
   "sources": [
-   "https://baymard.com/research-articles/european-accessibility-act-2025"
+   "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html",
+   "https://www.w3.org/WAI/tutorials/page-structure/headings/"
   ]
  },
  {
@@ -9341,10 +9320,10 @@
    "en": "Keep text clearly distinct from its background",
    "mn": "Бичвэрийг дэвсгэрээсээ тод ялгардаг өнгөтэй болгоорой"
   },
-  "rule": "Normal-size text, including link text, button labels and placeholder text, contrasts with its background by at least 4.5:1. Large text such as headings, and the outlines of buttons and form fields, reach at least 3:1. Words that sit on a picture keep at least 3:1 against the picture.",
+  "rule": "Apply WCAG 2.2 AA text contrast to the rendered foreground and background. Normal text needs 4.5:1 and large text needs 3:1, including when text is over a photo. Check the exemptions in the criterion. Essential control boundaries and graphics use the separate non-text contrast criterion.",
   "detect": {
    "from": "dom",
-   "how": "Compute the contrast ratio of every text colour against its effective background at 1280px and 390px, including placeholders and unselected buttons or chips. Fail below 4.5:1 for normal text and below 3:1 for large headings and for button and field borders."
+   "how": "Check text, including placeholders, under the relevant themes and states. Verify the effective background across photos or gradients. Use unrounded ratios for the threshold comparison. Verify control boundaries under 1.4.11 where the boundary communicates the control or state."
   },
   "applies_to": [
    "any"
@@ -9359,11 +9338,8 @@
    "mn": "«{page}» хуудасны «{label}» бичвэр дэвсгэр өнгөнөөсөө бараг ялгарахгүй байгаа тул хараа муутай зочдод уншихад хэцүү байна. Бичвэр, дэвсгэр хоёрын өнгөний ялгааг ихэсгээрэй."
   },
   "sources": [
-   "https://baymard.com/blog/ux-design-examples",
-   "https://baymard.com/blog/website-usability",
-   "https://baymard.com/research-articles/european-accessibility-act-2025",
-   "https://baymard.com/research-articles/informational-image-accessibility",
-   "https://baymard.com/research-articles/links-accessibility"
+   "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+   "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"
   ]
  },
  {
@@ -10395,10 +10371,10 @@
    "en": "Make pages show their main content quickly",
    "mn": "Хуудсуудаа гол агуулгаа хурдан харуулдаг болгоорой"
   },
-  "rule": "Pages load fast on an ordinary phone connection: pictures are compressed and sized for the screen, files are cached, and the content in view comes first. Where a wait cannot be avoided, a loading indicator shows that something is happening. Slow pages lose visitors before they have seen anything.",
+  "rule": "Make meaningful content visible early and minimize unexpected layout movement. Communicate progress during meaningful waits.",
   "detect": {
    "from": "dom",
-   "how": "Load each page at 390px width with a mid-range phone and 4G throttling profile. Fail if the largest visible element takes longer than about 3 seconds to appear, if any image file is more than twice the size at which it is displayed, or if an action that takes over a second shows no loading cue."
+   "how": "Repeat lab runs under recorded device, network and cache conditions. Record LCP and load-window CLS as diagnostics. Where field data exists, report its scope and compare LCP, INP and CLS against their 75th-percentile thresholds. Test feedback for waits as an interaction check."
   },
   "applies_to": [
    "any"
@@ -10413,9 +10389,8 @@
    "mn": "«{page}» хуудас гар утсан дээр гол агуулгаа харуулахад {count} секунд зарцуулж байна. Зургуудын хэмжээг багасгаж, дэлгэцэнд харагдах хэсгийг түрүүлж ачаалаарай."
   },
   "sources": [
-   "https://baymard.com/blog/ux-statistics",
-   "https://baymard.com/blog/website-usability",
-   "https://baymard.com/blog/what-is-ux"
+   "https://web.dev/articles/vitals",
+   "https://web.dev/articles/cls"
   ]
  },
  {
@@ -10455,10 +10430,10 @@
    "en": "Keep content from overlapping or being cut off at any width",
    "mn": "Ямар ч өргөнтэй дэлгэцэнд агуулга давхцахгүй, тасрахгүй байлгаарай"
   },
-  "rule": "A page holds together not only at typical phone and desktop sizes but at the widths in between and in every state: with the menu or a fold-out open, with error messages showing, with fields filled in by the browser. Text never stacks on other text, nothing covers a button, nothing is cut off. Visitors read such breakage as an unprofessional or even hacked site and leave, most of all on order and payment pages.",
+  "rule": "Keep essential content and controls available when the layout changes, including while menus or validation messages are open.",
   "detect": {
    "from": "dom",
-   "how": "Render each page at 320, 360, 390, 480, 600, 768, 900, 1024, 1280, 1440 and 1920px width, in its default state and with the menu open, each fold-out open, the form submitted empty (errors showing) and the form fields autofilled. In each case fail if two text boxes, or a text box and a control, intersect; if text overflows its container and is clipped; if an element lies partly outside the viewport; or if the page scrolls sideways (document width greater than viewport width)."
+   "how": "Inspect widths around the affected breakpoint and reproduce clipping, unwanted overlap or page-level scrolling in the relevant state. For WCAG 1.4.10, test the applicable reflow dimensions and check exceptions for content that needs a two-dimensional layout."
   },
   "applies_to": [
    "any"
@@ -10473,11 +10448,8 @@
    "mn": "{limit} өргөнтэй дэлгэцэнд «{page}» хуудасны {count} хэсэг хоорондоо давхцаж эсвэл тасарч харагдаж байна (жишээ нь «{label}»). Зочид үүнийг эвдэрсэн сайт гэж ойлгодог тул тэр өргөнд байрлалыг нь засаарай."
   },
   "sources": [
-   "https://baymard.com/research-articles/bugs-and-user-experience",
-   "https://baymard.com/research-articles/ecommerce-layout-bugs",
-   "https://baymard.com/research-articles/mobile-commerce-design",
-   "https://baymard.com/research-articles/native-mobile-apps-launch",
-   "https://baymard.com/research-articles/perceived-security-of-payment-form"
+   "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html",
+   "https://baymard.com/research-articles/ecommerce-layout-bugs"
   ]
  },
  {

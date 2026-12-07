@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The report has a Passed line and a Not tested line, and Not tested lists the checks that would need a form send or a sign-in.
+The report names the checks that actually passed and where they were run. It marks important untested states, such as keyboard operation, submission, sign-in or post-submit errors, when the available evidence did not cover them.
