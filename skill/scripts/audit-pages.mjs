@@ -229,8 +229,6 @@ const markRead = (bandEnd) => {
 // A stop's `indicator` is settled once focus has left it, by comparing its focused look with its look afterwards:
 // true, false, or null where that cannot be told (a frame draws its focus ring inside itself).
 const tabProbe = () => {
-  // The collector's helpers are gone once the page has reloaded: what takes focus now is not the measured page.
-  if (!window.__uxa) return { reloaded: true };
   const u = window.__uxa, k = (window.__uxaKeys ||= { seen: new Set(), prev: null, waiting: [], n: 0 });
   const style = (e, pseudo) => {
     const s = getComputedStyle(e, pseudo);
@@ -321,7 +319,6 @@ const keyboardPass = async (page) => {
     await page.keyboard.press("Tab");
     out.pressed++;
     const p = await page.evaluate(tabProbe);
-    if (p.reloaded) { out.reloaded = true; break; }
     settle(p);
     if (p.end) { out.wrapped = true; break; }
     // Focus inside a frame moves where this page cannot see it. Anywhere else, two presses without a move is a
@@ -341,8 +338,7 @@ const keyboardPass = async (page) => {
   }
   // The last stop still has focus: take it away to read its look without focus.
   const last = await page.evaluate(() => { document.activeElement?.blur?.(); return true; }).then(() => page.evaluate(tabProbe)).catch(() => null);
-  if (last?.reloaded) out.reloaded = true;
-  else if (last) settle(last);
+  if (last) settle(last);
   return out;
 };
 for (const width of widths) {
@@ -433,14 +429,13 @@ for (const width of widths) {
       await page.locator("body").ariaSnapshot({ timeout: 10000 }).then((tree) => fs.writeFileSync(aria, tree)).catch(() => {});
       if (tabStops > 0) {
         // The measurements are on disk already, so a page that hangs on a key press loses only this pass.
-        // keyboardError says why there is none: the page had reloaded, or the pass failed or ran past 20 s.
-        // A page that reloads before or during the pass is no longer the one that was measured: its stops are dropped.
-        // alive: true = the measured page, false = it reloaded, null = no answer within 3 s (the page hangs).
-        const alive = () => Promise.race([page.evaluate(() => !!window.__uxa), new Promise((r) => setTimeout(r, 3000, null).unref())]).catch(() => false);
-        const pass = (await alive()) ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null) : null;
-        const reloaded = pass?.reloaded || (await alive()) === false;
-        data.keyboard = reloaded ? null : pass;
-        if (!data.keyboard) data.meta.keyboardError = reloaded ? "the page had reloaded" : "the pass failed or ran past 20 s";
+        // The pass counts only if the page is still the one that was measured when it ends. A reload leaves a
+        // fresh document without the collector's helpers; no answer within 3 s (a hung or closed page) counts the
+        // same. keyboardError marks a page with no pass. It does not say which of these happened.
+        const same = () => Promise.race([page.evaluate(() => !!window.__uxa), new Promise((r) => setTimeout(r, 3000, false).unref())]).catch(() => false);
+        const pass = (await same()) ? await Promise.race([keyboardPass(page), new Promise((r) => setTimeout(r, 20000, null).unref())]).catch(() => null) : null;
+        data.keyboard = pass && (await same()) ? pass : null;
+        if (!data.keyboard) data.meta.keyboardError = "the page reloaded or stopped answering, or the pass ran past 20 s";
         fs.writeFileSync(file, JSON.stringify(data, null, 1));
       }
       const m = data.meta;

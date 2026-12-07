@@ -165,10 +165,12 @@ assert.ok(Math.abs(wide - 0.55) < 0.02, `clear share without a viewport setting:
 // A page that reloads while it is scrolled keeps its measurements, and the screen files stop there.
 const reloaded = read("reload-html");
 assert.ok(reloaded.type && /reloaded/.test(reloaded.meta.screensError), "measurements are kept when the screens fail");
-assert.deepEqual([reloaded.keyboard, reloaded.meta.keyboardError], [null, "the page had reloaded"]);
+const noPass = "the page reloaded or stopped answering, or the pass ran past 20 s";
+assert.deepEqual([reloaded.keyboard, reloaded.meta.keyboardError], [null, noPass]);
 // A page that reloads during the keyboard pass has no pass either: the fresh page is not the one that was measured.
+// The fixture has sixty links, so the pass is still running when the reload replaces the document.
 const rekeyed = read("reload-keys-html");
-assert.deepEqual([!!rekeyed.type, rekeyed.keyboard, rekeyed.meta.keyboardError], [true, null, "the page had reloaded"]);
+assert.deepEqual([!!rekeyed.type, rekeyed.keyboard, rekeyed.meta.keyboardError], [true, null, noPass]);
 assert.deepEqual([reloaded.layers.screens.length, reloaded.layers.complete], [1, false]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being

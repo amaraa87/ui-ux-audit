@@ -84,7 +84,7 @@ try {
   small.targets = { smallTotal: 50, belowAATotal: 3, small: Array.from({ length: 25 }, (_, i) => ({ where: `button#b${i}`, w: 16, h: 16 })) };
   small.fixed = [{ share: 1, pointerEvents: "none" }];
   // Screen files that stop before the end of a long page are listed under Not tested.
-  Object.assign(small.meta, { height: 844, pageHeight: 30000, keyboardError: "the page had reloaded" });
+  Object.assign(small.meta, { height: 844, pageHeight: 30000, keyboardError: "the page reloaded or stopped answering, or the pass ran past 20 s" });
   small.layers = { screens: [{ y: 0, clear: [0, 844], over: [] }, { y: 19412, clear: [0, 844], over: [] }], tightest: { y: 0, px: 844, share: 1 }, complete: false };
   const save = (width, data) => {
     const folder = path.join(dir, String(width));
@@ -100,7 +100,7 @@ try {
   assert.deepEqual(run.passed, []);
   assert.deepEqual(run.findings[0].shots, [], "no links to screenshots that were never saved");
   assert.ok(run.notTested.some((x) => /at 390 px · the screen files stop 20256 px down a 30000 px page/.test(x)), run.notTested.join("\n"));
-  assert.ok(run.notTested.some((x) => /at 390 px · no keyboard pass \(the page had reloaded\)\.$/.test(x)), run.notTested.join("\n"));
+  assert.ok(run.notTested.some((x) => /at 390 px · no keyboard pass \(the page reloaded or stopped answering, or the pass ran past 20 s\)\.$/.test(x)), run.notTested.join("\n"));
   run.review = { passed: ["Keyboard focus returned to Filters on desktop."] };
   run.findings.push({ id: "J01", origin: "judgement", confidence: "confirmed", severity: "high", page: "pricing", category: "Navigation",
     rule: "wcag-1.4.3", title: "Tiers are unreadable", where: "main", evidence: "Checked the price labels", fix: "Adjust contrast" });
