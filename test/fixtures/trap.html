@@ -10,6 +10,8 @@
 </style>
 <body>
 <a href="/a">First</a>
+<!-- Names that shadow DOM properties: document.host is this form, and its parentNode is its field. -->
+<form name="host"><input name="parentNode" aria-label="Odd"></form>
 <div class="pair"><input id="q" aria-label="Find"><x-go></x-go></div>
 <x-trap tabindex="0">Stuck here</x-trap>
 <a href="/b">Never reached</a>
