@@ -318,13 +318,14 @@
   // Not loaded: no pixels arrived for a picture that has a box (a 1 px tracking image has none worth the name).
   const broken = [...document.images].filter((i) => i.complete && !i.naturalWidth && address(i) && box(i).width > 1 && box(i).height > 1 && (i.checkVisibility?.() ?? true));
   // Not judged for sharpness, since the width its file is drawn at cannot be read off its box: a picture chosen
-  // from a srcset with width or density descriptors (it reports its size already divided by the density), and one
-  // that object-fit scales by its own shape. Where the file and the box have the same shape (a square thumbnail
-  // in a square box), contain and cover change nothing and the picture is judged. An SVG has no pixels to run out of.
+  // from a srcset with width or density descriptors (it reports its size already divided by the density), one with
+  // padding, and one that object-fit scales by its own shape. Where the file and the box have the same shape (a
+  // square thumbnail in a square box), contain and cover change nothing and the picture is judged. An SVG has no
+  // pixels to run out of.
   const sameShape = (i) => { const r = box(i); return Math.abs(r.width * i.naturalHeight - r.height * i.naturalWidth) <= 0.02 * r.width * i.naturalHeight; };
   const fitted = (i) => { const fit = cs(i).objectFit; return fit !== "fill" && !(/^(contain|cover)$/.test(fit) && sameShape(i)); };
   const sets = (i) => [i.getAttribute("srcset"), ...[...(i.closest("picture")?.querySelectorAll("source[srcset]") || [])].map((s) => s.getAttribute("srcset"))].filter(Boolean);
-  const judged = (i) => !fitted(i) && !sets(i).some((s) => /\s\d+(\.\d+)?[wx]\s*(,|$)/.test(s)) && !/\.svg([?#]|$)|^data:image\/svg/i.test(address(i));
+  const judged = (i) => !/[1-9]/.test(cs(i).padding) && !fitted(i) && !sets(i).some((s) => /\s\d+(\.\d+)?[wx]\s*(,|$)/.test(s)) && !/\.svg([?#]|$)|^data:image\/svg/i.test(address(i));
   const blurry = imgs.filter((i) => i.naturalWidth && drawnWidth(i) > 120 && judged(i) && i.naturalWidth < 0.75 * drawnWidth(i) * devicePixelRatio);
   const images = {
     total: imgs.length,

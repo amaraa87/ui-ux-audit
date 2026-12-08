@@ -17,18 +17,20 @@
      ?label   a button that reads "Accept all" and is labelled "Close"
      ?blank   a button with no name at all
      ?reload  a button that declines, stores the choice and reloads the page half a second later
-     ?late    the same, a second and a half later -->
+     ?late    the same, a second and a half later
+     ?later   the same, after the collector has stopped waiting -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
-    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>' }[kind];
+    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>', later: '<button id="go">Reject all</button>' }[kind];
   if (sessionStorage.getItem("declined")) wall.remove();
   else {
     wall.insertAdjacentHTML("beforeend", go);
     document.getElementById("go").onclick = () => {
-      if (kind !== "reload" && kind !== "late") return wall.remove();
+      const wait = { reload: 500, late: 1500, later: 4100 }[kind];
+      if (!wait) return wall.remove();
       sessionStorage.setItem("declined", "1");
-      setTimeout(() => location.reload(), kind === "late" ? 1500 : 500);
+      setTimeout(() => location.reload(), wait);
     };
   }
 </script>

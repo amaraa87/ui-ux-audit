@@ -29,7 +29,7 @@ const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-st
 const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--press", "button.no");
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
-const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
+const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late", "/press.html?later"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
 const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
@@ -213,6 +213,9 @@ for (const kind of ["reload", "late"]) {
   const again = pressedOn("names", kind);
   assert.deepEqual([again.meta.pressed, again.fold?.overlay, again.fold?.h1.state], [{ control: "#go", done: true, reloaded: true }, undefined, "shown"], kind);
 }
+// A reload that comes after the wait is over would leave a capture taken on two documents: it is not kept.
+const tooLate = pressedOn("names", "later");
+assert.ok(!tooLate.type && /reloaded|destroyed/.test(tooLate.meta.error), JSON.stringify(tooLate.meta).slice(0, 300));
 // A page built inside one fixed box that scrolls names the box. That box is no first-visit overlay, and nor is
 // a fixed header that holds closed dialogs (hidden, or parked off screen), a fixed footer with a privacy link, or a
 // layer on the other fixtures.

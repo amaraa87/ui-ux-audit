@@ -462,7 +462,8 @@ for (const width of widths) {
           }
           // A press can reload the page or lead to another one, at once or after the choice has been sent: a
           // request that replaces the document is noted from the press on. A change of the address alone is not one.
-          page.on("request", (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true; });
+          // (frame() throws for a frame that is not there yet.)
+          page.on("request", (r) => { try { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true; } catch {} });
           const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
           pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
           break;
@@ -475,6 +476,8 @@ for (const width of widths) {
           if (leaving) await page.waitForFunction(() => window.__uxaBeforePress !== true, null, { timeout: 15000 }).catch(() => {});
           await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
           if (!(await page.evaluate(() => window.__uxaBeforePress === true).catch(() => false))) pressed.reloaded = true;
+          // The document that is measured from here on: see the check after the first screen is named.
+          await page.evaluate(() => { window.__uxaMeasured = true; }).catch(() => {});
         }
       }
       // The first screen as a visitor gets it, before scrolling loads the rest.
@@ -503,6 +506,10 @@ for (const width of widths) {
       if (scroller) data.meta.scroller = scroller;
       data.keyboard = null; // null = no pass (skipped, failed or timed out), which is not a page without tab stops
       data.fold = firstScreen && await page.evaluate(foldNames, firstScreen).catch(() => null);
+      // A reload that comes after the wait that follows a press leaves the first screen and the measurements on
+      // two documents: that capture is not kept.
+      if (pressed?.done && !(await page.evaluate(() => window.__uxaMeasured === true).catch(() => false)))
+        throw new Error("the page reloaded while it was measured, after the wait that follows the press");
       await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));
       // The same page one screen per file: a tall full-page picture is scaled down too far to read when opened whole.
       // Each screen starts where the band that fixed layers left clear ended on the one before, so text that
