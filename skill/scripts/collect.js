@@ -313,10 +313,16 @@
   const imgs = [...document.images].filter(visible);
   const address = (i) => i.currentSrc || i.getAttribute("src") || "";
   const box = (i) => i.getBoundingClientRect();
-  // How wide the file is drawn: the width of its box, unless object-fit keeps the picture's own shape. Then it is
-  // drawn whole inside the box (contain), large enough to fill it (cover) or at its own size (none).
+  // The room a picture is drawn in: its box without padding and border.
+  const room = (i) => {
+    const r = box(i), s = cs(i), n = (v) => parseFloat(v) || 0;
+    return { width: Math.max(0, r.width - n(s.paddingLeft) - n(s.paddingRight) - n(s.borderLeftWidth) - n(s.borderRightWidth)),
+      height: Math.max(0, r.height - n(s.paddingTop) - n(s.paddingBottom) - n(s.borderTopWidth) - n(s.borderBottomWidth)) };
+  };
+  // How wide the file is drawn: the width of that room, unless object-fit keeps the picture's own shape. Then it
+  // is drawn whole inside the room (contain), large enough to fill it (cover) or at its own size (none).
   const drawnWidth = (i) => {
-    const r = box(i), fit = cs(i).objectFit, kx = r.width / i.naturalWidth, ky = r.height / i.naturalHeight;
+    const r = room(i), fit = cs(i).objectFit, kx = r.width / i.naturalWidth, ky = r.height / i.naturalHeight;
     if (!i.naturalWidth || !i.naturalHeight) return r.width;
     return i.naturalWidth * (fit === "contain" ? Math.min(kx, ky) : fit === "cover" ? Math.max(kx, ky) : fit === "none" ? 1 : fit === "scale-down" ? Math.min(1, kx, ky) : kx);
   };
@@ -332,7 +338,7 @@
     noAlt: imgs.filter((i) => !i.hasAttribute("alt")).map((i) => sel(i)).slice(0, 15),
     noAltTotal: imgs.filter((i) => !i.hasAttribute("alt")).length,
     noSize: imgs.filter((i) => !(i.getAttribute("width") && i.getAttribute("height")) && cs(i).aspectRatio === "auto").length,
-    oversized: imgs.filter((i) => i.naturalWidth > 2.5 * i.getBoundingClientRect().width * devicePixelRatio && i.naturalWidth > 800).map((i) => `${sel(i)} ${i.naturalWidth}px drawn at ${Math.round(i.getBoundingClientRect().width)}px`).slice(0, 10),
+    oversized: imgs.filter((i) => i.naturalWidth > 2.5 * drawnWidth(i) * devicePixelRatio && i.naturalWidth > 800).map((i) => `${sel(i)} ${i.naturalWidth}px drawn at ${Math.round(drawnWidth(i))}px`).slice(0, 10),
     ratios: [...new Set(imgs.filter((i) => i.getBoundingClientRect().width > 120).map((i) => { const r = i.getBoundingClientRect(); return (r.width / r.height).toFixed(2); }))],
     broken: broken.map((i) => `${sel(i)} ${address(i).slice(0, 80)}`).slice(0, 10), brokenTotal: broken.length,
     blurry: blurry.map((i) => `${sel(i)} ${i.naturalWidth}px file drawn ${Math.round(drawnWidth(i))}px wide at ${devicePixelRatio}x`).slice(0, 10), blurryTotal: blurry.length,
