@@ -301,8 +301,19 @@
     };
   });
 
-  // Pictures: alt text, reserved size, oversized files.
+  // Pictures: alt text, reserved size, oversized files, files that did not load, and files drawn larger than they
+  // hold (under three quarters of the drawn width times the device pixel ratio: soft on this screen). Pictures
+  // served through a srcset with descriptors are left out of the last one.
   const imgs = [...document.images].filter(visible);
+  const address = (i) => i.currentSrc || i.getAttribute("src") || "";
+  const drawnWidth = (i) => i.getBoundingClientRect().width;
+  // Not loaded: no pixels arrived for a picture that has a box (a 1 px tracking image has none worth the name).
+  const broken = [...document.images].filter((i) => i.complete && !i.naturalWidth && address(i) && drawnWidth(i) > 1 && i.getBoundingClientRect().height > 1 && (i.checkVisibility?.() ?? true));
+  // A picture chosen from a srcset with width or density descriptors reports its size already divided by the
+  // density, so its file cannot be judged from here; an SVG has no pixels to run out of.
+  const sets = (i) => [i.getAttribute("srcset"), ...[...(i.closest("picture")?.querySelectorAll("source[srcset]") || [])].map((s) => s.getAttribute("srcset"))].filter(Boolean);
+  const judged = (i) => !sets(i).some((s) => /\s\d+(\.\d+)?[wx]\s*(,|$)/.test(s)) && !/\.svg([?#]|$)|^data:image\/svg/i.test(address(i));
+  const blurry = imgs.filter((i) => i.naturalWidth && drawnWidth(i) > 120 && judged(i) && i.naturalWidth < 0.75 * drawnWidth(i) * devicePixelRatio);
   const images = {
     total: imgs.length,
     noAlt: imgs.filter((i) => !i.hasAttribute("alt")).map((i) => sel(i)).slice(0, 15),
@@ -310,7 +321,25 @@
     noSize: imgs.filter((i) => !(i.getAttribute("width") && i.getAttribute("height")) && cs(i).aspectRatio === "auto").length,
     oversized: imgs.filter((i) => i.naturalWidth > 2.5 * i.getBoundingClientRect().width * devicePixelRatio && i.naturalWidth > 800).map((i) => `${sel(i)} ${i.naturalWidth}px drawn at ${Math.round(i.getBoundingClientRect().width)}px`).slice(0, 10),
     ratios: [...new Set(imgs.filter((i) => i.getBoundingClientRect().width > 120).map((i) => { const r = i.getBoundingClientRect(); return (r.width / r.height).toFixed(2); }))],
+    broken: broken.map((i) => `${sel(i)} ${address(i).slice(0, 80)}`).slice(0, 10), brokenTotal: broken.length,
+    blurry: blurry.map((i) => `${sel(i)} ${i.naturalWidth}px file drawn ${Math.round(drawnWidth(i))}px wide at ${devicePixelRatio}x`).slice(0, 10), blurryTotal: blurry.length,
   };
+
+  // Text cut off by its own box (an ellipsis or a line clamp), and boxes in the page that scroll separately and
+  // hide a good part of their content: not a text field or code block, not inside a fixed or sticky layer, and
+  // not a pane that takes half the window.
+  const clipped = [], scrollBoxes = [];
+  for (const el of all) {
+    const s = cs(el);
+    const cut = (s.textOverflow === "ellipsis" && s.overflowX !== "visible" && el.scrollWidth > el.clientWidth + 1) ||
+      (s.webkitLineClamp && s.webkitLineClamp !== "none" && el.scrollHeight > el.clientHeight + 1);
+    if (cut && text(el)) clipped.push({ where: sel(el), text: text(el, 40) });
+    if (!/auto|scroll/.test(s.overflowY) || el.scrollHeight <= el.clientHeight + Math.max(40, el.clientHeight / 4) || el.clientHeight <= 40 || /^(TEXTAREA|SELECT|PRE|CODE)$/.test(el.tagName)) continue;
+    if (el.clientWidth * el.clientHeight >= (W * H) / 2) continue;
+    let inLayer = false;
+    for (let e = el; e && e !== document.body && !inLayer; e = e.parentElement) inLayer = /fixed|sticky/.test(cs(e).position);
+    if (!inLayer) scrollBoxes.push({ where: sel(el), height: el.clientHeight, content: el.scrollHeight });
+  }
 
   // Fixed bars, and sticky ones that stay on screen while scrolling: a top-sticky box that starts in the first
   // screen (a header under a promo bar sticks once you scroll), or a bottom-sticky box stuck at the bottom edge.
@@ -345,5 +374,6 @@
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,
+    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10) },
   };
 }

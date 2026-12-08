@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/chrome.html", "/banner.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -203,6 +203,16 @@ assert.deepEqual(["pinned-html", "keyboard-html", "bars-html", "layers-html", "c
 // A cookie banner on a page shorter than the screen is an overlay, and the page is not locked by it.
 const short = read("banner-html").fold.overlay;
 assert.deepEqual([short.where, short.share, short.consent, short.locked], ["div#cookies", 0.17, true, undefined]);
+
+// Content the visitor does not get whole: a picture that did not load, one stretched past its file, text cut by
+// an ellipsis or a line clamp (a short name that fits is not), and a box that scrolls inside the page (a text
+// field is not one).
+const whole = read("content-html");
+assert.deepEqual([whole.images.brokenTotal, whole.images.blurryTotal], [1, 1]);
+assert.match(whole.images.broken[0], /^img#gone http.*\/missing-page$/);
+assert.equal(whole.images.blurry[0], "img#soft 200px file drawn 360px wide at 2x");
+assert.deepEqual([whole.content.clippedTotal, whole.content.clipped.map((x) => x.text)], [2, ["Down jacket with a detachable hood and t", "A long description that runs over two li"]]);
+assert.deepEqual(whole.content.scrollBoxes, [{ where: "div#terms", height: 120, content: 900 }]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being
 // settled. A field keeps its wrapper's :focus-within look while focus is on a button in a shadow root beside it.

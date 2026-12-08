@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content</title>
+<style>
+  body { margin: 0; }
+  .name { width: 200px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .clamp { width: 200px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  #terms { height: 120px; overflow: auto; }
+  #terms div { height: 900px; }
+  textarea { height: 60px; }
+  button { width: 30px; height: 30px; }
+</style>
+<body>
+<h1>Content</h1>
+<p class="name">Down jacket with a detachable hood and two pockets</p>
+<p class="name">Short name</p>
+<p class="clamp">A long description that runs over two lines and is cut by a line clamp after the second line of it.</p>
+<div id="terms"><div>Terms scroll inside this box.</div></div>
+<textarea aria-label="Note">A text field scrolls by nature.
+2
+3
+4
+5
+6
+7</textarea>
+<button>OK</button>
+<!-- 200 px file: stretched to 360 px it is soft; at 40 px it is fine; the third address answers 404. -->
+<img id="soft" src="/noise.png" width="360" height="360" alt="Stretched">
+<img id="fine" src="/noise.png" width="40" height="40" alt="Small">
+<img id="gone" src="/missing-page" width="100" height="100" alt="Missing">
+<!-- Not judged: a file served at twice the drawn size through srcset, and a 1 px tracking image that fails. -->
+<img id="dense" srcset="/noise.png 2x" width="150" height="150" alt="Served at 2x">
+<img src="/missing-page" width="1" height="1" alt="">
+</body>
+</html>

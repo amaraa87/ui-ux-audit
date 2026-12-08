@@ -148,6 +148,20 @@ try {
   fs.rmSync(dir, { recursive: true, force: true });
 }
 
+// Content the visitor does not get whole: one candidate each, from the width where it shows most. A capture with
+// none of these fields, or with empty ones, gives none.
+const partial = (width, images, content) => ({ meta: { url: "https://example.test/c", width, height: 844, lang: "en", title: "T", viewportMeta: "width=device-width" }, type: { sizes: [] }, colour: {}, shape: {},
+  images: { total: 9, noAlt: [], noAltTotal: 0, ...images }, content });
+const cut = draftFindings([{ slug: "c", data: {
+  390: partial(390, { broken: ["img#a"], brokenTotal: 1, blurry: ["img#hero 600px file drawn 390px wide at 2x"], blurryTotal: 1 }, { clipped: [{ where: "h3.name", text: "Down jacket with" }], clippedTotal: 4, scrollBoxes: [] }),
+  1280: partial(1280, { broken: [], brokenTotal: 0, blurry: ["img#hero", "img#b"], blurryTotal: 2 }, { clipped: [], clippedTotal: 0, scrollBoxes: [{ where: "div#terms", height: 200, content: 1400 }] }) } }]);
+assert.deepEqual(cut.map((f) => [f.id, f.rule, f.title.match(/at (\d+) CSS px/)[1]]), [["broken-pictures:c", "performance.works-when-extras-fail", "390"], ["blurry-pictures:c", "media.sharp-images", "1280"],
+  ["clipped-text:c", "content.mark-hidden-content", "390"], ["scroll-boxes:c", "content.no-scroll-box-inside-page", "1280"]]);
+assert.equal(cut[0].title, "1 picture did not load at 390 CSS px.");
+assert.equal(cut[3].title, "1 box in the page scrolls separately at 1280 CSS px.");
+assert.equal(cut[2].where, "h3.name “Down jacket with”; and 3 more");
+assert.deepEqual(draftFindings([{ slug: "c", data: { 390: partial(390, { broken: [], brokenTotal: 0, blurry: [], blurryTotal: 0 }, { clipped: [], clippedTotal: 0, scrollBoxes: [] }), 1280: partial(1280, {}, undefined) } }]), []);
+
 // A capture taken behind a first-visit layer, or of a page that scrolls inside a box, says so under Not tested.
 const behind = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-overlay-"));
 try {

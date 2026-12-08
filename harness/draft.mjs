@@ -57,6 +57,8 @@ const locked = (m) => !!overlayOf(m)?.locked && !m.meta.scroller;
 const keyStops = (d, has) => Object.values(d).map((m) => ({ m, hit: (m.keyboard?.stops || []).filter((s) => has(s, m)) }))
   .sort((a, b) => b.hit.length - a.hit.length)[0] ?? {};
 const stopName = (s) => `${s.where} “${s.name}”`;
+// The capture where a count is highest, when it is above zero at any width.
+const most = (d, count) => Object.values(d).filter((m) => count(m) > 0).sort((a, b) => count(b) - count(a))[0];
 
 // Each check takes available measurements keyed by numeric viewport width and returns a candidate or no signal.
 const CHECKS = [
@@ -303,6 +305,35 @@ const CHECKS = [
     return m && { severity: "low", category: "Speed", rule: "performance.fast-first-view",
       title: `Layout shift measured ${m.meta.cls} before scrolling at ${widthOf(m)} CSS px in one lab load.`,
       where: m.meta.url, evidence: `meta.cls before scrolling${m.images?.noSize ? `; ${m.images.noSize} of ${n(m.images.total, "picture")} reserve no space (images.noSize)` : ""}`, fix: "Record a performance trace to identify which element moved and what caused the shift." };
+  }],
+  // Content the visitor does not get whole: pictures that fail to load or are stretched past their file, text that
+  // is cut off, and boxes that scroll inside the page. Each reports the width where it shows most.
+  ["broken-pictures", (d) => {
+    const m = most(d, (x) => x.images?.brokenTotal), i = m?.images;
+    return m && { severity: "medium", category: "Pictures", rule: "performance.works-when-extras-fail",
+      title: `${n(i.brokenTotal, "picture")} did not load at ${widthOf(m)} CSS px.`,
+      where: list(i.broken, 3, i.brokenTotal), evidence: `images.broken at ${widthOf(m)} CSS px`, fix: "Open each address. Fix or remove the ones that fail, and check what the visitor sees in their place." };
+  }],
+  ["blurry-pictures", (d) => {
+    const m = most(d, (x) => x.images?.blurryTotal), i = m?.images;
+    return m && { severity: "low", category: "Pictures", rule: "media.sharp-images",
+      title: `${n(i.blurryTotal, "picture")} of ${i.total} ${i.blurryTotal === 1 ? "is" : "are"} drawn larger than the file holds at ${widthOf(m)} CSS px, so ${i.blurryTotal === 1 ? "it looks" : "they look"} soft.`,
+      where: list(i.blurry, 3, i.blurryTotal), evidence: `images.blurry at ${widthOf(m)} CSS px (file width against drawn width times the device pixel ratio)`,
+      fix: "Look at each one on the device. Serve item and hero pictures at the drawn size times the pixel ratio (srcset), and leave decoration as it is." };
+  }],
+  ["clipped-text", (d) => {
+    const m = most(d, (x) => x.content?.clippedTotal), c = m?.content;
+    return m && { severity: "low", category: "Reading", rule: "content.mark-hidden-content",
+      title: `${n(c.clippedTotal, "text")} ${c.clippedTotal === 1 ? "is" : "are"} cut off by ${c.clippedTotal === 1 ? "its" : "their"} box at ${widthOf(m)} CSS px.`,
+      where: list(c.clipped.map((x) => `${x.where} “${x.text}”`), 3, c.clippedTotal), evidence: `content.clipped at ${widthOf(m)} CSS px`,
+      fix: "Check that each cut ends in a visible sign (a fade, an ellipsis, “more”) and that the full text can be reached. Names and prices should not be cut at all." };
+  }],
+  ["scroll-boxes", (d) => {
+    const m = most(d, (x) => x.content?.scrollBoxes?.length), b = m?.content.scrollBoxes;
+    return m && { severity: "medium", category: "Reading", rule: "content.no-scroll-box-inside-page",
+      title: `${b.length === 1 ? "1 box in the page scrolls" : `${b.length} boxes in the page scroll`} separately at ${widthOf(m)} CSS px.`,
+      where: list(b.map((x) => `${x.where} (${x.height} px box, ${x.content} px of content)`), 3), evidence: `content.scrollBoxes at ${widthOf(m)} CSS px`,
+      fix: "Scroll each one by touch and by wheel. Let the content take its full height in the page, or fold it behind a control that opens it." };
   }],
   ["console-errors", (d) => {
     const e = findWidest(d)?.meta.consoleErrors || [];
