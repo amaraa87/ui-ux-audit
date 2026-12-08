@@ -88,7 +88,7 @@ test/                collector test pages
 
 ## Capture limits
 
-- The preset narrow capture uses Chromium mobile emulation. Use the target device or browser to verify platform-specific behavior.
+- Phone and tablet widths (up to 1024 px) use Chromium touch emulation. Use the target device or browser to verify platform-specific behavior.
 - The collector loads, scrolls and presses Tab. It opens no menu, tab or dialog: sample interaction states separately when the task depends on them.
 - A consent banner or dialog that opens on a first visit is captured as it is and reported once (`fold.overlay`). The page behind it is measured only in a second capture with `--press <selector>`, which clicks the control you name that declines or closes it. A page that scrolls inside a box is measured for its first screen only (`meta.scroller`).
 - The keyboard pass reports whether a control's look changed with focus, not whether the change is easy to see, and it misses an indicator drawn on a neighbouring element. Treat its entries as leads.

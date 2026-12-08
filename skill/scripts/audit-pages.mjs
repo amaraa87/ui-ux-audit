@@ -6,6 +6,8 @@
 //   node audit-pages.mjs --base https://example.com --paths /,/about,/contact --widths 1280,390 --out ./audit
 //     [--get-only] [--pace ms] [--tab-stops 60] [--scheme dark] [--reduced-motion] [--press <selector>]
 //
+// A width up to 480 is captured as a phone (844 high), up to 1024 as a tablet held upright (1024 high), both as
+// touch screens at 2x; a wider one as a desktop window (900 high).
 // --scheme and --reduced-motion load the pages as a visitor with that device setting gets them. Give such a
 // capture its own --out folder, to compare with the default one.
 // --press clicks one control once after each page loads, before anything is measured: the control that declines
@@ -393,9 +395,10 @@ const keyboardPass = async (page) => {
   return out;
 };
 for (const width of widths) {
-  const mobile = width <= 480;
-  const viewport = { width, height: mobile ? 844 : 900 };
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: mobile ? 2 : 1, isMobile: mobile, hasTouch: mobile, ...prefers });
+  // Up to 480 px wide is a phone, up to 1024 a tablet held upright (both touch screens at 2x), wider a desktop window.
+  const mobile = width <= 480, touch = width <= 1024;
+  const viewport = { width, height: mobile ? 844 : touch ? 1024 : 900 };
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: touch ? 2 : 1, isMobile: touch, hasTouch: touch, ...prefers });
   await ctx.addInitScript(vitalsInit);
   // The page's own background requests run as they would for any visitor. --get-only refuses all but GET/HEAD,
   // which can break demos and widgets that fetch with POST: a failure seen only under --get-only is not a finding.
@@ -454,7 +457,7 @@ for (const width of widths) {
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(800);
       const data = await page.evaluate(`(${collect})()`);
-      Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: mobile, ...prefers,
+      Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: touch, ...prefers,
         loadMs, consoleErrors: [...errors], ...vitals });
       if (pressed) data.meta.pressed = pressed; // done: false with `why`: not on the page (the layer did not open again), or the click failed
       // A page whose own scroll goes nowhere may scroll inside a box (an app shell): name the largest such box.

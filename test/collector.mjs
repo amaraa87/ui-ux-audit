@@ -19,7 +19,7 @@ const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html"
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
-    "--paths-json", JSON.stringify(list), "--widths", "390", "--out", dir, ...flags], { stdio: ["ignore", "inherit", "inherit"] });
+    "--paths-json", JSON.stringify(list), "--out", dir, ...flags, "--widths", "390"], { stdio: ["ignore", "inherit", "inherit"] });
   const timer = setTimeout(() => { child.kill(); resolve("timeout"); }, 240000);
   child.on("exit", (c) => { clearTimeout(timer); resolve(c); });
 });
@@ -28,12 +28,14 @@ const darkCode = await collect(["/dark.html"], path.join(out, "dark"), "--scheme
 const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-stops", "6");
 const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--press", "button.no");
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
+const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
 assert.equal(darkCode, 0, `audit-pages --scheme dark exit: ${darkCode}`);
 assert.equal(trapCode, 0, `audit-pages --tab-stops 6 exit: ${trapCode}`);
 assert.equal(pressCode, 0, `audit-pages --press exit: ${pressCode}`);
 assert.equal(acceptCode, 0, `audit-pages --press on an accept control exit: ${acceptCode}`);
+assert.equal(tabletCode, 0, `audit-pages --widths 768 exit: ${tabletCode}`);
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -213,6 +215,9 @@ assert.match(whole.images.broken[0], /^img#gone http.*\/missing-page$/);
 assert.equal(whole.images.blurry[0], "img#soft 200px file drawn 360px wide at 2x");
 assert.deepEqual([whole.content.clippedTotal, whole.content.clipped.map((x) => x.text)], [2, ["Down jacket with a detachable hood and t", "A long description that runs over two li"]]);
 assert.deepEqual(whole.content.scrollBoxes, [{ where: "div#terms", height: 120, content: 900 }]);
+// A width between a phone and a desktop window is a tablet held upright: a touch screen, so tap targets are measured.
+const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "content-html.json"), "utf8"));
+assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being
 // settled. A field keeps its wrapper's :focus-within look while focus is on a button in a shadow root beside it.

@@ -9,6 +9,8 @@
 () => {
   const W = window.innerWidth;
   const H = window.innerHeight;
+  // A phone by its width, or any profile whose pointer is a finger (the tablet capture): tap targets are measured.
+  const touchScreen = W <= 480 || matchMedia("(pointer: coarse)").matches;
   const cs = (el, p) => getComputedStyle(el, p);
   // Drawn for a sighted visitor: not hidden, not inert or aria-hidden (an embedded preview), not a 1 px
   // screen-reader-only label, and not parked off-screen (a skip link before it is focused).
@@ -255,7 +257,7 @@
       box = { left: Math.min(box.left, x1), top: Math.min(box.top, y1), right: Math.max(box.right, x2), bottom: Math.max(box.bottom, y2) };
     }
     const tw = box.right - box.left, th = box.bottom - box.top;
-    if (W <= 480 && !inSentence && !el.matches(":disabled") && s.pointerEvents !== "none" && (tw < 44 || th < 44)) {
+    if (touchScreen && !inSentence && !el.matches(":disabled") && s.pointerEvents !== "none" && (tw < 44 || th < 44)) {
       small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
     }
     const name = nameOf(el);
@@ -370,7 +372,7 @@
     type: { textElements: textNodes, sizes: sorted(sizes).map((x) => ({ ...x, example: sizeExample.get(x.value) })), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
     colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage, unknownContrast },
     shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
-    targets: { checked: W <= 480, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },
+    targets: { checked: touchScreen, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,

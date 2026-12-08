@@ -77,7 +77,8 @@ const CHECKS = [
       fix: "Confirm the effective foreground and background, then adjust either colour until the pair reaches the required ratio." };
   }],
   ["tap-targets", (d) => {
-    const m = findNarrowest(d), t = m?.targets;
+    // The touch capture (phone or tablet) with the most small targets.
+    const m = most(d, (x) => x.targets?.smallTotal), t = m?.targets;
     if (!t?.smallTotal) return null;
     return { severity: "medium", category: "Tap targets", rule: "mobile.tap-target-size",
       title: `${n(t.smallTotal, "target")} below the 44 × 44 CSS px yardstick at ${widthOf(m)} CSS px. ${t.belowAATotal} have a dimension below 24 CSS px.`,
