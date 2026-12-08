@@ -472,11 +472,13 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
     + " Screen files and layers were measured for the first screen only.");
   const noKeys = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.meta.keyboardError).map(([w, m]) => `${p.url} at ${w} px · no keyboard pass (${m.meta.keyboardError}).`));
   // A capture made with --press is not the first-visit state: say what was pressed, and where the press did not happen.
-  const pressedAs = (done) => (m) => m.meta.pressed?.done === done;
+  const pressedAs = (done, reloaded) => (m) => m.meta.pressed?.done === done && (reloaded === undefined || !!m.meta.pressed.reloaded === reloaded);
   const pressNotes = ok.flatMap((p) => {
     const control = Object.values(p.data).find((m) => m.meta.pressed)?.meta.pressed.control, missed = Object.values(p.data).find(pressedAs(false))?.meta.pressed.why;
-    const again = Object.values(p.data).some((m) => m.meta.pressed?.reloaded) ? " The press reloaded the page: its status and load figures are from before the press." : "";
-    return [widthsOf(p, pressedAs(true)) && `${p.url} at ${widthsOf(p, pressedAs(true))} px · measured after pressing ${control}: what opens on a first visit is not in this capture.${again}`,
+    // Each width is its own visit: the press can reload the page at one and not at another.
+    const after = (reloaded, rest) => widthsOf(p, pressedAs(true, reloaded)) && `${p.url} at ${widthsOf(p, pressedAs(true, reloaded))} px · measured after pressing ${control}${rest}`;
+    return [after(false, ": what opens on a first visit is not in this capture."),
+      after(true, ", which reloaded the page: what opens on a first visit is not in this capture, and the status and load figures are from before the press."),
       widthsOf(p, pressedAs(false)) && `${p.url} at ${widthsOf(p, pressedAs(false))} px · the press on ${control} did not happen (${missed}).`].filter(Boolean);
   });
   // A pass that neither reached the end of the page nor got stuck ran out of presses.

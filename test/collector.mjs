@@ -29,7 +29,7 @@ const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-st
 const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--press", "button.no");
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
-const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
+const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
 const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
@@ -207,9 +207,12 @@ const pressedOn = (dir, kind) => JSON.parse(fs.readFileSync(path.join(out, dir, 
 assert.deepEqual(["icon", "label", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
   ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
 assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: /);
-// A press that reloads the page is waited for and put on record: what is measured is the page behind the layer.
-const again = pressedOn("names", "reload");
-assert.deepEqual([again.meta.pressed, again.fold.overlay, again.fold.h1.state], [{ control: "#go", done: true, reloaded: true }, undefined, "shown"]);
+// A press that reloads the page, at once or a moment later, is waited for and put on record: what is measured is
+// the page behind the layer.
+for (const kind of ["reload", "late"]) {
+  const again = pressedOn("names", kind);
+  assert.deepEqual([again.meta.pressed, again.fold?.overlay, again.fold?.h1.state], [{ control: "#go", done: true, reloaded: true }, undefined, "shown"], kind);
+}
 // A page built inside one fixed box that scrolls names the box. That box is no first-visit overlay, and nor is
 // a fixed header that holds closed dialogs (hidden, or parked off screen), a fixed footer with a privacy link, or a
 // layer on the other fixtures.

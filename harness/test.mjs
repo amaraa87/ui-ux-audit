@@ -191,7 +191,6 @@ try {
   fs.mkdirSync(path.join(behind, "390"));
   fs.writeFileSync(path.join(behind, "390", "home.json"), JSON.stringify(capture({ pressed: { control: "#no", done: false, why: "not on the page" } }, { fold: { overlay: { where: "div#sp", share: 1, consent: true, text: "", locked: true }, h1: null, price: null, buttons: [] } })));
   fs.writeFileSync(path.join(behind, "390", "app.json"), JSON.stringify(capture({ url: "https://example.test/app", scroller: "main#pane", pressed: { control: "#no", done: true } }, { keyboard: { stops: [{}, {}], wrapped: false, stuck: null } })));
-  fs.writeFileSync(path.join(behind, "390", "again.json"), JSON.stringify(capture({ url: "https://example.test/again", pressed: { control: "#no", done: true, reloaded: true } })));
   const gaps = writeRun(behind, { site: "example.test", date: "2026-12-07", widths: [390] }).run.notTested;
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/ at 390 px · measured with the layer that opens on a first visit still open; at 390 px the page does not scroll .* --press /.test(x)), gaps.join("\n"));
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/app at 390 px · the page itself does not scroll: its content scrolls inside main#pane\./.test(x)), gaps.join("\n"));
@@ -200,7 +199,14 @@ try {
   // A capture made with --press says what was pressed, or why the press did not happen.
   assert.ok(gaps.includes("https://example.test/app at 390 px · measured after pressing #no: what opens on a first visit is not in this capture."), gaps.join("\n"));
   assert.ok(gaps.includes("https://example.test/ at 390 px · the press on #no did not happen (not on the page)."), gaps.join("\n"));
-  assert.ok(gaps.includes("https://example.test/again at 390 px · measured after pressing #no: what opens on a first visit is not in this capture. The press reloaded the page: its status and load figures are from before the press."), gaps.join("\n"));
+  // A press that reloaded the page at one width and not at another gives a note for each.
+  for (const [width, pressed] of [[390, { control: "#no", done: true, reloaded: true }], [1280, { control: "#no", done: true }]]) {
+    fs.mkdirSync(path.join(behind, "two", String(width)), { recursive: true });
+    fs.writeFileSync(path.join(behind, "two", String(width), "home.json"), JSON.stringify(capture({ width, pressed })));
+  }
+  const two = writeRun(path.join(behind, "two"), { site: "example.test", date: "2026-12-07", widths: [390, 1280] }).run.notTested;
+  assert.ok(two.includes("https://example.test/ at 1280 px · measured after pressing #no: what opens on a first visit is not in this capture."), two.join("\n"));
+  assert.ok(two.includes("https://example.test/ at 390 px · measured after pressing #no, which reloaded the page: what opens on a first visit is not in this capture, and the status and load figures are from before the press."), two.join("\n"));
 } finally {
   fs.rmSync(behind, { recursive: true, force: true });
 }

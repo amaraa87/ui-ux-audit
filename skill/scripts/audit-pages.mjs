@@ -436,7 +436,7 @@ for (const width of widths) {
       const vitals = await page.evaluate(() => window.__uxaVitals?.() ?? { lcpMs: null, cls: null });
       // --press: one click on the named control, in whichever frame holds it, then time for its layer to close or
       // for the page to reload.
-      let pressed = null;
+      let pressed = null, moved = null;
       if (press) {
         pressed = { control: press, done: false, why: "not on the page" };
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
@@ -463,15 +463,17 @@ for (const width of widths) {
             console.error(`--press: ${pressed.why}`);
             break;
           }
+          // A press can reload the page or lead to another one, at once or after the choice has been sent: the
+          // page is watched for three seconds from the press.
+          moved = page.waitForEvent("framenavigated", { predicate: (f) => f === page.mainFrame(), timeout: 3000 }).then(() => true, () => false);
           const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
           pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
           break;
         }
         if (pressed.done) {
-          // A press can reload the page or lead to another one: wait for that document, and say so (`reloaded`),
+          // If the page moved, wait for the document it leaves. A new document is put on record (`reloaded`),
           // since the status and the load figures were read before the press.
-          await page.waitForTimeout(1000);
-          await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
+          if (await moved) await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
           if (!(await page.evaluate(() => window.__uxaBeforePress === true).catch(() => false))) pressed.reloaded = true;
         }
       }

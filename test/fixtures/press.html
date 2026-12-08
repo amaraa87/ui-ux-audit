@@ -16,18 +16,19 @@
      ?icon    a picture button whose picture says "Accept all"
      ?label   a button that reads "Accept all" and is labelled "Close"
      ?blank   a button with no name at all
-     ?reload  a button that declines, stores the choice and reloads the page half a second later -->
+     ?reload  a button that declines, stores the choice and reloads the page half a second later
+     ?late    the same, a second and a half later -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
-    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>' }[kind];
+    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>' }[kind];
   if (sessionStorage.getItem("declined")) wall.remove();
   else {
     wall.insertAdjacentHTML("beforeend", go);
     document.getElementById("go").onclick = () => {
-      if (kind !== "reload") return wall.remove();
+      if (kind !== "reload" && kind !== "late") return wall.remove();
       sessionStorage.setItem("declined", "1");
-      setTimeout(() => location.reload(), 500);
+      setTimeout(() => location.reload(), kind === "late" ? 1500 : 500);
     };
   }
 </script>
