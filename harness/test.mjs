@@ -3,12 +3,22 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { robotsAllows, latestVerdicts, keepCurrent, score } from "./lib.mjs";
+import { robotsAllows, latestVerdicts, keepCurrent, score, pickLinks } from "./lib.mjs";
 import { writeRun, draftFindings, ruleInfo } from "./draft.mjs";
 
 const robots = `User-agent: *\nDisallow: /cart\nDisallow: /*.pdf$\nAllow: /cart/help\n\nUser-agent: BadBot\nUser-agent: ui-ux-audit\nDisallow: /private`;
 assert.equal(robotsAllows(robots, "/"), true, "our own group applies, not *");
 assert.equal(robotsAllows(robots, "/private/x"), false);
+// More pages for a sample: same host, one per section first, nothing private, disallowed, repeated or with a query.
+const linksIn = `<a href="/shop/shoes">a</a><a href='/shop/hats'>b</a><a href="/about#team">c</a><a href="https://other.test/x">d</a><a href="/login">e</a>
+  <a href="/private/area">f</a><a href="/shop/shoes?sort=1">g</a><a href="/">h</a><a href="/help/returns/policy/long/path">i</a><a href="/blog/post-1">j</a><a href="/about">k</a>`;
+assert.deepEqual(pickLinks(linksIn, "https://example.test/", robots, 4), ["/shop/shoes", "/about", "/blog/post-1", "/shop/hats"]);
+assert.deepEqual(pickLinks(linksIn, "https://example.test/", robots, 0), []);
+// Whole words only (/research is not /search), no files, feeds or sign-out, the real href of a link, nothing from
+// comments or scripts, and one entry for a path that differs only in case or a trailing slash.
+const odd = `<a href="/research">a</a><a href="/designing-for-print">b</a><a href="/feed.xml">c</a><a href="/cdn-cgi/l/email-protection">d</a><a href="/logout">e</a>
+  <a data-href="/tracking/out" href="/real">f</a><!-- <a href="/commented">g</a> --><script>var s = '<a href="/scripted">h</a>';</script><a href="/About/">i</a><a href="/about">j</a><a href="/my-account/orders">k</a>`;
+assert.deepEqual(pickLinks(odd, "https://example.test/", "", 9), ["/research", "/designing-for-print", "/real", "/About/"]);
 assert.equal(robotsAllows(robots, "/cart"), true, "only our group counts once it exists");
 assert.equal(robotsAllows("User-agent: *\nDisallow: /cart\nAllow: /cart/help", "/cart/x"), false);
 assert.equal(robotsAllows("User-agent: *\nDisallow: /cart\nAllow: /cart/help", "/cart/help"), true, "longest rule wins");

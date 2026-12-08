@@ -1,17 +1,23 @@
-// npm run audit -- <url> [more urls]
+// npm run audit -- <url> [more urls] [--widths 1280,768,390] [--discover 5] [--press <selector>]
 // Per host: checks robots.txt, runs the skill's page collector at 1280 and 390 (read-only: it loads, scrolls and
-// presses Tab, and never clicks, types or sends), then drafts runs/<host>/<run>/findings.json and report.md from the measurements.
+// presses Tab, and clicks only the control named with --press), then drafts runs/<host>/<run>/findings.json and report.md from the measurements.
+// --widths sets other viewport widths. --discover N adds up to N more pages of each site, taken from the links
+// on the first page given for it (see pickLinks): a sample of the site, not a crawl. --press is handed to the
+// collector: it clicks the named control once per page before measuring (see audit-pages.mjs).
 import path from "node:path";
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
-import { ROOT, RUNS, AGENT, robotsAllows } from "./lib.mjs";
+import { ROOT, RUNS, AGENT, robotsAllows, pickLinks } from "./lib.mjs";
 import { writeRun } from "./draft.mjs";
 
 const PACE_MS = Number(process.env.UXA_PACE_MS ?? 4000); // between page loads on one host, and between hosts
-const WIDTHS = [1280, 390];
-const urls = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-if (!urls.length) {
-  console.error("usage: npm run audit -- <url> [more urls]");
+const VALUED = ["--widths", "--discover", "--press"];
+const option = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
+const WIDTHS = String(option("--widths", "1280,390")).split(",").map(Number);
+const DISCOVER = Math.min(Number(option("--discover", 0)) || 0, 20);
+const urls = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !VALUED.includes(all[i - 1]));
+if (!urls.length || WIDTHS.some((w) => !(w >= 240 && w <= 3840))) {
+  console.error("usage: npm run audit -- <url> [more urls] [--widths 1280,768,390] [--discover 5] [--press <selector>]");
   process.exit(2);
 }
 
@@ -42,6 +48,13 @@ for (const [host, { origin, paths }] of byHost) {
   if (!first) await new Promise((r) => setTimeout(r, PACE_MS));
   first = false;
   const txt = await robots(origin);
+  if (DISCOVER && txt !== null && robotsAllows(txt, paths[0])) {
+    const page = await fetch(origin + paths[0], { headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(20000) }).then(async (r) => ({ url: r.url, html: await r.text() })).catch(() => null);
+    const more = page ? pickLinks(page.html, page.url, txt, DISCOVER + paths.length).filter((p) => !paths.includes(p)).slice(0, DISCOVER) : [];
+    console.log(`${host}: ${more.length ? `added ${more.join(", ")}` : "no more pages found in the links of " + paths[0]}`);
+    paths.push(...more);
+    await new Promise((r) => setTimeout(r, PACE_MS));
+  }
   const allowed = txt === null ? [] : paths.filter((p) => robotsAllows(txt, p));
   const skipped = paths.filter((p) => !allowed.includes(p)).map((p) => ({
     url: origin + p, reason: txt === null ? "robots.txt unreachable" : "disallowed by robots.txt",
@@ -58,7 +71,7 @@ for (const [host, { origin, paths }] of byHost) {
   }
   if (!dir) throw new Error(`no free run folder under ${path.join(RUNS, host)}`);
   const r = spawnSync(process.execPath, [path.join(ROOT, "skill/scripts/audit-pages.mjs"), "--base", origin, "--paths-json", JSON.stringify(allowed),
-    "--widths", WIDTHS.join(","), "--out", dir, "--pace", String(PACE_MS)], { stdio: "inherit", cwd: ROOT });
+    "--widths", WIDTHS.join(","), "--out", dir, "--pace", String(PACE_MS), ...(option("--press") ? ["--press", option("--press")] : [])], { stdio: "inherit", cwd: ROOT });
   // A failed collector leaves a half-made folder of this run only (it is always new): remove it.
   if (r.status !== 0) { console.error(`collector failed for ${host}`); fs.rmSync(dir, { recursive: true, force: true }); failed++; continue; }
 

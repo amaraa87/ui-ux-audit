@@ -12,6 +12,29 @@ export const AGENT = "ui-ux-audit";
 // Rules and paths compared in one form: non-ASCII percent-encoded as UTF-8, %xx in upper case.
 const encodePath = (p) => p.replace(/[^\x00-\x7F]+/g, (c) => encodeURIComponent(c)).replace(/%[0-9a-f]{2}/gi, (m) => m.toUpperCase());
 
+// More pages of the same site, from the links in one page's HTML: same host, one to three path segments, no
+// query, allowed by robots.txt, and not a file, a feed, an API address or a sign-in, account, cart, checkout or
+// search page (matched as whole words of the path, so /research and /accounting stay). The same path in another
+// case or with a trailing slash counts once. One page per section (first path segment) comes first, so a small
+// sample still covers different kinds of page.
+const NOT_FOR_AUDIT = /(^|[\/_.-])(log-?in|log-?out|sign-?(in|up|out)|account|cart|basket|bag|checkout|search|register|subscribe|donate|password|wishlist|api|cdn-cgi|feed)([\/_.-]|$)/i;
+export function pickLinks(html, pageUrl, robotsTxt, limit) {
+  const base = new URL(pageUrl), found = [], same = (p) => p.toLowerCase().replace(/\/+$/, ""), seen = new Set([same(base.pathname)]);
+  const markup = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, "");
+  for (const [, , href] of markup.matchAll(/<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1/gi)) {
+    let u;
+    try { u = new URL(href.replace(/&amp;/g, "&"), base); } catch { continue; }
+    const parts = u.pathname.split("/").filter(Boolean), file = /\.[a-z][a-z0-9]{1,4}$/i.test(parts.at(-1) || "") && !/\.(html?|php|aspx?)$/i.test(parts.at(-1));
+    if (u.host !== base.host || u.search || parts.length < 1 || parts.length > 3 || file || seen.has(same(u.pathname))) continue;
+    if (NOT_FOR_AUDIT.test(u.pathname) || !robotsAllows(robotsTxt, u.pathname)) continue;
+    seen.add(same(u.pathname));
+    found.push(u.pathname);
+  }
+  const section = (p) => p.split("/").filter(Boolean)[0];
+  const firsts = found.filter((p, i) => found.findIndex((q) => section(q) === section(p)) === i);
+  return [...firsts, ...found.filter((p) => !firsts.includes(p))].slice(0, Math.max(0, limit));
+}
+
 // robots.txt: use the group naming our agent, else the "*" group; the longest matching rule wins, Allow on a tie.
 export function robotsAllows(txt, urlPath, agent = AGENT) {
   urlPath = encodePath(urlPath);

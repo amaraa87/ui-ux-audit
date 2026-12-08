@@ -27,6 +27,7 @@ npx playwright install chromium   # optional: without it, the harness uses your 
 
 ```bash
 npm run audit -- https://example.com https://example.com/contact
+npm run audit -- https://example.com --discover 5 --widths 1280,768,390   # plus up to five linked pages, tablet width too
 ```
 
 For each host: checks robots.txt, loads each page at 1280 and 390 px with 4 s between loads, and writes a new
