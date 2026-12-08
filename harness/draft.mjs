@@ -287,6 +287,26 @@ const CHECKS = [
       evidence: `layers.screens[${at}] at ${widthOf(m)} CSS px; screen file -s${String(at + 1).padStart(2, "0")}.png`,
       fix: "Scroll the page and note what each layer hides on the way. Let a pinned picture scroll away, shrink the bars, and keep promotions that show on scroll out of the reading area or easy to close." };
   }],
+  ["floating-layer", (d) => {
+    // A fixed layer that was not there at load and reaches neither edge of the screen floats over the page: a
+    // promotion card, a chat invitation. It counts when it is on more than one screen.
+    // shortcut: rows only, so a layer under a tenth of the screen high (a round chat button in a corner) is left
+    // to the eye; measure the layer's width when those need a count.
+    const floats = (m) => {
+      const H = m.meta.height, by = new Map();
+      for (const s of m.layers?.screens || []) for (const o of s.over) {
+        if (o.late && !o.overlay && o.top > 0 && o.bottom < H && o.bottom - o.top >= H / 10) by.set(o.where, [...(by.get(o.where) || []), { px: o.bottom - o.top, y: s.y }]);
+      }
+      return [...by].map(([where, on]) => ({ m, where, on })).filter((x) => x.on.length > 1);
+    };
+    const hit = Object.values(d).filter((m) => widthOf(m) <= 480).flatMap(floats).sort((a, b) => b.on.length - a.on.length)[0];
+    if (!hit) return null;
+    const { m, where, on } = hit, tall = Math.max(...on.map((o) => o.px)), at = m.layers.screens.findIndex((s) => s.y === on[0].y);
+    return { severity: "medium", category: "Mobile", rule: "mobile.floating-chat-covers-content",
+      title: `A layer that shows only after scrolling floats over ${tall} CSS px of the screen height (${Math.round((tall / m.meta.height) * 100)}%) on ${on.length} of ${n(m.layers.screens.length, "screen")} at ${widthOf(m)} CSS px.`,
+      where, evidence: `layers.screens[${at}] at ${widthOf(m)} CSS px; screen file -s${String(at + 1).padStart(2, "0")}.png`,
+      fix: "Open the screen files it is on: note the links, buttons and text under it, and whether it can be closed. On phones put a promotion or a chat invitation in the page, or keep what floats small, closable and clear of controls." };
+  }],
   ["first-screen", (d) => {
     const m = Object.values(d).filter((x) => x.fold?.h1?.state === "covered" && !x.fold.h1.overlay).sort((a, b) => widthOf(a) - widthOf(b))[0];
     const h = m?.fold.h1;

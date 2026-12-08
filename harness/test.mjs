@@ -86,6 +86,14 @@ assert.deepEqual(layered({ fold: { h1: { text: "Blog", where: "h1", state: "show
   layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] }], tightest: { y: 0, px: 784, share: 0.93 } } }), []);
 assert.deepEqual(layered({ fixed: [{ where: "div#cookie", share: 0.4, pointerEvents: "auto" }] }).map((f) => f.id), ["fixed-bars:p"]);
 assert.deepEqual(layered({ fixed: [{ where: "div#veil", share: 1, pointerEvents: "none" }] }), [], "a layer that ignores the pointer covers nothing");
+// A layer that shows after scrolling and floats clear of both screen edges, on more than one phone screen, is a
+// candidate. One that reaches the bottom edge is a bar: reading-band's business.
+const floating = (bottom) => layered({ layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] },
+  ...[600, 1200].map((y) => ({ y, clear: [60, 656], over: [{ where: "header", top: 0, bottom: 60 }, { where: "aside", top: bottom - 164, bottom, late: true }] }))], tightest: { y: 600, px: 596, share: 0.71 } } });
+assert.deepEqual(floating(820).map((f) => f.id), ["floating-layer:p"]);
+assert.match(floating(820)[0].title, /floats over 164 CSS px of the screen height \(19%\) on 2 of 3 screens at 390 CSS px/);
+assert.match(floating(820)[0].evidence, /layers\.screens\[1\].*-s02\.png/);
+assert.deepEqual(floating(844), []);
 // A price set like the text around it, beside a buy button, is a candidate. Bold type, a larger size, a colour, a
 // background of its own, or a page with no buy button is not.
 const priced = (price, buttons = ["Add To My Bag"]) => layered({ type: { sizes: [], body: "16px" },
