@@ -13,11 +13,13 @@ import { writeRun } from "./draft.mjs";
 const PACE_MS = Number(process.env.UXA_PACE_MS ?? 4000); // between page loads on one host, and between hosts
 const VALUED = ["--widths", "--discover", "--press"];
 const option = (name, fallback) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback);
+// An option that is given needs a value of its own: not the end of the line, not the next option.
+const bare = VALUED.some((name) => process.argv.includes(name) && !(option(name) && !option(name).startsWith("--")));
 const WIDTHS = String(option("--widths", "1280,390")).split(",").map(Number);
-const DISCOVER = Math.min(Number(option("--discover", 0)) || 0, 20);
+const DISCOVER = Number(option("--discover", 0));
 const urls = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !VALUED.includes(all[i - 1]));
-if (!urls.length || WIDTHS.some((w) => !(w >= 240 && w <= 3840))) {
-  console.error("usage: npm run audit -- <url> [more urls] [--widths 1280,768,390] [--discover 5] [--press <selector>]");
+if (!urls.length || bare || WIDTHS.some((w) => !(w >= 240 && w <= 3840)) || !(Number.isInteger(DISCOVER) && DISCOVER >= 0 && DISCOVER <= 20)) {
+  console.error("usage: npm run audit -- <url> [more urls] [--widths 1280,768,390] [--discover 5 (20 at most)] [--press <selector>]");
   process.exit(2);
 }
 
@@ -48,12 +50,17 @@ for (const [host, { origin, paths }] of byHost) {
   if (!first) await new Promise((r) => setTimeout(r, PACE_MS));
   first = false;
   const txt = await robots(origin);
-  if (DISCOVER && txt !== null && robotsAllows(txt, paths[0])) {
-    const page = await fetch(origin + paths[0], { headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(20000) }).then(async (r) => ({ url: r.url, html: await r.text() })).catch(() => null);
-    const more = page ? pickLinks(page.html, page.url, txt, DISCOVER + paths.length).filter((p) => !paths.includes(p)).slice(0, DISCOVER) : [];
-    console.log(`${host}: ${more.length ? `added ${more.join(", ")}` : "no more pages found in the links of " + paths[0]}`);
+  if (DISCOVER) {
+    // When nothing is added, say why: a page that could not be read is not a page without links.
+    const may = txt !== null && robotsAllows(txt, paths[0]);
+    const page = !may ? { why: txt === null ? "robots.txt could not be read" : "robots.txt does not allow reading it" }
+      : await fetch(origin + paths[0], { headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(20000) }).then(
+        async (r) => (!r.ok ? { why: `it answered ${r.status}` } : !/html/i.test(r.headers.get("content-type") || "") ? { why: "it is not an HTML page" } : { url: r.url, html: await r.text() }),
+        (e) => ({ why: `it could not be fetched (${String(e.message || e).slice(0, 80)})` }));
+    const more = page.html ? pickLinks(page.html, page.url, txt, DISCOVER, paths) : [];
+    console.log(`${host}: ${more.length ? `added ${more.join(", ")}` : `no pages added from ${paths[0]}: ${page.why || "no more pages found in its links"}`}`);
     paths.push(...more);
-    await new Promise((r) => setTimeout(r, PACE_MS));
+    if (may) await new Promise((r) => setTimeout(r, PACE_MS));
   }
   const allowed = txt === null ? [] : paths.filter((p) => robotsAllows(txt, p));
   const skipped = paths.filter((p) => !allowed.includes(p)).map((p) => ({

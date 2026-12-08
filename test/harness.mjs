@@ -18,14 +18,15 @@ try {
   site = await startServer();
   const base = `http://127.0.0.1:${site.port}`;
   // Async, not spawnSync: the test server runs in this process and must keep answering.
-  const audit = (...urls) => new Promise((resolve) => {
+  const auditIn = (env, ...urls) => new Promise((resolve) => {
     const c = spawn(process.execPath, [path.join(ROOT, "harness/audit.mjs"), ...urls], { env });
-    let stderr = "";
+    let stderr = "", stdout = "";
     c.stderr.on("data", (d) => (stderr += d));
-    c.stdout.resume();
+    c.stdout.on("data", (d) => (stdout += d));
     const t = setTimeout(() => c.kill(), 240000);
-    c.on("exit", (status) => { clearTimeout(t); resolve({ status, stderr }); });
+    c.on("exit", (status) => { clearTimeout(t); resolve({ status, stderr, stdout }); });
   });
+  const audit = (...urls) => auditIn(env, ...urls);
 
   // 11 + 12: robots.txt disallows /café-private (written unencoded there); a path with a comma goes through whole.
   let r = await audit(`${base}/simple.html`, `${base}/x,y`, `${base}/café-private`);
@@ -46,6 +47,16 @@ try {
   run = JSON.parse(fs.readFileSync(path.join(runDir, "findings.json"), "utf8"));
   assert.deepEqual(run.pages.map((p) => new URL(p.url).pathname), ["/names.html"]);
   assert.ok(run.findings.length > 0, "names page should give findings");
+  // An option without a value of its own, or a --discover that is not a whole number up to 20, stops the run
+  // before anything is fetched. These runs write to a folder of their own, away from the runs counted above.
+  const aside = { ...env, UXA_RUNS: path.join(tmp, "runs-options") };
+  for (const bad of [["--discover", "-1"], ["--discover", "21"], ["--discover", "x"], ["--press"], ["--press", "--discover", "2"], ["--widths"]]) {
+    r = await auditIn(aside, `${base}/simple.html`, ...bad);
+    assert.deepEqual([r.status, /^usage: /.test(r.stderr)], [2, true], `${bad.join(" ")}: ${r.stderr}`);
+  }
+  // --discover says why it added nothing: a first page that answers 404 is not a page without links.
+  r = await auditIn(aside, `${base}/missing-page`, "--discover", "2");
+  assert.match(r.stdout, /no pages added from \/missing-page: it answered 404/, r.stdout);
   site.close();
   site = null;
 

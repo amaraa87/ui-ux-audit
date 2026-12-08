@@ -15,11 +15,12 @@ const encodePath = (p) => p.replace(/[^\x00-\x7F]+/g, (c) => encodeURIComponent(
 // More pages of the same site, from the links in one page's HTML: same host, one to three path segments, no
 // query, allowed by robots.txt, and not a file, a feed, an API address or a sign-in, account, cart, checkout or
 // search page (matched as whole words of the path, so /research and /accounting stay). The same path in another
-// case or with a trailing slash counts once. One page per section (first path segment) comes first, so a small
-// sample still covers different kinds of page.
+// case or with a trailing slash counts once, and so does a page already `given`. One page per section (first path
+// segment) comes first, so a small sample still covers different kinds of page.
 const NOT_FOR_AUDIT = /(^|[\/_.-])(log-?in|log-?out|sign-?(in|up|out)|account|cart|basket|bag|checkout|search|register|subscribe|donate|password|wishlist|api|cdn-cgi|feed)([\/_.-]|$)/i;
-export function pickLinks(html, pageUrl, robotsTxt, limit) {
-  const base = new URL(pageUrl), found = [], same = (p) => p.toLowerCase().replace(/\/+$/, ""), seen = new Set([same(base.pathname)]);
+export function pickLinks(html, pageUrl, robotsTxt, limit, given = []) {
+  const base = new URL(pageUrl), found = [], same = (p) => p.toLowerCase().replace(/\/+$/, "");
+  const seen = new Set([base.pathname, ...given.map((p) => new URL(p, base).pathname)].map(same));
   const markup = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, "");
   for (const [, , href] of markup.matchAll(/<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1/gi)) {
     let u;
