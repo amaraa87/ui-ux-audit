@@ -156,7 +156,9 @@ assert.equal(read("sticky-block-html").fold.overlay, undefined);
 // A page that says it was not found is measured all the same, and says so: late in its main heading, or in its
 // title. Another page does not, nor does one that keeps a hidden "Page not found" heading.
 const lost = read("lost-html"), lostTitle = read("lost-html-title");
-assert.deepEqual([lost.meta.status, lost.meta.notFound, lostTitle.meta.notFound, lostTitle.headings.h1], [200, "Sorry, we looked everywhere and could not find it: page not found", "404 Not Found | Example shop", 0]);
+assert.deepEqual([lost.meta.status, lostTitle.meta.notFound, lostTitle.headings.h1], [200, "404 Not Found | Example shop", 0]);
+// The note quotes the part of a long heading that holds the wording.
+assert.equal(lost.meta.notFound, "…moved, has been renamed or is otherwise not found");
 assert.deepEqual([pinned.meta.notFound, detail.meta.notFound, detail.headings.h1], [undefined, undefined, 1]);
 // A sticky box counts for the part it paints (300 of its 500 px), and only once it is held at the top.
 const [firstScreen, secondScreen] = pinned.layers.screens;

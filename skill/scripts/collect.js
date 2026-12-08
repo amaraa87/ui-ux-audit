@@ -374,14 +374,17 @@
   // site in it is audited. A list with no results ("... could not be found") is not such a page.
   const lost = /\bnot found\b|^\s*404\b|\b(error|status)\s*404\b|\b404\s*(error|page)\b|ページ(が|は)見つかりません|お探しのページ/i;
   // The whole heading is read: the list above keeps only its first 50 characters.
-  const notFound = [document.title, ...headEls.filter((h, i) => heads[i].level === 1).map((h) => text(h, 400))].find((t) => lost.test(t));
+  const said = [document.title.trim(), ...headEls.filter((h, i) => heads[i].level === 1).map((h) => text(h, 400))].find((t) => lost.test(t));
+  // Quoted in the report: 80 characters that hold the wording.
+  const from = said && said.length > 80 ? Math.max(0, said.search(lost) - 40) : 0;
+  const notFound = said && (from ? "…" : "") + said.slice(from, from + 80);
   const meta = {
     url: location.href, width: W, height: H, title: document.title, lang: document.documentElement.lang || "",
     description: document.querySelector('meta[name="description"]')?.content || "",
     viewportMeta: document.querySelector('meta[name="viewport"]')?.content || "",
     pageHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth,
     sideways: document.documentElement.scrollWidth > W + 1,
-    ...(notFound ? { notFound: notFound.trim().slice(0, 80) } : {}),
+    ...(notFound ? { notFound } : {}),
     // null = unknown: no rule found, but some style sheets (other origins) could not be read.
     motionReduceRule: motionReduceRule || (unreadableSheets ? null : false),
     // A dark theme that follows the device setting. A theme switched by a class or a button does not show here.

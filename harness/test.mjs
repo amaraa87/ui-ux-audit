@@ -89,16 +89,19 @@ assert.deepEqual(layered({ fixed: [{ where: "div#veil", share: 1, pointerEvents:
 // A layer that shows after scrolling and floats clear of both screen edges, on more than one phone screen, is a
 // candidate. One that reaches the bottom edge is a bar, and one that leaves a band of 70% or less is named by
 // reading-band: neither is reported twice. A phone page without a viewport tag is a phone page all the same.
-const floating = (bottom, meta = {}) => layered({ meta: { url: "https://example.test/p", width: 390, height: 844, lang: "en", title: "T", viewportMeta: "width=device-width", ...meta },
-  layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] },
-    ...[600, 1200].map((y) => ({ y, clear: [60, bottom - 164], over: [{ where: "header", top: 0, bottom: 60 }, { where: "aside", top: bottom - 164, bottom, late: true }] }))],
-  tightest: { y: 600, px: bottom - 224, share: +((bottom - 224) / 844).toFixed(2) } } });
+const floatLayers = (bottom) => ({ screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] },
+  ...[600, 1200].map((y) => ({ y, clear: [60, bottom - 164], over: [{ where: "header", top: 0, bottom: 60 }, { where: "aside", top: bottom - 164, bottom, late: true }] }))],
+  tightest: { y: 600, px: bottom - 224, share: +((bottom - 224) / 844).toFixed(2) } });
+const phone = (width, meta = {}) => ({ url: "https://example.test/p", width, height: 844, lang: "en", title: "T", viewportMeta: "width=device-width", ...meta });
+const floating = (bottom, meta) => layered({ meta: phone(390, meta), layers: floatLayers(bottom) });
 assert.deepEqual(floating(820).map((f) => f.id), ["floating-layer:p"]);
 assert.match(floating(820)[0].title, /floats over 164 CSS px of the screen height \(19%\) on 2 of 3 screens at 390 CSS px/);
 assert.match(floating(820)[0].evidence, /layers\.screens\[1\].*-s02\.png/);
 assert.deepEqual(floating(844), []);
 assert.deepEqual(floating(764).map((f) => f.id), ["reading-band:p"]);
 assert.ok(floating(820, { width: 980, viewport: { width: 390, height: 844 } }).some((f) => f.id === "floating-layer:p"));
+// The same layer at two phone widths, with little room left at one of them: reading-band names it, once.
+assert.deepEqual(draftFindings([{ slug: "p", data: Object.fromEntries([[390, 764], [414, 820]].map(([width, bottom]) => [width, { meta: phone(width), type: { sizes: [] }, colour: {}, shape: {}, layers: floatLayers(bottom) }])) }]).map((f) => f.id), ["reading-band:p"]);
 // A price set no larger than the text around it and not in bold, beside a buy button, is a candidate, and quotes
 // its colour for the eye. Bold type, a larger size, or a page with no buy button is not.
 const priced = (price, buttons = ["Add To My Bag"]) => layered({ type: { sizes: [], body: "16px" },
