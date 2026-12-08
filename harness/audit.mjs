@@ -57,9 +57,10 @@ for (const [host, { origin, paths }] of byHost) {
       : await fetch(origin + paths[0], { headers: { "user-agent": AGENT }, signal: AbortSignal.timeout(20000) }).then(
         // Links on a page that redirected to another host belong to that host, and to its robots.txt.
         async (r) => (!r.ok ? { why: `it answered ${r.status}` } : new URL(r.url).host !== host ? { why: "it redirected to another site" }
-          : !/html/i.test(r.headers.get("content-type") || "") ? { why: "it is not an HTML page" } : { url: r.url, html: await r.text() }),
-        // A network failure is a bare "fetch failed" whose cause holds the reason (DNS, TLS, a refused connection).
-        (e) => ({ why: `it could not be fetched (${String(e.cause?.code || e.cause?.message || e.message || e).slice(0, 80)})` }));
+          : !/html/i.test(r.headers.get("content-type") || "") ? { why: "it is not an HTML page" } : { url: r.url, html: await r.text() }))
+        // A failure to connect, or while the page is read, is a bare "fetch failed" whose cause holds the reason
+        // (DNS, TLS, a refused connection).
+        .catch((e) => ({ why: `it could not be fetched (${String(e.cause?.code || e.cause?.message || e.message || e).slice(0, 80)})` }));
     const more = page.html ? pickLinks(page.html, page.url, txt, DISCOVER, paths) : [];
     console.log(`${host}: ${more.length ? `added ${more.join(", ")}` : `no pages added from ${paths[0]}: ${page.why || "no more pages found in its links"}`}`);
     paths.push(...more);
