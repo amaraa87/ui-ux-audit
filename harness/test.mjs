@@ -87,20 +87,25 @@ assert.deepEqual(layered({ fold: { h1: { text: "Blog", where: "h1", state: "show
 assert.deepEqual(layered({ fixed: [{ where: "div#cookie", share: 0.4, pointerEvents: "auto" }] }).map((f) => f.id), ["fixed-bars:p"]);
 assert.deepEqual(layered({ fixed: [{ where: "div#veil", share: 1, pointerEvents: "none" }] }), [], "a layer that ignores the pointer covers nothing");
 // A layer that shows after scrolling and floats clear of both screen edges, on more than one phone screen, is a
-// candidate. One that reaches the bottom edge is a bar: reading-band's business.
-const floating = (bottom) => layered({ layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] },
-  ...[600, 1200].map((y) => ({ y, clear: [60, 656], over: [{ where: "header", top: 0, bottom: 60 }, { where: "aside", top: bottom - 164, bottom, late: true }] }))], tightest: { y: 600, px: 596, share: 0.71 } } });
+// candidate. One that reaches the bottom edge is a bar, and one that leaves a band of 70% or less is named by
+// reading-band: neither is reported twice. A phone page without a viewport tag is a phone page all the same.
+const floating = (bottom, meta = {}) => layered({ meta: { url: "https://example.test/p", width: 390, height: 844, lang: "en", title: "T", viewportMeta: "width=device-width", ...meta },
+  layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] },
+    ...[600, 1200].map((y) => ({ y, clear: [60, bottom - 164], over: [{ where: "header", top: 0, bottom: 60 }, { where: "aside", top: bottom - 164, bottom, late: true }] }))],
+  tightest: { y: 600, px: bottom - 224, share: +((bottom - 224) / 844).toFixed(2) } } });
 assert.deepEqual(floating(820).map((f) => f.id), ["floating-layer:p"]);
 assert.match(floating(820)[0].title, /floats over 164 CSS px of the screen height \(19%\) on 2 of 3 screens at 390 CSS px/);
 assert.match(floating(820)[0].evidence, /layers\.screens\[1\].*-s02\.png/);
 assert.deepEqual(floating(844), []);
-// A price set like the text around it, beside a buy button, is a candidate. Bold type, a larger size, a colour, a
-// background of its own, or a page with no buy button is not.
+assert.deepEqual(floating(764).map((f) => f.id), ["reading-band:p"]);
+assert.ok(floating(820, { width: 980, viewport: { width: 390, height: 844 } }).some((f) => f.id === "floating-layer:p"));
+// A price set no larger than the text around it and not in bold, beside a buy button, is a candidate, and quotes
+// its colour for the eye. Bold type, a larger size, or a page with no buy button is not.
 const priced = (price, buttons = ["Add To My Bag"]) => layered({ type: { sizes: [], body: "16px" },
   fold: { h1: null, price: { text: "$88.00", where: "p#price", state: "shown", top: 354, size: 16, weight: 400, colour: "rgb(46, 46, 46)", ...price }, buttons } });
 assert.deepEqual(priced({}).map((f) => f.id), ["price-plain:p"]);
-assert.match(priced({})[0].title, /^The price \(\$88\.00\) is set in 16 px type of weight 400, no larger than most of the page’s text \(16px\)/);
-for (const set of [{ weight: 700 }, { size: 20 }, { colour: "rgb(221, 24, 24)" }, { colour: "oklch(0.4 0.1 30)" }, { filled: true }]) assert.deepEqual(priced(set), [], JSON.stringify(set));
+assert.match(priced({})[0].title, /^The price \(\$88\.00\) is set in 16 px type of weight 400, no larger than most of the page’s text \(16px\), at 390 CSS px\. Its colour is rgb\(46, 46, 46\)\.$/);
+for (const set of [{ weight: 700 }, { size: 20 }]) assert.deepEqual(priced(set), [], JSON.stringify(set));
 assert.deepEqual(priced({}, ["Read more"]), []);
 // One layer over 40% of the screen is a candidate with either kind of capture.
 assert.deepEqual(layered({ layers: { screens: [{ y: 0, clear: [0, 506], over: [{ where: "div#cookie", top: 506, bottom: 844 }] }], tightest: { y: 0, px: 506, share: 0.6 } } }).map((f) => f.id), ["reading-band:p"]);

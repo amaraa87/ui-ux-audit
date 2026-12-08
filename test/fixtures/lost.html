@@ -2,9 +2,13 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>404 Not Found | Example shop</title>
+<title>Example shop</title>
 <body>
-<!-- Served with status 200, as a site built in the browser serves an address it does not know. -->
-<main><p>The page you tried to open may have moved or no longer exists.</p><a href="/">Back to the home page</a></main>
+<!-- Served with status 200, as a site built in the browser serves an address it does not know. The page says so
+     past the fiftieth character of its main heading or, with ?title, in its title alone. -->
+<main><h1>Sorry, we looked everywhere and could not find it: page not found</h1><p>The page you tried to open may have moved or no longer exists.</p><a href="/">Back to the home page</a></main>
+<script>
+  if (location.search === "?title") { document.title = "404 Not Found | Example shop"; document.querySelector("h1").remove(); }
+</script>
 </body>
 </html>

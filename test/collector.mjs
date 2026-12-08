@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -139,17 +139,19 @@ const pinned = read("pinned-html");
 // and the buy button is drawn.
 assert.deepEqual([pinned.fold.h1.state, pinned.fold.h1.by, pinned.fold.price.state, pinned.fold.price.text], ["covered", "div#bar", "below", "¥293,700"]);
 assert.deepEqual(pinned.fold.buttons, ["Add to bag"]);
-// A heading with display: contents has no box of its own and is still found, through its content. The price
+// A heading with display: contents has no box of its own and is still found, through its content: the one that
+// is drawn, not the hidden one before it. The price
 // carries how it is set, and type.body is the size most of the text is set in: the menu's links are more in
 // number and fewer in characters.
 const detail = read("detail-html");
 assert.deepEqual([detail.fold.h1.state, detail.fold.h1.text], ["shown", "Example house Orange scent 30 ml"]);
-assert.deepEqual([detail.fold.price.text, detail.fold.price.size, detail.fold.price.weight, detail.fold.price.colour, detail.fold.price.filled], ["$88.00", 16, 400, "rgb(51, 51, 51)", undefined]);
+assert.deepEqual([detail.fold.price.text, detail.fold.price.size, detail.fold.price.weight, detail.fold.price.colour], ["$88.00", 16, 400, "rgb(51, 51, 51)"]);
 assert.deepEqual([detail.type.body, detail.type.sizes[0].value], ["16px", "14px"]);
-// A page that says it was not found is measured all the same, and says so. Another page does not, nor does one
-// that keeps a hidden "Page not found" heading.
-const lost = read("lost-html");
-assert.deepEqual([lost.meta.status, lost.meta.notFound, lost.headings.h1, pinned.meta.notFound, detail.meta.notFound, detail.headings.h1], [200, "404 Not Found | Example shop", 0, undefined, undefined, 1]);
+// A page that says it was not found is measured all the same, and says so: late in its main heading, or in its
+// title. Another page does not, nor does one that keeps a hidden "Page not found" heading.
+const lost = read("lost-html"), lostTitle = read("lost-html-title");
+assert.deepEqual([lost.meta.status, lost.meta.notFound, lostTitle.meta.notFound, lostTitle.headings.h1], [200, "Sorry, we looked everywhere and could not find it: page not found", "404 Not Found | Example shop", 0]);
+assert.deepEqual([pinned.meta.notFound, detail.meta.notFound, detail.headings.h1], [undefined, undefined, 1]);
 // A sticky box counts for the part it paints (300 of its 500 px), and only once it is held at the top.
 const [firstScreen, secondScreen] = pinned.layers.screens;
 assert.deepEqual(firstScreen.over.map((o) => o.where), ["div#bar"]);

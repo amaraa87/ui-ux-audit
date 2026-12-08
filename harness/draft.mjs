@@ -65,6 +65,18 @@ const most = (d, count) => Object.values(d).filter((m) => count(m) > 0).sort((a,
 // Each check takes available measurements keyed by numeric viewport width and returns a candidate or no signal.
 // shortcut: buy wording in English, Japanese and Mongolian only; add a language when a site in it is audited.
 const buys = /\b(add to (my |your )?(bag|cart|basket)|buy|order now|book now|purchase|checkout)\b|カート|購入|予約する|сагс|захиал|худалдан ав/i;
+// The capture and screen where fixed and pinned layers leave the least room, when that is 70% of the screen
+// height or less: as sensitive as fixed-bars. With a first-visit overlay open, the band is read on the screens
+// the overlay is not on.
+const tightBand = (d) => {
+  const band = (m) => {
+    if (!overlayOf(m)) return m.layers.tightest;
+    const s = m.layers.screens.filter((s) => !s.over.some((o) => o.overlay)).map((s) => ({ y: s.y, px: s.clear[1] - s.clear[0] })).sort((a, b) => a.px - b.px)[0];
+    return s && { ...s, share: +(s.px / m.meta.height).toFixed(2) };
+  };
+  const { m, t } = Object.values(d).filter((x) => x.layers?.tightest).map((m) => ({ m, t: band(m) })).filter((x) => x.t).sort((a, b) => a.t.share - b.t.share)[0] ?? {};
+  return t && t.share <= 0.7 ? { m, t, at: m.layers.screens.findIndex((s) => s.y === t.y) } : null;
+};
 const CHECKS = [
   ["contrast", (d) => {
     const measurements = Object.values(d).filter((m) => m.colour?.lowContrast?.length);
@@ -271,16 +283,9 @@ const CHECKS = [
       where: f.where, evidence: `fixed at ${widthOf(m)} CSS px`, fix: "Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it." };
   }],
   ["reading-band", (d) => {
-    // With a first-visit overlay open, the band is read on the screens the overlay is not on.
-    const band = (m) => {
-      if (!overlayOf(m)) return m.layers.tightest;
-      const s = m.layers.screens.filter((s) => !s.over.some((o) => o.overlay)).map((s) => ({ y: s.y, px: s.clear[1] - s.clear[0] })).sort((a, b) => a.px - b.px)[0];
-      return s && { ...s, share: +(s.px / m.meta.height).toFixed(2) };
-    };
-    const { m, t } = Object.values(d).filter((x) => x.layers?.tightest).map((m) => ({ m, t: band(m) })).filter((x) => x.t).sort((a, b) => a.t.share - b.t.share)[0] ?? {};
-    // As sensitive as fixed-bars: layers that take 30% of the screen height or more.
-    if (!t || t.share > 0.7) return null;
-    const at = m.layers.screens.findIndex((s) => s.y === t.y);
+    const tight = tightBand(d);
+    if (!tight) return null;
+    const { m, t, at } = tight;
     return { severity: "medium", category: "Layout", rule: "mobile.fixed-bars-leave-room",
       title: `Fixed and pinned layers leave a clear band of ${t.px} CSS px, ${Math.round(t.share * 100)}% of the screen height, at ${widthOf(m)} CSS px (scroll offset ${t.y}).`,
       where: list(m.layers.screens[at].over.map((o) => `${o.where} over ${o.top} to ${o.bottom} px${o.late ? ", shown only after scrolling" : ""}`), 4),
@@ -289,7 +294,8 @@ const CHECKS = [
   }],
   ["floating-layer", (d) => {
     // A fixed layer that was not there at load and reaches neither edge of the screen floats over the page: a
-    // promotion card, a chat invitation. It counts when it is on more than one screen.
+    // promotion card, a chat invitation. It counts when it is on more than one screen, and when reading-band
+    // does not name it already.
     // shortcut: rows only, so a layer under a tenth of the screen high (a round chat button in a corner) is left
     // to the eye; measure the layer's width when those need a count.
     const floats = (m) => {
@@ -299,7 +305,9 @@ const CHECKS = [
       }
       return [...by].map(([where, on]) => ({ m, where, on })).filter((x) => x.on.length > 1);
     };
-    const hit = Object.values(d).filter((m) => widthOf(m) <= 480).flatMap(floats).sort((a, b) => b.on.length - a.on.length)[0];
+    const tight = tightBand(d), named = (x) => tight?.m === x.m && tight.m.layers.screens[tight.at].over.some((o) => o.where === x.where);
+    // A phone by the window the capture was made in: a page without a viewport tag is laid out wider.
+    const hit = Object.values(d).filter((m) => (m.meta.viewport?.width ?? widthOf(m)) <= 480).flatMap(floats).filter((x) => !named(x)).sort((a, b) => b.on.length - a.on.length)[0];
     if (!hit) return null;
     const { m, where, on } = hit, tall = Math.max(...on.map((o) => o.px)), at = m.layers.screens.findIndex((s) => s.y === on[0].y);
     return { severity: "medium", category: "Mobile", rule: "mobile.floating-chat-covers-content",
@@ -325,16 +333,15 @@ const CHECKS = [
       fix: "Check that the first amount found is the item's price. Show it on the first screen beside the buy button, or keep the button out of view until the price has been seen." };
   }],
   ["price-plain", (d) => {
-    // Only beside a buy button: on a list the first amount belongs to one card of many. A price in a colour (its
-    // three channels more than 40 apart) or on a background of its own is set apart by that.
-    const grey = (c) => { const v = /^rgba?\(/.test(c) ? c.match(/\d+/g).slice(0, 3).map(Number) : [0, 255]; return Math.max(...v) - Math.min(...v) <= 40; };
-    const plain = (x) => { const p = x.fold?.price, body = px(x.type?.body); return p?.size > 0 && body > 0 && p.size <= body && p.weight < 600 && !p.filled && !p.overlay && grey(p.colour) && x.fold.buttons?.some((b) => buys.test(b)); };
+    // Only beside a buy button: on a list the first amount belongs to one card of many. Size and weight are
+    // measured. Whether a colour or a background sets the price apart is for the eye, so its colour is quoted.
+    const plain = (x) => { const p = x.fold?.price, body = px(x.type?.body); return p?.size > 0 && body > 0 && p.size <= body && p.weight < 600 && !p.overlay && x.fold.buttons?.some((b) => buys.test(b)); };
     const m = Object.values(d).filter(plain).sort((a, b) => widthOf(a) - widthOf(b))[0];
     const p = m?.fold.price;
     return p && { severity: "medium", category: "Detail", rule: "detail.price-stands-out",
-      title: `The price (${p.text}) is set in ${p.size} px type of weight ${p.weight}, no larger than most of the page’s text (${m.type.body}), with no colour or background of its own, at ${widthOf(m)} CSS px.`,
+      title: `The price (${p.text}) is set in ${p.size} px type of weight ${p.weight}, no larger than most of the page’s text (${m.type.body}), at ${widthOf(m)} CSS px. Its colour is ${p.colour}.`,
       where: p.where, evidence: `fold.price and type.body at ${widthOf(m)} CSS px`,
-      fix: "Check that the first amount found is the item's price, then compare it with the item's name and the text around it. Set it larger than body text or in bold, so it is the first thing read in the buy area." };
+      fix: "Check that the first amount found is the item's price, and whether a colour or a background of its own sets it apart from the item's name and the text around it. If not, set it larger than body text or in bold, so it is the first thing read in the buy area." };
   }],
   ["slow-paint", (d) => {
     const m = Object.values(d).filter((x) => x.meta.lcpMs > 2500).sort((a, b) => b.meta.lcpMs - a.meta.lcpMs)[0];
