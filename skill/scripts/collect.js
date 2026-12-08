@@ -271,9 +271,11 @@
   }
 
   // Headings: order, skipped levels, main heading count.
+  // A heading with display: contents has no box to test: the nearest parent that has one says whether it is shown.
+  const boxShown = (e) => !e || (cs(e).display === "contents" ? boxShown(e.parentElement) : e.checkVisibility?.() ?? true);
   const heads = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,[role=heading]")]
     .filter((h) => !h.closest('[inert], [aria-hidden="true"]') && cs(h).visibility === "visible" &&
-      ((h.checkVisibility?.() ?? !!h.getClientRects().length) || cs(h).display === "contents"))
+      ((h.checkVisibility?.() ?? !!h.getClientRects().length) || (cs(h).display === "contents" && boxShown(h.parentElement))))
     .map((h) => ({ level: +(h.getAttribute("aria-level") || h.tagName[1]) || 2, text: text(h, 50), size: cs(h).fontSize }));
   const skips = [];
   heads.forEach((h, i) => { if (i && h.level > heads[i - 1].level + 1) skips.push(`h${heads[i - 1].level} -> h${h.level} at "${h.text}"`); });
@@ -368,9 +370,10 @@
 
   const navs = [...document.querySelectorAll("nav, [role=navigation]")].filter(visible).map((n) => ({ where: sel(n), items: n.querySelectorAll("a[href], button").length, current: !!n.querySelector("[aria-current]") }));
   // A page that says it was not found, whatever status it was served with (a "soft 404" is served as 200).
-  // shortcut: English and Japanese wording in the title or a main heading; add a language when a site in it is audited.
-  const lost = /\bnot found\b|^\s*404\b|\b(error|status)\s*404\b|\b404\s*(error|page)\b|ページが見つかりません|見つかりませんでした/i;
-  const notFound = [document.title, ...[...document.querySelectorAll("h1")].map((h) => text(h, 80))].find((t) => lost.test(t));
+  // shortcut: English and Japanese wording in the title or a main heading that is shown; add a language when a
+  // site in it is audited. A list with no results ("... could not be found") is not such a page.
+  const lost = /\bnot found\b|^\s*404\b|\b(error|status)\s*404\b|\b404\s*(error|page)\b|ページ(が|は)見つかりません|お探しのページ/i;
+  const notFound = [document.title, ...heads.filter((h) => h.level === 1).map((h) => h.text)].find((t) => lost.test(t));
   const meta = {
     url: location.href, width: W, height: H, title: document.title, lang: document.documentElement.lang || "",
     description: document.querySelector('meta[name="description"]')?.content || "",

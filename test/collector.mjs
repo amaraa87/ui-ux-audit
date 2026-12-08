@@ -146,9 +146,10 @@ const detail = read("detail-html");
 assert.deepEqual([detail.fold.h1.state, detail.fold.h1.text], ["shown", "Example house Orange scent 30 ml"]);
 assert.deepEqual([detail.fold.price.text, detail.fold.price.size, detail.fold.price.weight, detail.fold.price.colour, detail.fold.price.filled], ["$88.00", 16, 400, "rgb(51, 51, 51)", undefined]);
 assert.deepEqual([detail.type.body, detail.type.sizes[0].value], ["16px", "14px"]);
-// A page that says it was not found is measured all the same, and says so. Another page does not.
+// A page that says it was not found is measured all the same, and says so. Another page does not, nor does one
+// that keeps a hidden "Page not found" heading.
 const lost = read("lost-html");
-assert.deepEqual([lost.meta.status, lost.meta.notFound, lost.headings.h1, pinned.meta.notFound], [200, "404 Not Found | Example shop", 0, undefined]);
+assert.deepEqual([lost.meta.status, lost.meta.notFound, lost.headings.h1, pinned.meta.notFound, detail.meta.notFound, detail.headings.h1], [200, "404 Not Found | Example shop", 0, undefined, undefined, 1]);
 // A sticky box counts for the part it paints (300 of its 500 px), and only once it is held at the top.
 const [firstScreen, secondScreen] = pinned.layers.screens;
 assert.deepEqual(firstScreen.over.map((o) => o.where), ["div#bar"]);
