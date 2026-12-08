@@ -154,11 +154,18 @@ const CHECKS = [
       fix: "Tab to each control and look for a focus indicator. Where there is none, add a :focus-visible style that contrasts with its surroundings." };
   }],
   ["focus-hidden", (d) => {
-    const { m, hit } = keyStops(d, (s, m) => s.hidden && !(locked(m) && s.why === "outside the window"));
+    const { m, hit } = keyStops(d, (s, m) => s.hidden && s.why !== "aria-hidden" && !(locked(m) && s.why === "outside the window"));
     return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.keyboard-works-with-visible-focus",
       title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} landed on a control that is not drawn at ${widthOf(m)} CSS px.`,
       where: list(hit.map((s) => stopName(s) + (s.why ? ` (${s.why})` : ""))), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
       fix: "Check whether focus enters a closed menu, drawer or carousel slide. Take hidden controls out of the tab order (hidden, inert or display: none) until they are shown." };
+  }],
+  ["focus-unannounced", (d) => {
+    const { m, hit } = keyStops(d, (s) => s.why === "aria-hidden");
+    return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.controls-and-fields-have-names",
+      title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} landed on a control inside aria-hidden content at ${widthOf(m)} CSS px: assistive software has nothing to read out for it.`,
+      where: list(hit.map(stopName)), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
+      fix: "Take aria-hidden off content that can take focus, or make that content inert while it is hidden, so focus and the accessibility tree agree." };
   }],
   ["focus-obscured", (d) => {
     const { m, hit } = keyStops(d, (s) => s.coveredBy && !s.overlay);
@@ -469,11 +476,14 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
     return [widthsOf(p, pressedAs(true)) && `${p.url} at ${widthsOf(p, pressedAs(true))} px · measured after pressing ${control}: what opens on a first visit is not in this capture.`,
       widthsOf(p, pressedAs(false)) && `${p.url} at ${widthsOf(p, pressedAs(false))} px · the press on ${control} did not happen (${missed}).`].filter(Boolean);
   });
+  // A pass that neither reached the end of the page nor got stuck ran out of presses.
+  const keysCut = (m) => m.keyboard && !m.keyboard.wrapped && !m.keyboard.stuck;
+  const partKeys = ok.filter((p) => widthsOf(p, keysCut)).map((p) => `${p.url} at ${widthsOf(p, keysCut)} px · the keyboard pass ran out of presses before the end of the tab order: the rest was not walked.`);
   const run = {
     site, origin, date, widths, skipped, review,
     pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),
     findings: [...findings, ...kept], passed: review?.passed ?? [],
-    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...noKeys, ...behindOverlay, ...innerScroll, ...pressNotes, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
+    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...noKeys, ...partKeys, ...behindOverlay, ...innerScroll, ...pressNotes, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 1) + "\n");
   fs.writeFileSync(path.join(dir, "report.md"), renderReport(run));

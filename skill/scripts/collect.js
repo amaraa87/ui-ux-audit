@@ -28,12 +28,13 @@
     }
     return false;
   };
-  const visible = (el) => {
+  const visible = (el) => !el.closest('[inert], [aria-hidden="true"]') && painted(el);
+  // `visible` without the inert and aria-hidden test: on screen for the eye, whatever assistive technology is told.
+  const painted = (el) => {
     const s = cs(el);
     if (s.display === "none" || s.visibility === "hidden" || +s.opacity === 0 || hiddenInLayer(el)) return false;
     // Default checks only: no box, or inside a closed <details> or hidden="until-found" (content-visibility: hidden).
     if (el.checkVisibility && !el.checkVisibility()) return false;
-    if (el.closest('[inert], [aria-hidden="true"]')) return false;
     const r = el.getBoundingClientRect();
     if (r.width <= 1 || r.height <= 1) return false;
     // A fixed element's box is relative to the window, so the scroll offset does not apply to it.
@@ -64,7 +65,7 @@
     (el.labels?.[0] ? text(el.labels[0], 60) : "") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt ||
     el.querySelector("[aria-label]")?.getAttribute("aria-label") || el.querySelector("svg title")?.textContent || el.value || "").trim();
   // Shared with the keyboard pass in audit-pages.mjs, which runs in this page after the measurements.
-  window.__uxa = { sel, visible, text, nameOf };
+  window.__uxa = { sel, visible, painted, text, nameOf };
   const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
   const sorted = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]).map(([value, n]) => ({ value, n }));
 
@@ -196,7 +197,10 @@
     count(families, s.fontFamily.split(",")[0].replace(/["']/g, "").trim());
     const ink = rgba(s.color);
     count(inks, hex(ink));
-    if (!el.closest("button:disabled, select:disabled, input:disabled, textarea:disabled, option:disabled, optgroup:disabled")) {
+    // An inactive control and its label are outside the contrast requirement (a sold-out size), whether it is
+    // disabled natively or with aria-disabled.
+    if (!el.closest('button:disabled, select:disabled, input:disabled, textarea:disabled, option:disabled, optgroup:disabled, [aria-disabled="true"]') &&
+      !el.closest("label")?.control?.matches(':disabled, [aria-disabled="true"]')) {
       const rects = own.flatMap((node) => {
         const range = document.createRange();
         range.selectNodeContents(node);

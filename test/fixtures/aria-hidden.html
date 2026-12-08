@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus inside aria-hidden</title>
+<body>
+<a href="/a">First</a>
+<!-- On screen and able to take focus, but hidden from assistive technology: a carousel's next slide. -->
+<div aria-hidden="true"><a href="/b">Next slide</a></div>
+<!-- Hidden from both, and still able to take focus: a faded menu. It is not drawn. -->
+<nav aria-hidden="true" style="opacity: 0"><a href="/c">Closed menu</a></nav>
+<!-- The label of a choice that is disabled, natively or with aria-disabled, is not judged for contrast (a sold-out
+     size), and nor is a control that is aria-disabled itself. The label of an enabled choice is. -->
+<input type="radio" name="size" id="s1" disabled><label for="s1" style="color: #aaa">Sold out</label>
+<input type="radio" name="size" id="s2"><label for="s2" id="pale" style="color: #aaa">In stock</label>
+<input type="radio" name="size" id="s3" aria-disabled="true"><label for="s3" style="color: #aaa">Sold out too</label>
+<span role="button" aria-disabled="true" style="color: #aaa">Unavailable</span>
+</body>
+</html>

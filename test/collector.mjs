@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -218,6 +218,13 @@ assert.deepEqual(whole.content.scrollBoxes, [{ where: "div#terms", height: 120, 
 // A width between a phone and a desktop window is a tablet held upright: a touch screen, so tap targets are measured.
 const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "content-html.json"), "utf8"));
 assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);
+
+// A control inside aria-hidden content that is on screen says so; one that is also faded out is not drawn. An
+// inactive control and its label (disabled or aria-disabled) are not judged for contrast, an enabled one's label is.
+const unannounced = read("aria-hidden-html");
+assert.deepEqual(unannounced.keyboard.stops.map((s) => [s.name, s.hidden, s.why]),
+  [["First", false, undefined], ["Next slide", true, "aria-hidden"], ["Closed menu", true, "not drawn"], ["In stock", false, undefined]]);
+assert.deepEqual(unannounced.colour.lowContrast.map((x) => x.where), ["label#pale"]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being
 // settled. A field keeps its wrapper's :focus-within look while focus is on a button in a shadow root beside it.

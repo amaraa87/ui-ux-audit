@@ -325,10 +325,12 @@ const tabProbe = () => {
   // A visually hidden native input is shown by its label; a transparent one by its wrapper.
   const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
   // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
-  // and over all four corners too (`coveredAll`: nothing of it can be seen).
+  // and over all four corners too (`coveredAll`: nothing of it can be seen). "aria-hidden" is the one `why` for a
+  // control whose own box is drawn: its content is hidden from assistive technology, which has nothing to read out.
   k.place = (shown) => {
     const r = shown.getBoundingClientRect();
-    const why = !u.visible(shown) ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side" : "not drawn")
+    const why = !u.visible(shown) ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side"
+        : u.painted(shown) && shown.closest('[aria-hidden="true"]') ? "aria-hidden" : "not drawn")
       : r.bottom <= 0 || r.top >= innerHeight ? "outside the window" : "";
     const layerAt = (x, y) => {
       const hit = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));

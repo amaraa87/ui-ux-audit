@@ -60,6 +60,8 @@ assert.deepEqual(drafted({ stops: [stop(), stop({ indicator: null })], stuck: nu
 assert.match(ruleInfo("accessibility.text-contrast-sufficient").source, /contrast-minimum\.html$/, "text contrast cites the text criterion");
 assert.deepEqual(drafted({ stops: [stop({ indicator: false }), stop({ hidden: true, indicator: false }), stop({ coveredBy: "header" })], stuck: "div#trap" }, "width=device-width, maximum-scale=1"),
   ["focus-indicator:k", "focus-hidden:k", "focus-obscured:k", "keyboard-trap:k", "zoom-blocked:k"]);
+// A stop inside aria-hidden content whose own box is drawn is its own candidate, not a hidden control.
+assert.deepEqual(drafted({ stops: [stop(), stop({ hidden: true, why: "aria-hidden" })], stuck: null }), ["focus-unannounced:k"]);
 
 // First screen and pinned layers: a heading behind a layer, a buy button shown without the price, and a narrow
 // clear band each give a candidate. A small header, a price below a page with no buy button, and a capture
@@ -179,10 +181,12 @@ try {
     type: { sizes: [] }, colour: {}, shape: {}, layers: null, ...extra });
   fs.mkdirSync(path.join(behind, "390"));
   fs.writeFileSync(path.join(behind, "390", "home.json"), JSON.stringify(capture({ pressed: { control: "#no", done: false, why: "not on the page" } }, { fold: { overlay: { where: "div#sp", share: 1, consent: true, text: "", locked: true }, h1: null, price: null, buttons: [] } })));
-  fs.writeFileSync(path.join(behind, "390", "app.json"), JSON.stringify(capture({ url: "https://example.test/app", scroller: "main#pane", pressed: { control: "#no", done: true } })));
+  fs.writeFileSync(path.join(behind, "390", "app.json"), JSON.stringify(capture({ url: "https://example.test/app", scroller: "main#pane", pressed: { control: "#no", done: true } }, { keyboard: { stops: [{}, {}], wrapped: false, stuck: null } })));
   const gaps = writeRun(behind, { site: "example.test", date: "2026-12-07", widths: [390] }).run.notTested;
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/ at 390 px · measured with the layer that opens on a first visit still open; at 390 px the page does not scroll .* --press /.test(x)), gaps.join("\n"));
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/app at 390 px · the page itself does not scroll: its content scrolls inside main#pane\./.test(x)), gaps.join("\n"));
+  // A keyboard pass that ran out of presses says the rest of the tab order was not walked.
+  assert.ok(gaps.includes("https://example.test/app at 390 px · the keyboard pass ran out of presses before the end of the tab order: the rest was not walked."), gaps.join("\n"));
   // A capture made with --press says what was pressed, or why the press did not happen.
   assert.ok(gaps.includes("https://example.test/app at 390 px · measured after pressing #no: what opens on a first visit is not in this capture."), gaps.join("\n"));
   assert.ok(gaps.includes("https://example.test/ at 390 px · the press on #no did not happen (not on the page)."), gaps.join("\n"));
