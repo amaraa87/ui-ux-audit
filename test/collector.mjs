@@ -29,6 +29,8 @@ const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-st
 const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--press", "button.no");
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
+const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
+const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
 assert.equal(darkCode, 0, `audit-pages --scheme dark exit: ${darkCode}`);
@@ -36,6 +38,7 @@ assert.equal(trapCode, 0, `audit-pages --tab-stops 6 exit: ${trapCode}`);
 assert.equal(pressCode, 0, `audit-pages --press exit: ${pressCode}`);
 assert.equal(acceptCode, 0, `audit-pages --press on an accept control exit: ${acceptCode}`);
 assert.equal(tabletCode, 0, `audit-pages --widths 768 exit: ${tabletCode}`);
+assert.deepEqual([namesCode, badCode], [0, 0], "audit-pages --press on the press fixture");
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -198,8 +201,18 @@ assert.deepEqual([behindWall.layers.complete, behindWall.layers.screens[0].over]
 // A control whose name reads as accepting is not pressed, whatever the selector looks like: the wall stays open.
 const refused = JSON.parse(fs.readFileSync(path.join(out, "accept", "390", "overlay-html.json"), "utf8"));
 assert.deepEqual([refused.meta.pressed, !!refused.fold.overlay], [{ control: "#yes", done: false, why: "“Yes, I accept” reads as accepting: not pressed" }, true]);
+// The guard reads every name a control carries: a picture inside it, and its text when its label says something
+// else. A control with no name at all is not pressed either, and a selector that cannot be read says so.
+const pressedOn = (dir, kind) => JSON.parse(fs.readFileSync(path.join(out, dir, "390", `press-html-${kind}.json`), "utf8"));
+assert.deepEqual(["icon", "label", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
+  ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
+assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: /);
+// A press that reloads the page is waited for and put on record: what is measured is the page behind the layer.
+const again = pressedOn("names", "reload");
+assert.deepEqual([again.meta.pressed, again.fold.overlay, again.fold.h1.state], [{ control: "#go", done: true, reloaded: true }, undefined, "shown"]);
 // A page built inside one fixed box that scrolls names the box. That box is no first-visit overlay, and nor is
-// a fixed header that holds a closed dialog, a fixed footer with a privacy link, or a layer on the other fixtures.
+// a fixed header that holds closed dialogs (hidden, or parked off screen), a fixed footer with a privacy link, or a
+// layer on the other fixtures.
 assert.equal(read("scroller-html").meta.scroller, "main#pane");
 assert.deepEqual(["pinned-html", "keyboard-html", "bars-html", "layers-html", "column-html", "scroller-html", "chrome-html"].filter((slug) => read(slug).fold.overlay), []);
 // A cookie banner on a page shorter than the screen is an overlay, and the page is not locked by it.

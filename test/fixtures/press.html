@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Press</title>
+<style>
+  body { margin: 0; }
+  main { height: 2000px; }
+  #wall { position: fixed; inset: 0; background: #fff; }
+  #go { min-width: 40px; min-height: 40px; }
+</style>
+<body>
+<main><h1>Evening paper</h1><p>Text.</p></main>
+<div id="wall" role="dialog" aria-label="Cookies"><p>We use cookies.</p></div>
+<!-- One control, #go, built from the query string:
+     ?icon    a picture button whose picture says "Accept all"
+     ?label   a button that reads "Accept all" and is labelled "Close"
+     ?blank   a button with no name at all
+     ?reload  a button that declines, stores the choice and reloads the page half a second later -->
+<script>
+  const wall = document.getElementById("wall"), kind = location.search.slice(1);
+  const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
+    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>' }[kind];
+  if (sessionStorage.getItem("declined")) wall.remove();
+  else {
+    wall.insertAdjacentHTML("beforeend", go);
+    document.getElementById("go").onclick = () => {
+      if (kind !== "reload") return wall.remove();
+      sessionStorage.setItem("declined", "1");
+      setTimeout(() => location.reload(), 500);
+    };
+  }
+</script>
+</body>
+</html>

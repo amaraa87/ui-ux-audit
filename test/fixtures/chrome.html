@@ -11,9 +11,10 @@
   main { height: 3000px; }
 </style>
 <body>
-<!-- A fixed header that keeps a closed menu dialog inside it, and a fixed footer with a privacy link: neither is a
-     layer that opened over the page. -->
-<header><a href="/">Acme</a> <button>Menu</button><div role="dialog" aria-modal="true" hidden><a href="/a">A</a></div></header>
+<!-- A fixed header that keeps two closed menu dialogs inside it, one hidden and one parked off screen, and a fixed
+     footer with a privacy link: neither is a layer that opened over the page. -->
+<header><a href="/">Acme</a> <button>Menu</button><div role="dialog" aria-modal="true" hidden><a href="/a">A</a></div>
+  <div role="dialog" aria-modal="true" aria-label="Menu" style="position: fixed; top: 0; left: 0; width: 300px; height: 100%; transform: translateX(-100%)"><a href="/b">B</a></div></header>
 <main><h1>Ordinary page</h1><p>Text.</p></main>
 <footer>&copy; 2026 Studio &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></footer>
 </body>

@@ -475,7 +475,8 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const pressedAs = (done) => (m) => m.meta.pressed?.done === done;
   const pressNotes = ok.flatMap((p) => {
     const control = Object.values(p.data).find((m) => m.meta.pressed)?.meta.pressed.control, missed = Object.values(p.data).find(pressedAs(false))?.meta.pressed.why;
-    return [widthsOf(p, pressedAs(true)) && `${p.url} at ${widthsOf(p, pressedAs(true))} px · measured after pressing ${control}: what opens on a first visit is not in this capture.`,
+    const again = Object.values(p.data).some((m) => m.meta.pressed?.reloaded) ? " The press reloaded the page: its status and load figures are from before the press." : "";
+    return [widthsOf(p, pressedAs(true)) && `${p.url} at ${widthsOf(p, pressedAs(true))} px · measured after pressing ${control}: what opens on a first visit is not in this capture.${again}`,
       widthsOf(p, pressedAs(false)) && `${p.url} at ${widthsOf(p, pressedAs(false))} px · the press on ${control} did not happen (${missed}).`].filter(Boolean);
   });
   // A pass that neither reached the end of the page nor got stuck ran out of presses.
