@@ -62,8 +62,10 @@ assert.deepEqual(drafted({ stops: [stop(), stop({ indicator: null })], stuck: nu
 assert.match(ruleInfo("accessibility.text-contrast-sufficient").source, /contrast-minimum\.html$/, "text contrast cites the text criterion");
 assert.deepEqual(drafted({ stops: [stop({ indicator: false }), stop({ hidden: true, indicator: false }), stop({ coveredBy: "header" })], stuck: "div#trap" }, "width=device-width, maximum-scale=1"),
   ["focus-indicator:k", "focus-hidden:k", "focus-obscured:k", "keyboard-trap:k", "zoom-blocked:k"]);
-// A stop inside aria-hidden content whose own box is drawn is its own candidate, not a hidden control.
-assert.deepEqual(drafted({ stops: [stop(), stop({ hidden: true, why: "aria-hidden" })], stuck: null }), ["focus-unannounced:k"]);
+// A stop that can be seen inside aria-hidden content is its own candidate, not a hidden control, and it is still
+// read for its focus look and for a layer over it.
+assert.deepEqual(drafted({ stops: [stop(), stop({ ariaHidden: true })], stuck: null }), ["focus-unannounced:k"]);
+assert.deepEqual(drafted({ stops: [stop({ ariaHidden: true, indicator: false, coveredBy: "header" })], stuck: null }), ["focus-indicator:k", "focus-unannounced:k", "focus-obscured:k"]);
 
 // First screen and pinned layers: a heading behind a layer, a buy button shown without the price, and a narrow
 // clear band each give a candidate. A small header, a price below a page with no buy button, and a capture

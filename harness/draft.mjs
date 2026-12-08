@@ -154,14 +154,14 @@ const CHECKS = [
       fix: "Tab to each control and look for a focus indicator. Where there is none, add a :focus-visible style that contrasts with its surroundings." };
   }],
   ["focus-hidden", (d) => {
-    const { m, hit } = keyStops(d, (s, m) => s.hidden && s.why !== "aria-hidden" && !(locked(m) && s.why === "outside the window"));
+    const { m, hit } = keyStops(d, (s, m) => s.hidden && !(locked(m) && s.why === "outside the window"));
     return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.keyboard-works-with-visible-focus",
       title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} landed on a control that is not drawn at ${widthOf(m)} CSS px.`,
       where: list(hit.map((s) => stopName(s) + (s.why ? ` (${s.why})` : ""))), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
       fix: "Check whether focus enters a closed menu, drawer or carousel slide. Take hidden controls out of the tab order (hidden, inert or display: none) until they are shown." };
   }],
   ["focus-unannounced", (d) => {
-    const { m, hit } = keyStops(d, (s) => s.why === "aria-hidden");
+    const { m, hit } = keyStops(d, (s) => s.ariaHidden);
     return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.controls-and-fields-have-names",
       title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} landed on a control inside aria-hidden content at ${widthOf(m)} CSS px: assistive software has nothing to read out for it.`,
       where: list(hit.map(stopName)), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,

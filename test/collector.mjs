@@ -232,11 +232,15 @@ assert.deepEqual([whole.content.scrollBoxes, whole.content.scrollBoxesTotal], [[
 const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "content-html.json"), "utf8"));
 assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);
 
-// A control inside aria-hidden content that is on screen says so; one that is also faded out is not drawn. An
-// inactive control and its label (disabled or aria-disabled) are not judged for contrast, an enabled one's label is.
+// A control that can be seen inside aria-hidden content says so (ariaHidden) and is read like any other stop; one
+// that is faded out or stacked under another slide is not drawn. An aria-hidden checkbox is read itself, not by
+// its label. An inactive control and its label (disabled or aria-disabled) are not judged for contrast, an enabled
+// one's label is.
 const unannounced = read("aria-hidden-html");
-assert.deepEqual(unannounced.keyboard.stops.map((s) => [s.name, s.hidden, s.why]),
-  [["First", false, undefined], ["Next slide", true, "aria-hidden"], ["Closed menu", true, "not drawn"], ["In stock", false, undefined]]);
+assert.deepEqual(unannounced.keyboard.stops.map((s) => [s.name, s.hidden, s.why, s.ariaHidden, s.indicator]),
+  [["First", false, undefined, undefined, true], ["Next slide", false, undefined, true, true], ["Closed menu", true, "not drawn", undefined, true],
+    ["Faded slide", true, "not drawn", undefined, true], ["Slide underneath", true, "not drawn", undefined, true], ["Agree", false, undefined, true, true],
+    ["In stock", false, undefined, undefined, true]]);
 assert.deepEqual(unannounced.colour.lowContrast.map((x) => x.where), ["label#pale"]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being

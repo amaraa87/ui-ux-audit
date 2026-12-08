@@ -324,15 +324,22 @@ const tabProbe = () => {
   if (prev?.el === el) return { same: true, late, frame: el.tagName === "IFRAME", inner, where: u.sel(el) };
   if (k.seen.has(el)) { k.prev = null; return { end: true, settled, late }; }
   k.seen.add(el);
-  // A visually hidden native input is shown by its label; a transparent one by its wrapper.
-  const shown = !u.visible(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
+  // A native input that is not painted is shown by its label; a transparent one by its wrapper.
+  const shown = !u.painted(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
   // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
-  // and over all four corners too (`coveredAll`: nothing of it can be seen). "aria-hidden" is the one `why` for a
-  // control whose own box is drawn: its content is hidden from assistive technology, which has nothing to read out.
+  // and over all four corners too (`coveredAll`: nothing of it can be seen). `ariaHidden` marks a control that can
+  // be seen and sits in aria-hidden content (a carousel's next slide), so assistive technology has nothing to read
+  // out for it. Such a control is looked at harder before it counts as seen, since slides are also hidden by
+  // fading them out or stacking them under the one on show: nothing above it is transparent, and its centre or
+  // one of its corners is its own to hit.
   k.place = (shown) => {
     const r = shown.getBoundingClientRect();
-    const why = !u.visible(shown) ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side"
-        : u.painted(shown) && shown.closest('[aria-hidden="true"]') ? "aria-hidden" : "not drawn")
+    const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
+    const quiet = !!el.closest('[aria-hidden="true"]');
+    const faded = () => { for (let e = shown; e && e !== document.body; e = e.parentElement) if (+getComputedStyle(e).opacity === 0) return true; return false; };
+    const seen = !quiet ? u.visible(shown) : u.painted(shown) && !faded() &&
+      [[r.left + r.width / 2, r.top + r.height / 2], ...corners].some(([x, y]) => shown.contains(document.elementFromPoint(x, y)));
+    const why = !seen ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side" : "not drawn")
       : r.bottom <= 0 || r.top >= innerHeight ? "outside the window" : "";
     const layerAt = (x, y) => {
       const hit = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
@@ -344,9 +351,8 @@ const tabProbe = () => {
       return null;
     };
     const layer = why ? null : layerAt(r.left + r.width / 2, r.top + r.height / 2), open = window.__uxaOverlay;
-    const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
     // `overlay`: the layer is the one that was open over the page as it loaded (fold.overlay).
-    return { hidden: !!why, ...(why ? { why } : {}), coveredBy: layer ? u.sel(layer) : "", ...(layer ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)),
+    return { hidden: !!why, ...(why ? { why } : {}), ...(quiet && !why ? { ariaHidden: true } : {}), coveredBy: layer ? u.sel(layer) : "", ...(layer ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)),
       ...(open && (open === layer || open.contains(layer) || layer.contains(open)) ? { overlay: true } : {}) } : {}) };
   };
   k.prev = { el, shown, own: own(shown), wrap: wrapper(shown) ? style(wrapper(shown)) : "", n: k.n++ };
@@ -389,7 +395,7 @@ const keyboardPass = async (page) => {
     if (p.stop.hidden || p.stop.coveredBy) {
       const again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
       delete p.stop.coveredAll;
-      if (again) { delete p.stop.why; delete p.stop.overlay; Object.assign(p.stop, again); }
+      if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again); }
     }
     out.stops.push(p.stop);
   }
