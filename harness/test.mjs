@@ -67,6 +67,7 @@ assert.deepEqual(drafted({ stops: [stop({ indicator: false }), stop({ hidden: tr
 // A stop that can be seen inside aria-hidden content is its own candidate, not a hidden control, and it is still
 // read for its focus look and for a layer over it.
 assert.deepEqual(drafted({ stops: [stop(), stop({ ariaHidden: true })], stuck: null }), ["focus-unannounced:k"]);
+assert.deepEqual(drafted({ stops: [stop(), stop({ hidden: true, why: "aria-hidden" })], stuck: null }), ["focus-unannounced:k"], "a capture from before the flag");
 assert.deepEqual(drafted({ stops: [stop({ ariaHidden: true, indicator: false, coveredBy: "header" })], stuck: null }), ["focus-indicator:k", "focus-unannounced:k", "focus-obscured:k"]);
 
 // First screen and pinned layers: a heading behind a layer, a buy button shown without the price, and a narrow

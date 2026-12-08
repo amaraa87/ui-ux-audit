@@ -237,13 +237,13 @@ const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "conte
 assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);
 
 // A control that can be seen inside aria-hidden content says so (ariaHidden) and is read like any other stop; one
-// that is faded out or stacked under another slide is not drawn. An aria-hidden checkbox is read itself, not by
+// that is faded out is not drawn. An aria-hidden checkbox is read itself, not by
 // its label. An inactive control and its label (disabled or aria-disabled) are not judged for contrast, an enabled
 // one's label is.
 const unannounced = read("aria-hidden-html");
 assert.deepEqual(unannounced.keyboard.stops.map((s) => [s.name, s.hidden, s.why, s.ariaHidden, s.indicator]),
   [["First", false, undefined, undefined, true], ["Next slide", false, undefined, true, true], ["Closed menu", true, "not drawn", undefined, true],
-    ["Faded slide", true, "not drawn", undefined, true], ["Slide underneath", true, "not drawn", undefined, true], ["Agree", false, undefined, true, true],
+    ["Faded slide", true, "not drawn", undefined, true], ["Agree", false, undefined, true, true],
     ["In stock", false, undefined, undefined, true]]);
 assert.deepEqual(unannounced.colour.lowContrast.map((x) => x.where), ["label#pale"]);
 

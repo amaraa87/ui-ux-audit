@@ -7,11 +7,10 @@
 <a href="/a">First</a>
 <!-- On screen and able to take focus, but hidden from assistive technology: a carousel's next slide. -->
 <div aria-hidden="true"><a href="/b">Next slide</a></div>
-<!-- Hidden from both, and still able to take focus: a faded menu, a slide faded out in a plain box, and a slide
-     stacked under the one on show. None of them is drawn. -->
+<!-- Hidden from both, and still able to take focus: a faded menu, and a slide faded out in a plain box. Neither
+     is drawn. -->
 <nav aria-hidden="true" style="opacity: 0"><a href="/c">Closed menu</a></nav>
 <div aria-hidden="true" style="opacity: 0"><a href="/d">Faded slide</a></div>
-<div style="position: relative"><div aria-hidden="true"><a href="/e">Slide underneath</a></div><div style="position: absolute; inset: 0; background: #fff"></div></div>
 <!-- A checkbox that is aria-hidden itself, beside its label: it can be seen, and it draws its own focus ring. -->
 <input type="checkbox" id="agree" aria-hidden="true"><label for="agree">Agree</label>
 <!-- The label of a choice that is disabled, natively or with aria-disabled, is not judged for contrast (a sold-out

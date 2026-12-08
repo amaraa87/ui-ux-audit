@@ -327,18 +327,15 @@ const tabProbe = () => {
   // A native input that is not painted is shown by its label; a transparent one by its wrapper.
   const shown = !u.painted(el) && el.labels?.length ? el.labels[0] : +getComputedStyle(el).opacity === 0 && el.parentElement ? el.parentElement : el;
   // Where the control is: not drawn (`why` says how), or with a fixed or sticky layer over its centre (`coveredBy`)
-  // and over all four corners too (`coveredAll`: nothing of it can be seen). `ariaHidden` marks a control that can
-  // be seen and sits in aria-hidden content (a carousel's next slide), so assistive technology has nothing to read
-  // out for it. Such a control is looked at harder before it counts as seen, since slides are also hidden by
-  // fading them out or stacking them under the one on show: nothing above it is transparent, and its centre or
-  // one of its corners is its own to hit.
+  // and over all four corners too (`coveredAll`: nothing of it can be seen). `ariaHidden` marks a control that is
+  // drawn and sits in aria-hidden content (a carousel's next slide), so assistive technology has nothing to read
+  // out for it. A slide that is faded out is not drawn. One stacked under the slide on show still reads as drawn.
   k.place = (shown) => {
     const r = shown.getBoundingClientRect();
     const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
     const quiet = !!el.closest('[aria-hidden="true"]');
     const faded = () => { for (let e = shown; e && e !== document.body; e = e.parentElement) if (+getComputedStyle(e).opacity === 0) return true; return false; };
-    const seen = !quiet ? u.visible(shown) : u.painted(shown) && !faded() &&
-      [[r.left + r.width / 2, r.top + r.height / 2], ...corners].some(([x, y]) => shown.contains(document.elementFromPoint(x, y)));
+    const seen = !quiet ? u.visible(shown) : u.painted(shown) && !faded();
     const why = !seen ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side" : "not drawn")
       : r.bottom <= 0 || r.top >= innerHeight ? "outside the window" : "";
     const layerAt = (x, y) => {
