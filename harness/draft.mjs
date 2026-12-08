@@ -337,10 +337,12 @@ const CHECKS = [
       fix: "Check that each cut ends in a visible sign (a fade, an ellipsis, “more”) and that the full text can be reached. Names and prices should not be cut at all." };
   }],
   ["scroll-boxes", (d) => {
-    const m = most(d, (x) => x.content?.scrollBoxes?.length), b = m?.content.scrollBoxes;
+    // The list is cut to ten; a capture from before the total was saved counts the list.
+    const total = (x) => x.content?.scrollBoxesTotal ?? x.content?.scrollBoxes?.length;
+    const m = most(d, total), b = m?.content.scrollBoxes, all = m && total(m);
     return m && { severity: "medium", category: "Reading", rule: "content.no-scroll-box-inside-page",
-      title: `${b.length === 1 ? "1 box in the page scrolls" : `${b.length} boxes in the page scroll`} separately at ${widthOf(m)} CSS px.`,
-      where: list(b.map((x) => `${x.where} (${x.height} px box, ${x.content} px of content)`), 3), evidence: `content.scrollBoxes at ${widthOf(m)} CSS px`,
+      title: `${all === 1 ? "1 box in the page scrolls" : `${all} boxes in the page scroll`} separately at ${widthOf(m)} CSS px.`,
+      where: list(b.map((x) => `${x.where} (${x.height} px box, ${x.content} px of content)`), 3, all), evidence: `content.scrollBoxes at ${widthOf(m)} CSS px`,
       fix: "Scroll each one by touch and by wheel. Let the content take its full height in the page, or fold it behind a control that opens it." };
   }],
   ["console-errors", (d) => {

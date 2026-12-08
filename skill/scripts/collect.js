@@ -312,9 +312,16 @@
   // served through a srcset with descriptors are left out of the last one.
   const imgs = [...document.images].filter(visible);
   const address = (i) => i.currentSrc || i.getAttribute("src") || "";
-  const drawnWidth = (i) => i.getBoundingClientRect().width;
+  const box = (i) => i.getBoundingClientRect();
+  // How wide the file is drawn: the width of its box, unless object-fit keeps the picture's own shape. Then it is
+  // drawn whole inside the box (contain), large enough to fill it (cover) or at its own size (none).
+  const drawnWidth = (i) => {
+    const r = box(i), fit = cs(i).objectFit, kx = r.width / i.naturalWidth, ky = r.height / i.naturalHeight;
+    if (!i.naturalWidth || !i.naturalHeight) return r.width;
+    return i.naturalWidth * (fit === "contain" ? Math.min(kx, ky) : fit === "cover" ? Math.max(kx, ky) : fit === "none" ? 1 : fit === "scale-down" ? Math.min(1, kx, ky) : kx);
+  };
   // Not loaded: no pixels arrived for a picture that has a box (a 1 px tracking image has none worth the name).
-  const broken = [...document.images].filter((i) => i.complete && !i.naturalWidth && address(i) && drawnWidth(i) > 1 && i.getBoundingClientRect().height > 1 && (i.checkVisibility?.() ?? true));
+  const broken = [...document.images].filter((i) => i.complete && !i.naturalWidth && address(i) && box(i).width > 1 && box(i).height > 1 && (i.checkVisibility?.() ?? true));
   // A picture chosen from a srcset with width or density descriptors reports its size already divided by the
   // density, so its file cannot be judged from here; an SVG has no pixels to run out of.
   const sets = (i) => [i.getAttribute("srcset"), ...[...(i.closest("picture")?.querySelectorAll("source[srcset]") || [])].map((s) => s.getAttribute("srcset"))].filter(Boolean);
@@ -380,6 +387,6 @@
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,
-    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10) },
+    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10), scrollBoxesTotal: scrollBoxes.length },
   };
 }

@@ -174,6 +174,9 @@ assert.deepEqual(cut.map((f) => [f.id, f.rule, f.title.match(/at (\d+) CSS px/)[
 assert.equal(cut[0].title, "1 picture did not load at 390 CSS px.");
 assert.equal(cut[3].title, "1 box in the page scrolls separately at 1280 CSS px.");
 assert.equal(cut[2].where, "h3.name “Down jacket with”; and 3 more");
+// The list of scroll boxes is cut to ten: the count and "and N more" come from the total.
+const many = draftFindings([{ slug: "c", data: { 390: partial(390, {}, { clipped: [], clippedTotal: 0, scrollBoxes: [{ where: "div#a", height: 100, content: 900 }], scrollBoxesTotal: 12 }) } }]);
+assert.deepEqual([many[0].title, many[0].where], ["12 boxes in the page scroll separately at 390 CSS px.", "div#a (100 px box, 900 px of content); and 11 more"]);
 assert.deepEqual(draftFindings([{ slug: "c", data: { 390: partial(390, { broken: [], brokenTotal: 0, blurry: [], blurryTotal: 0 }, { clipped: [], clippedTotal: 0, scrollBoxes: [] }), 1280: partial(1280, {}, undefined) } }]), []);
 
 // A capture taken behind a first-visit layer, or of a page that scrolls inside a box, says so under Not tested.
