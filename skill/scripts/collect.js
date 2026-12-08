@@ -176,7 +176,7 @@
   tokens.total = seenTok.size;
   tokens.unreadableSheets = unreadableSheets;
 
-  const sizes = new Map(), sizeExample = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
+  const sizes = new Map(), chars = new Map(), sizeExample = new Map(), weights = new Map(), families = new Map(), inks = new Map(), surfaces = new Map(), radii = new Map();
   const lowContrast = [], textOnImage = [], longLines = [], tightBody = [];
   let textNodes = 0, unknownContrast = 0;
   const all = [...document.body.querySelectorAll("*")].filter((el) => !el.closest("svg, noscript, template") && visible(el));
@@ -192,6 +192,7 @@
     const px = parseFloat(s.fontSize);
     const size = `${Math.round(px * 10) / 10}px`;
     count(sizes, size);
+    chars.set(size, (chars.get(size) || 0) + own.reduce((sum, t) => sum + t.textContent.trim().length, 0));
     if (!sizeExample.has(size)) sizeExample.set(size, `"${text(el, 24)}" ${sel(el)}`);
     count(weights, s.fontWeight);
     count(families, s.fontFamily.split(",")[0].replace(/["']/g, "").trim());
@@ -385,7 +386,8 @@
 
   return {
     meta, tokens,
-    type: { textElements: textNodes, sizes: sorted(sizes).map((x) => ({ ...x, example: sizeExample.get(x.value) })), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
+    // body: the size that most of the page's text is set in, counted in characters.
+    type: { textElements: textNodes, body: sorted(chars)[0]?.value ?? null, sizes: sorted(sizes).map((x) => ({ ...x, example: sizeExample.get(x.value) })), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
     colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage, unknownContrast },
     shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
     targets: { checked: touchScreen, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },

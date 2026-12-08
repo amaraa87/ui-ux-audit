@@ -123,9 +123,14 @@ const vitalsInit = () => {
 const foldProbe = () => {
   const W = innerWidth, H = innerHeight, parked = (window.__uxaFold = []);
   const park = (el) => parked.push(el) - 1;
-  const drawn = (el) => { const r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true); };
+  // An element with display: contents has no box of its own: its content is measured, and the nearest parent
+  // with a box says whether it is drawn.
+  const bare = (el) => getComputedStyle(el).display === "contents";
+  const boxOf = (el) => { if (!bare(el)) return el.getBoundingClientRect(); const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+  const seen = (el) => (bare(el) && el.parentElement ? seen(el.parentElement) : el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true);
+  const drawn = (el) => { const r = boxOf(el); return r.width > 1 && r.height > 1 && seen(el); };
   // Off to the side is not on the first screen: a heading parked at left: -9999px, a carousel's next slide.
-  const here = (el) => { const r = el.getBoundingClientRect(); return r.right > 0 && r.left < W && drawn(el); };
+  const here = (el) => { const r = boxOf(el); return r.right > 0 && r.left < W && drawn(el); };
   const inWindow = (el) => { const r = el.getBoundingClientRect(); return here(el) && r.bottom > 0 && r.top < H; };
   const chrome = "header, nav, footer, aside, [role=banner], [role=navigation], [role=contentinfo], [role=complementary]";
   // What is drawn as the page loads: a fixed layer that holds none of it showed up later and is reported as late.
@@ -168,7 +173,7 @@ const foldProbe = () => {
     [...window.__uxaAtLoad].some((e) => !overlay.el.contains(e) && e.getBoundingClientRect().top > H);
   const ofOverlay = (layer) => !!overlay && (overlay.el === layer || overlay.el.contains(layer) || layer.contains(overlay.el));
   const place = (el) => {
-    const r = el.getBoundingClientRect(), y = r.top + r.height / 2, top = Math.round(r.top);
+    const r = boxOf(el), y = r.top + r.height / 2, top = Math.round(r.top);
     if (y >= H) return { state: "below", top };
     const hit = document.elementFromPoint(Math.min(Math.max(r.left + r.width / 2, 0), W - 1), Math.max(y, 0));
     if (hit && !el.contains(hit) && !hit.contains(el)) {
@@ -182,14 +187,16 @@ const foldProbe = () => {
   // The first amount of money in the page content after the main heading: a currency sign or code next to digits.
   const money = /[$€£¥￥₮₩₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[€₮₩]|円|төг|USD\b|EUR\b)/;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const paints = (s) => s.backgroundImage !== "none" || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor);
   let price = null;
   for (let node; !price && (node = walker.nextNode()); ) {
     const el = node.parentElement, found = node.textContent.match(money);
     if (!found || !el || el.closest(`${chrome}, script, style, noscript, template`) || !here(el)) continue;
     if (h1 && !(h1.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
-    price = { text: found[0].trim(), where: park(el), ...place(el) };
+    // How the amount is set, to compare with the page's body text (type.body in the measurements).
+    const s = getComputedStyle(el);
+    price = { text: found[0].trim(), where: park(el), ...place(el), size: parseFloat(s.fontSize), weight: +s.fontWeight || 400, colour: s.color, ...(paints(s) ? { filled: true } : {}) };
   }
-  const paints = (s) => s.backgroundImage !== "none" || !/^(rgba\(0, 0, 0, 0\)|transparent)$/.test(s.backgroundColor);
   const buttons = [...document.querySelectorAll("button, [role=button], input[type=submit], input[type=button], a[href]")]
     .filter((el) => !el.closest(chrome) && here(el) && (el.tagName !== "A" || paints(getComputedStyle(el))) && place(el).state === "shown")
     .map((el) => (el.getAttribute("aria-label") || words(el, 40) || el.value || "").trim()).filter(Boolean);

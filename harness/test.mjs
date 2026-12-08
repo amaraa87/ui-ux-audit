@@ -86,6 +86,14 @@ assert.deepEqual(layered({ fold: { h1: { text: "Blog", where: "h1", state: "show
   layers: { screens: [{ y: 0, clear: [60, 844], over: [{ where: "header", top: 0, bottom: 60 }] }], tightest: { y: 0, px: 784, share: 0.93 } } }), []);
 assert.deepEqual(layered({ fixed: [{ where: "div#cookie", share: 0.4, pointerEvents: "auto" }] }).map((f) => f.id), ["fixed-bars:p"]);
 assert.deepEqual(layered({ fixed: [{ where: "div#veil", share: 1, pointerEvents: "none" }] }), [], "a layer that ignores the pointer covers nothing");
+// A price set like the text around it, beside a buy button, is a candidate. Bold type, a larger size, a colour, a
+// background of its own, or a page with no buy button is not.
+const priced = (price, buttons = ["Add To My Bag"]) => layered({ type: { sizes: [], body: "16px" },
+  fold: { h1: null, price: { text: "$88.00", where: "p#price", state: "shown", top: 354, size: 16, weight: 400, colour: "rgb(46, 46, 46)", ...price }, buttons } });
+assert.deepEqual(priced({}).map((f) => f.id), ["price-plain:p"]);
+assert.match(priced({})[0].title, /^The price \(\$88\.00\) is set in 16 px type of weight 400, no larger than most of the page’s text \(16px\)/);
+for (const set of [{ weight: 700 }, { size: 20 }, { colour: "rgb(221, 24, 24)" }, { colour: "oklch(0.4 0.1 30)" }, { filled: true }]) assert.deepEqual(priced(set), [], JSON.stringify(set));
+assert.deepEqual(priced({}, ["Read more"]), []);
 // One layer over 40% of the screen is a candidate with either kind of capture.
 assert.deepEqual(layered({ layers: { screens: [{ y: 0, clear: [0, 506], over: [{ where: "div#cookie", top: 506, bottom: 844 }] }], tightest: { y: 0, px: 506, share: 0.6 } } }).map((f) => f.id), ["reading-band:p"]);
 assert.deepEqual(layered({}), []);

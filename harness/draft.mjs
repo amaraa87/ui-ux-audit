@@ -63,6 +63,8 @@ const stopName = (s) => `${s.where} “${s.name}”`;
 const most = (d, count) => Object.values(d).filter((m) => count(m) > 0).sort((a, b) => count(b) - count(a))[0];
 
 // Each check takes available measurements keyed by numeric viewport width and returns a candidate or no signal.
+// shortcut: buy wording in English, Japanese and Mongolian only; add a language when a site in it is audited.
+const buys = /\b(add to (my |your )?(bag|cart|basket)|buy|order now|book now|purchase|checkout)\b|カート|購入|予約する|сагс|захиал|худалдан ав/i;
 const CHECKS = [
   ["contrast", (d) => {
     const measurements = Object.values(d).filter((m) => m.colour?.lowContrast?.length);
@@ -294,8 +296,6 @@ const CHECKS = [
       fix: "Open the page without scrolling and check what the layer hides. Keep the heading clear of it, or show the layer only after the heading has scrolled past." };
   }],
   ["price-first-screen", (d) => {
-    // shortcut: buy wording in English, Japanese and Mongolian only; add a language when a site in it is audited.
-    const buys = /\b(add to (my |your )?(bag|cart|basket)|buy|order now|book now|purchase|checkout)\b|カート|購入|予約する|сагс|захиал|худалдан ав/i;
     const m = Object.values(d).filter((x) => x.fold?.price && x.fold.price.state !== "shown" && !x.fold.price.overlay && x.fold.buttons?.some((b) => buys.test(b)))
       .sort((a, b) => widthOf(a) - widthOf(b))[0];
     const p = m?.fold.price;
@@ -303,6 +303,18 @@ const CHECKS = [
       title: `The first screen shows “${m.fold.buttons.find((b) => buys.test(b))}” but not the price (${p.text}) at ${widthOf(m)} CSS px. The price ${p.state === "below" ? `starts at ${p.top} CSS px, below the ${m.meta.height} px screen` : `is behind ${p.by}`}.`,
       where: p.where, evidence: `fold.price and fold.buttons at ${widthOf(m)} CSS px; the -fold.png file`,
       fix: "Check that the first amount found is the item's price. Show it on the first screen beside the buy button, or keep the button out of view until the price has been seen." };
+  }],
+  ["price-plain", (d) => {
+    // Only beside a buy button: on a list the first amount belongs to one card of many. A price in a colour (its
+    // three channels more than 40 apart) or on a background of its own is set apart by that.
+    const grey = (c) => { const v = /^rgba?\(/.test(c) ? c.match(/\d+/g).slice(0, 3).map(Number) : [0, 255]; return Math.max(...v) - Math.min(...v) <= 40; };
+    const plain = (x) => { const p = x.fold?.price, body = px(x.type?.body); return p?.size > 0 && body > 0 && p.size <= body && p.weight < 600 && !p.filled && !p.overlay && grey(p.colour) && x.fold.buttons?.some((b) => buys.test(b)); };
+    const m = Object.values(d).filter(plain).sort((a, b) => widthOf(a) - widthOf(b))[0];
+    const p = m?.fold.price;
+    return p && { severity: "medium", category: "Detail", rule: "detail.price-stands-out",
+      title: `The price (${p.text}) is set in ${p.size} px type of weight ${p.weight}, no larger than most of the page’s text (${m.type.body}), with no colour or background of its own, at ${widthOf(m)} CSS px.`,
+      where: p.where, evidence: `fold.price and type.body at ${widthOf(m)} CSS px`,
+      fix: "Check that the first amount found is the item's price, then compare it with the item's name and the text around it. Set it larger than body text or in bold, so it is the first thing read in the buy area." };
   }],
   ["slow-paint", (d) => {
     const m = Object.values(d).filter((x) => x.meta.lcpMs > 2500).sort((a, b) => b.meta.lcpMs - a.meta.lcpMs)[0];
