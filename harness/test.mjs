@@ -192,7 +192,9 @@ try {
   fs.mkdirSync(path.join(behind, "390"));
   fs.writeFileSync(path.join(behind, "390", "home.json"), JSON.stringify(capture({ pressed: { control: "#no", done: false, why: "not on the page" } }, { fold: { overlay: { where: "div#sp", share: 1, consent: true, text: "", locked: true }, h1: null, price: null, buttons: [] } })));
   fs.writeFileSync(path.join(behind, "390", "app.json"), JSON.stringify(capture({ url: "https://example.test/app", scroller: "main#pane", pressed: { control: "#no", done: true } }, { keyboard: { stops: [{}, {}], wrapped: false, stuck: null } })));
+  fs.writeFileSync(path.join(behind, "390", "gone.json"), JSON.stringify(capture({ url: "https://example.test/gone", notFound: "404 Not Found | Example" })));
   const gaps = writeRun(behind, { site: "example.test", date: "2026-12-07", widths: [390] }).run.notTested;
+  assert.ok(gaps.includes("https://example.test/gone · the page says it was not found (“404 Not Found | Example”) and was served with status 200: the measurements and candidates for this address describe that error page. Check the address."), gaps.join("\n"));
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/ at 390 px · measured with the layer that opens on a first visit still open; at 390 px the page does not scroll .* --press /.test(x)), gaps.join("\n"));
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/app at 390 px · the page itself does not scroll: its content scrolls inside main#pane\./.test(x)), gaps.join("\n"));
   // A keyboard pass that ran out of presses says the rest of the tab order was not walked.

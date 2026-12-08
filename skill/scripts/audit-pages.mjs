@@ -569,7 +569,7 @@ for (const width of widths) {
         fs.writeFileSync(file, JSON.stringify(data, null, 1));
       }
       const m = data.meta;
-      console.log(`${width} ${p} status=${m.status} sizes=${data.type.sizes.length} textColours=${data.colour.text.length} surfaces=${data.colour.surfaces.length} radii=${data.shape.radii.length} buttons=${data.shape.controlLooks.length} lowContrast=${data.colour.lowContrastTotal} unresolvedContrast=${data.colour.unknownContrast} smallTargets=${data.targets.smallTotal} h1=${data.headings.h1} sideways=${m.sideways} lcp=${m.lcpMs}ms cls=${m.cls} tokens=${data.tokens.total} clearBand=${data.layers ? `${Math.round(data.layers.tightest.share * 100)}%` : "-"} tabStops=${data.keyboard?.stops.length ?? "-"}`);
+      console.log(`${width} ${p} status=${m.status} sizes=${data.type.sizes.length} textColours=${data.colour.text.length} surfaces=${data.colour.surfaces.length} radii=${data.shape.radii.length} buttons=${data.shape.controlLooks.length} lowContrast=${data.colour.lowContrastTotal} unresolvedContrast=${data.colour.unknownContrast} smallTargets=${data.targets.smallTotal} h1=${data.headings.h1}${m.notFound ? ` notFound="${m.notFound}"` : ""} sideways=${m.sideways} lcp=${m.lcpMs}ms cls=${m.cls} tokens=${data.tokens.total} clearBand=${data.layers ? `${Math.round(data.layers.tightest.share * 100)}%` : "-"} tabStops=${data.keyboard?.stops.length ?? "-"}`);
     } catch (e) {
       const status = e.status !== undefined ? e.status : String(e.message || e).split("\n")[0].slice(0, 120);
       fs.writeFileSync(file, JSON.stringify({ meta: { url, width, status, error: String(e.message || e).split("\n")[0].slice(0, 200), consoleErrors: [...errors] } }, null, 1));

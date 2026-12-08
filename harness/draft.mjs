@@ -464,6 +464,9 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const captureGaps = pages.flatMap((p) => p.captures.filter((c) => c.state !== "captured")
     .map((c) => `${p.url} at ${c.width} px · ${c.state === "missing" ? "capture missing" : `capture unavailable (${c.status ?? "unknown status"})`}.`));
   const skippedGaps = skipped.map(({ url, reason }) => `${url} · ${reason}.`);
+  // A page that says it was not found is measured all the same: what was measured is that error page.
+  const lost = (m) => m.meta.notFound;
+  const lostPages = ok.flatMap((p) => { const m = Object.values(p.data).find(lost); return m ? [`${p.url} · the page says it was not found (“${m.meta.notFound}”) and was served with status ${m.meta.status ?? "unknown"}: the measurements and candidates for this address describe that error page. Check the address.`] : []; });
   const cutShort = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.layers?.complete === false || m.meta.screensError)
     .map(([w, m]) => `${p.url} at ${w} px · the screen files stop ${m.layers ? m.layers.screens.at(-1).y + m.meta.height : 0} px down a ${m.meta.pageHeight} px page${m.meta.screensError ? ` (${m.meta.screensError})` : ""}. The rest was measured but has no screen file.`));
   const widthsOf = (p, has) => Object.entries(p.data).filter(([, m]) => has(m)).map(([w]) => w).join(", ");
@@ -490,7 +493,7 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
     site, origin, date, widths, skipped, review,
     pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),
     findings: [...findings, ...kept], passed: review?.passed ?? [],
-    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...noKeys, ...partKeys, ...behindOverlay, ...innerScroll, ...pressNotes, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
+    notTested: [...captureGaps, ...skippedGaps, ...lostPages, ...cutShort, ...noKeys, ...partKeys, ...behindOverlay, ...innerScroll, ...pressNotes, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 1) + "\n");
   fs.writeFileSync(path.join(dir, "report.md"), renderReport(run));

@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/lost.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -139,6 +139,9 @@ const pinned = read("pinned-html");
 // and the buy button is drawn.
 assert.deepEqual([pinned.fold.h1.state, pinned.fold.h1.by, pinned.fold.price.state, pinned.fold.price.text], ["covered", "div#bar", "below", "¥293,700"]);
 assert.deepEqual(pinned.fold.buttons, ["Add to bag"]);
+// A page that says it was not found is measured all the same, and says so. Another page does not.
+const lost = read("lost-html");
+assert.deepEqual([lost.meta.status, lost.meta.notFound, lost.headings.h1, pinned.meta.notFound], [200, "404 Not Found | Example shop", 0, undefined]);
 // A sticky box counts for the part it paints (300 of its 500 px), and only once it is held at the top.
 const [firstScreen, secondScreen] = pinned.layers.screens;
 assert.deepEqual(firstScreen.over.map((o) => o.where), ["div#bar"]);

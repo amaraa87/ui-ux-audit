@@ -366,12 +366,17 @@
   }).filter((x) => x.h > 0);
 
   const navs = [...document.querySelectorAll("nav, [role=navigation]")].filter(visible).map((n) => ({ where: sel(n), items: n.querySelectorAll("a[href], button").length, current: !!n.querySelector("[aria-current]") }));
+  // A page that says it was not found, whatever status it was served with (a "soft 404" is served as 200).
+  // shortcut: English and Japanese wording in the title or a main heading; add a language when a site in it is audited.
+  const lost = /\bnot found\b|^\s*404\b|\b(error|status)\s*404\b|\b404\s*(error|page)\b|ページが見つかりません|見つかりませんでした/i;
+  const notFound = [document.title, ...[...document.querySelectorAll("h1")].map((h) => text(h, 80))].find((t) => lost.test(t));
   const meta = {
     url: location.href, width: W, height: H, title: document.title, lang: document.documentElement.lang || "",
     description: document.querySelector('meta[name="description"]')?.content || "",
     viewportMeta: document.querySelector('meta[name="viewport"]')?.content || "",
     pageHeight: document.documentElement.scrollHeight, scrollWidth: document.documentElement.scrollWidth,
     sideways: document.documentElement.scrollWidth > W + 1,
+    ...(notFound ? { notFound: notFound.trim().slice(0, 80) } : {}),
     // null = unknown: no rule found, but some style sheets (other origins) could not be read.
     motionReduceRule: motionReduceRule || (unreadableSheets ? null : false),
     // A dark theme that follows the device setting. A theme switched by a class or a button does not show here.
