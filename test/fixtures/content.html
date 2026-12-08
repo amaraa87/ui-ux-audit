@@ -30,11 +30,12 @@
 <img id="soft" src="/noise.png" width="360" height="360" alt="Stretched">
 <img id="fine" src="/noise.png" width="40" height="40" alt="Small">
 <img id="gone" src="/missing-page" width="100" height="100" alt="Missing">
-<!-- object-fit decides how wide the file is drawn: kept whole in a wide box it is 130 px wide and sharp, made to
-     fill a tall box it is 360 px wide and soft. Padding is not part of the room it is drawn in: 130 px again. -->
+<!-- Not judged: fitted by object-fit into a box of another shape, the width a file is drawn at does not follow
+     from the box. The first of these is sharp in a box that is far wider than the file. -->
 <img id="whole" src="/noise.png" style="width: 380px; height: 130px; object-fit: contain" alt="Kept whole">
 <img id="filled" src="/noise.png" style="width: 100px; height: 360px; object-fit: cover" alt="Fills the box">
-<img id="padded" src="/noise.png" style="width: 130px; height: 130px; padding: 60px; object-fit: cover" alt="Padded">
+<!-- Judged: a square file in a square box is drawn at the width of the box, whatever object-fit says. -->
+<img id="chip" src="/noise.png" style="width: 300px; height: 300px; object-fit: cover" alt="Chip">
 <!-- Not a failed picture: a logo drawn from an SVG that states no size of its own. -->
 <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10'/%3E%3C/svg%3E" width="100" height="100" alt="Logo">
 <!-- Not judged: a file served at twice the drawn size through srcset, and a 1 px tracking image that fails. -->

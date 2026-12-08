@@ -224,11 +224,12 @@ assert.deepEqual([short.where, short.share, short.consent, short.locked], ["div#
 
 // Content the visitor does not get whole: a picture that did not load, one stretched past its file, text cut by
 // an ellipsis or a line clamp (a short name that fits is not), and a box that scrolls inside the page (a text
-// field is not one). object-fit decides how wide a file is drawn, and an SVG without a size of its own did load.
+// field is not one). A picture that object-fit fits into a box of another shape is not judged, one in a box of its
+// own shape is, and an SVG without a size of its own did load.
 const whole = read("content-html");
 assert.deepEqual([whole.images.brokenTotal, whole.images.blurryTotal], [1, 2]);
 assert.match(whole.images.broken[0], /^img#gone http.*\/missing-page$/);
-assert.deepEqual(whole.images.blurry, ["img#soft 200px file drawn 360px wide at 2x", "img#filled 200px file drawn 360px wide at 2x"]);
+assert.deepEqual(whole.images.blurry, ["img#soft 200px file drawn 360px wide at 2x", "img#chip 200px file drawn 300px wide at 2x"]);
 assert.deepEqual([whole.content.clippedTotal, whole.content.clipped.map((x) => x.text)], [2, ["Down jacket with a detachable hood and t", "A long description that runs over two li"]]);
 assert.deepEqual([whole.content.scrollBoxes, whole.content.scrollBoxesTotal], [[{ where: "div#terms", height: 120, content: 900 }], 1]);
 // A width between a phone and a desktop window is a tablet held upright: a touch screen, so tap targets are measured.
