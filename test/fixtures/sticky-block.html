@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky block</title>
+<style>
+  body { margin: 0; font: 16px/24px sans-serif; }
+  main { min-height: 2000px; }
+  /* Sticky, in its own place as the page loads, with the word and a button: it lies over nothing. */
+  #tips { position: sticky; top: 0; height: 130px; background: #eee; }
+</style>
+<body>
+<main>
+  <section id="tips"><p>Cookie recipes of the week.</p><button>Subscribe</button></section>
+  <h1>Baking</h1><p>Text.</p>
+</main>
+</body>
+</html>

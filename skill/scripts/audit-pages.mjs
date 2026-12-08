@@ -138,7 +138,8 @@ const foldProbe = () => {
   window.__uxaAtLoad = new Set([...document.body.querySelectorAll("*")].filter(drawn));
   const words = (el, n) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
   // What is open over the page as it loads: a dialog or a consent layer that takes a tenth of the screen, or a
-  // plain fixed layer that takes half of it and lies over other content. The largest one counts. Not an overlay:
+  // plain fixed layer that takes half of it and lies over other content. A consent layer can also be a bar held
+  // in the window by position: sticky. The largest one counts. Not an overlay:
   // a background (nothing of it is on top at its centre), a fixed layer with nothing beneath it (a pinned half of
   // the layout, a page built inside one fixed wrapper) and a wrapper that holds most of the page's links.
   const dialogs = '[role=dialog], [role=alertdialog], dialog[open], [aria-modal="true"]';
@@ -148,7 +149,10 @@ const foldProbe = () => {
   let overlay = null;
   for (const el of document.body.querySelectorAll("*")) {
     const s = getComputedStyle(el);
-    if ((s.position !== "fixed" && !el.matches(dialogs)) || s.pointerEvents === "none" || !drawn(el)) continue;
+    // A sticky header or filter bar is part of the page: a sticky bar counts only as a consent layer that lies
+    // over other content (below).
+    const bar = s.position === "sticky" && !el.matches(`${dialogs}, header, nav, [role=banner], [role=navigation]`);
+    if ((s.position !== "fixed" && !bar && !el.matches(dialogs)) || s.pointerEvents === "none" || !drawn(el)) continue;
     const r = boxOf(el), x = Math.max(r.left, 0), y = Math.max(r.top, 0);
     const w = Math.min(r.right, W) - x, h = Math.min(r.bottom, H) - y;
     if (w <= 0 || h <= 0) continue;
@@ -158,13 +162,13 @@ const foldProbe = () => {
     const dialog = !!(el.matches(dialogs) || el.closest(dialogs) || [...el.querySelectorAll(dialogs)].some(inWindow));
     const text = words(el, 80) || el.getAttribute("aria-label") || el.querySelector("iframe[title]")?.title || "";
     const consent = consentTool.test(`${el.id} ${el.getAttribute("class") || ""}`) || (consentText.test(text) && !!el.querySelector(choice));
-    if (share < (dialog || consent ? 0.1 : 0.5) || (overlay && share <= overlay.share)) continue;
+    if ((bar && !consent) || share < (dialog || consent ? 0.1 : 0.5) || (overlay && share <= overlay.share)) continue;
     const onTop = document.elementFromPoint(x + w / 2, y + h / 2);
     if (!onTop || !el.contains(onTop)) continue;
-    if (!dialog && !consent) {
+    if (bar || (!dialog && !consent)) {
       const beneath = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]
         .some(([fx, fy]) => document.elementsFromPoint(x + w * fx, y + h * fy).some((e) => !el.contains(e) && !e.contains(el)));
-      if (!beneath || (document.links.length > 3 && el.querySelectorAll("a[href]").length > document.links.length / 2)) continue;
+      if (!beneath || (!consent && document.links.length > 3 && el.querySelectorAll("a[href]").length > document.links.length / 2)) continue;
     }
     overlay = { el, share, dialog, consent, text };
   }

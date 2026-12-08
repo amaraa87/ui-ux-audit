@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sticky consent bar</title>
+<style>
+  body { margin: 0; font: 16px/24px sans-serif; }
+  /* A sticky header with a button is part of the page, however tall. */
+  header { position: sticky; top: 0; height: 100px; background: #eee; }
+  main { min-height: 2000px; padding: 16px; }
+  /* Held at the bottom of the window by position: sticky, not fixed: 130 of the 844 px at 390 wide. */
+  #notice { position: sticky; bottom: 0; height: 130px; background: #112; color: #fff; }
+</style>
+<body>
+<header><button>Menu</button></header>
+<main><h1>Tours</h1><p>Text.</p></main>
+<section id="notice" aria-label="Notice"><p>This site uses cookies to count visits.</p><button>Allow</button> <button>Decline</button></section>
+</body>
+</html>

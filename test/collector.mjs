@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -147,6 +147,12 @@ const detail = read("detail-html");
 assert.deepEqual([detail.fold.h1.state, detail.fold.h1.text], ["shown", "Example house Orange scent 30 ml"]);
 assert.deepEqual([detail.fold.price.text, detail.fold.price.size, detail.fold.price.weight, detail.fold.price.colour], ["$88.00", 16, 400, "rgb(51, 51, 51)"]);
 assert.deepEqual([detail.type.body, detail.type.sizes[0].value], ["16px", "14px"]);
+// A consent bar held at the bottom of the window by position: sticky is the layer open on a first visit. The
+// sticky header above it, taller than a tenth of the screen and with a button, is not. Nor is a sticky block in
+// its own place in the page that has the word and a button: it lies over nothing.
+const bar = read("sticky-consent-html").fold.overlay;
+assert.deepEqual([bar.where, bar.share, bar.consent, bar.dialog], ["section#notice", 0.15, true, false]);
+assert.equal(read("sticky-block-html").fold.overlay, undefined);
 // A page that says it was not found is measured all the same, and says so: late in its main heading, or in its
 // title. Another page does not, nor does one that keeps a hidden "Page not found" heading.
 const lost = read("lost-html"), lostTitle = read("lost-html-title");
