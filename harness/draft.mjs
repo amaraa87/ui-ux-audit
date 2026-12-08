@@ -305,8 +305,9 @@ const CHECKS = [
       }
       return [...by].map(([where, on]) => ({ m, where, on })).filter((x) => x.on.length > 1);
     };
-    // Named by reading-band at any width: the same layer is one finding, whichever capture shows it.
-    const tight = tightBand(d), named = (x) => !!tight && tight.m.layers.screens[tight.at].over.some((o) => o.where === x.where);
+    // Named by reading-band as a layer that shows after scrolling, at any width: that is the same finding. A
+    // layer that is pinned from load at one width and floats in later at another is two.
+    const tight = tightBand(d), named = (x) => !!tight && tight.m.layers.screens[tight.at].over.some((o) => o.where === x.where && o.late);
     // A phone by the window the capture was made in: a page without a viewport tag is laid out wider.
     const hit = Object.values(d).filter((m) => (m.meta.viewport?.width ?? widthOf(m)) <= 480).flatMap(floats).filter((x) => !named(x)).sort((a, b) => b.on.length - a.on.length)[0];
     if (!hit) return null;

@@ -100,6 +100,9 @@ assert.match(floating(820)[0].evidence, /layers\.screens\[1\].*-s02\.png/);
 assert.deepEqual(floating(844), []);
 assert.deepEqual(floating(764).map((f) => f.id), ["reading-band:p"]);
 assert.ok(floating(820, { width: 980, viewport: { width: 390, height: 844 } }).some((f) => f.id === "floating-layer:p"));
+// Pinned from load beside the content at desktop width, floating in after a scroll on the phone: two findings.
+const pinnedWide = { meta: phone(1280, { height: 900 }), type: { sizes: [] }, colour: {}, shape: {}, layers: { screens: [{ y: 0, clear: [60, 500], over: [{ where: "header", top: 0, bottom: 60 }, { where: "aside", top: 500, bottom: 900 }] }], tightest: { y: 0, px: 440, share: 0.49 } } };
+assert.deepEqual(draftFindings([{ slug: "p", data: { 1280: pinnedWide, 390: { meta: phone(390), type: { sizes: [] }, colour: {}, shape: {}, layers: floatLayers(820) } } }]).map((f) => f.id), ["reading-band:p", "floating-layer:p"]);
 // The same layer at two phone widths, with little room left at one of them: reading-band names it, once.
 assert.deepEqual(draftFindings([{ slug: "p", data: Object.fromEntries([[390, 764], [414, 820]].map(([width, bottom]) => [width, { meta: phone(width), type: { sizes: [] }, colour: {}, shape: {}, layers: floatLayers(bottom) }])) }]).map((f) => f.id), ["reading-band:p"]);
 // A price set no larger than the text around it and not in bold, beside a buy button, is a candidate, and quotes
