@@ -1,5 +1,6 @@
 // A throwaway local server for the tests: serves test/fixtures on 127.0.0.1, never an outside site.
-//   /missing-page -> 404, /hang.png -> never answers, /robots.txt -> disallows /café-private, others -> simple.html
+//   /missing-page -> 404, /hang.png -> never answers, /robots.txt -> disallows /café-private,
+//   /away?to=<port> -> redirects to simple.html on that port of 127.0.0.1 (another host), others -> simple.html
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,6 +15,7 @@ export async function startServer() {
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (p === "/hang.png") return; // never answer: holds back the load event
+    if (p === "/away") { res.writeHead(302, { location: `http://127.0.0.1:${new URL(req.url, "http://x").searchParams.get("to")}/simple.html` }); return res.end(); }
     if (p === "/missing-page") { res.writeHead(404, { "content-type": "text/html" }); return res.end("<h1>Not found</h1>"); }
     if (p === "/robots.txt") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("User-agent: *\nDisallow: /café-private\n"); }
     const name = fs.existsSync(path.join(FIX, path.basename(p))) && path.basename(p) ? path.basename(p) : "simple.html";

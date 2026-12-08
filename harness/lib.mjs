@@ -20,7 +20,8 @@ const encodePath = (p) => p.replace(/[^\x00-\x7F]+/g, (c) => encodeURIComponent(
 const NOT_FOR_AUDIT = /(^|[\/_.-])(log-?in|log-?out|sign-?(in|up|out)|account|cart|basket|bag|checkout|search|register|subscribe|donate|password|wishlist|api|cdn-cgi|feed)([\/_.-]|$)/i;
 export function pickLinks(html, pageUrl, robotsTxt, limit, given = []) {
   const base = new URL(pageUrl), found = [], same = (p) => p.toLowerCase().replace(/\/+$/, "");
-  const seen = new Set([base.pathname, ...given.map((p) => new URL(p, base).pathname)].map(same));
+  // A given path is read as a path, never as an address: "//" alone is not a URL, and "//foo/bar" names no host.
+  const seen = new Set([base.pathname, ...given.map((p) => p.replace(/[?#].*/, ""))].map(same));
   const markup = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, "");
   for (const [, , href] of markup.matchAll(/<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1/gi)) {
     let u;

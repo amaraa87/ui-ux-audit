@@ -21,6 +21,8 @@ const odd = `<a href="/research">a</a><a href="/designing-for-print">b</a><a hre
 assert.deepEqual(pickLinks(odd, "https://example.test/", "", 9), ["/research", "/designing-for-print", "/real", "/About/"]);
 // A page that was given is not picked again, however its address was written.
 assert.deepEqual(pickLinks(odd, "https://example.test/", "", 9, ["/research/", "/REAL?x=1"]), ["/designing-for-print", "/About/"]);
+// A given path that starts with two slashes is read as a path, not as an address: it does not stop the run.
+assert.deepEqual(pickLinks(`<a href="/a">a</a>`, "https://example.test/b", "", 9, ["//", "//foo/bar"]), ["/a"]);
 assert.equal(robotsAllows(robots, "/cart"), true, "only our group counts once it exists");
 assert.equal(robotsAllows("User-agent: *\nDisallow: /cart\nAllow: /cart/help", "/cart/x"), false);
 assert.equal(robotsAllows("User-agent: *\nDisallow: /cart\nAllow: /cart/help", "/cart/help"), true, "longest rule wins");

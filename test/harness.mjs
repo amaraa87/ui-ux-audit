@@ -57,6 +57,11 @@ try {
   // --discover says why it added nothing: a first page that answers 404 is not a page without links.
   r = await auditIn(aside, `${base}/missing-page`, "--discover", "2");
   assert.match(r.stdout, /no pages added from \/missing-page: it answered 404/, r.stdout);
+  // A first page that redirects to another host adds nothing: its links belong to that host.
+  const other = await startServer();
+  r = await auditIn(aside, `${base}/away?to=${other.port}`, "--discover", "2");
+  other.close();
+  assert.match(r.stdout, /no pages added from \/away\?to=\d+: it redirected to another site/, r.stdout);
   site.close();
   site = null;
 
