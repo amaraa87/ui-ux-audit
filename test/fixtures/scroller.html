@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App shell</title>
+<style>
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  /* The whole page is built inside one fixed box that scrolls: not a layer over the page. */
+  #pane { position: fixed; inset: 0; overflow: auto; }
+  #pane div { height: 4000px; }
+</style>
+<body>
+<main id="pane"><h1>Inbox</h1><a href="/a">First</a> <a href="/b">Second</a><div>Rows scroll inside this box, not the page.</div></main>
+</body>
+</html>

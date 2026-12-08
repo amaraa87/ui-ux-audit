@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/chrome.html", "/banner.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -26,10 +26,14 @@ const collect = (list, dir, ...flags) => new Promise((resolve) => {
 const code = await collect(paths, out);
 const darkCode = await collect(["/dark.html"], path.join(out, "dark"), "--scheme", "dark", "--tab-stops", "0");
 const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-stops", "6");
+const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--press", "button.no");
+const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
 assert.equal(darkCode, 0, `audit-pages --scheme dark exit: ${darkCode}`);
 assert.equal(trapCode, 0, `audit-pages --tab-stops 6 exit: ${trapCode}`);
+assert.equal(pressCode, 0, `audit-pages --press exit: ${pressCode}`);
+assert.equal(acceptCode, 0, `audit-pages --press on an accept control exit: ${acceptCode}`);
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -176,6 +180,29 @@ const failed = read("probe-fails-html");
 assert.deepEqual([!!failed.type, failed.keyboard], [true, null]);
 assert.match(failed.meta.keyboardError, /^the pass failed: .*no placeholder here/);
 assert.deepEqual([reloaded.layers.screens.length, reloaded.layers.complete], [1, false]);
+
+// A consent wall that is open as the page loads is reported once, as fold.overlay. The heading and the tab stop
+// behind it say so, and the page, which cannot scroll while the wall is open, gets no screens.
+const wall = read("overlay-html");
+assert.deepEqual(wall.fold.overlay, { where: "div#wall", share: 1, dialog: true, consent: true, text: "We use cookies. Privacy Partners Settings Yes, I accept No, thank you", locked: true });
+assert.deepEqual([wall.fold.h1.state, wall.fold.h1.by, wall.fold.h1.overlay], ["covered", "div#wall", true]);
+assert.deepEqual([wall.meta.pageHeight, wall.layers, wall.meta.scroller, wall.meta.pressed], [844, null, undefined, undefined]);
+assert.deepEqual(wall.keyboard.stops.map((s) => [s.name, s.coveredBy, s.overlay]), [["Story", "div#wall", true], ["Privacy", "", undefined], ["Partners", "", undefined], ["Settings", "", undefined], ["Yes, I accept", "", undefined], ["No, thank you", "", undefined]]);
+// --press clicks the control that declines it, passing over a copy that is not drawn: the page behind is measured
+// to its end, and the press is on record.
+const behindWall = JSON.parse(fs.readFileSync(path.join(out, "press", "390", "overlay-html.json"), "utf8"));
+assert.deepEqual([behindWall.meta.pressed, behindWall.fold.overlay, behindWall.fold.h1.state], [{ control: "button.no", done: true }, undefined, "shown"]);
+assert.deepEqual([behindWall.layers.complete, behindWall.layers.screens[0].over], [true, [{ where: "div#bar", top: 784, bottom: 844 }]]);
+// A control whose name reads as accepting is not pressed, whatever the selector looks like: the wall stays open.
+const refused = JSON.parse(fs.readFileSync(path.join(out, "accept", "390", "overlay-html.json"), "utf8"));
+assert.deepEqual([refused.meta.pressed, !!refused.fold.overlay], [{ control: "#yes", done: false, why: "“Yes, I accept” reads as accepting: not pressed" }, true]);
+// A page built inside one fixed box that scrolls names the box. That box is no first-visit overlay, and nor is
+// a fixed header that holds a closed dialog, a fixed footer with a privacy link, or a layer on the other fixtures.
+assert.equal(read("scroller-html").meta.scroller, "main#pane");
+assert.deepEqual(["pinned-html", "keyboard-html", "bars-html", "layers-html", "column-html", "scroller-html", "chrome-html"].filter((slug) => read(slug).fold.overlay), []);
+// A cookie banner on a page shorter than the screen is an overlay, and the page is not locked by it.
+const short = read("banner-html").fold.overlay;
+assert.deepEqual([short.where, short.share, short.consent, short.locked], ["div#cookies", 0.17, true, undefined]);
 
 // A custom element that swallows Tab is reported as a trap although the press limit ran out while it was being
 // settled. A field keeps its wrapper's :focus-within look while focus is on a button in a shadow root beside it.

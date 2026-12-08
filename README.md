@@ -90,6 +90,7 @@ test/                collector test pages
 
 - The preset narrow capture uses Chromium mobile emulation. Use the target device or browser to verify platform-specific behavior.
 - The collector loads, scrolls and presses Tab. It opens no menu, tab or dialog: sample interaction states separately when the task depends on them.
+- A consent banner or dialog that opens on a first visit is captured as it is and reported once (`fold.overlay`). The page behind it is measured only in a second capture with `--press <selector>`, which clicks the control you name that declines or closes it. A page that scrolls inside a box is measured for its first screen only (`meta.scroller`).
 - The keyboard pass reports whether a control's look changed with focus, not whether the change is easy to see, and it misses an indicator drawn on a neighbouring element. Treat its entries as leads.
 - The contrast check handles common solid backgrounds. Inspect media, gradients, generated layers and other complex backgrounds in the rendered UI.
 - The layer measurement hit-tests points, so it misses a layer that ignores the pointer, and it counts a row as covered only when layers take most of its width.

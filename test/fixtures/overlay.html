@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consent wall</title>
+<style>
+  body { margin: 0; }
+  /* While the wall is open the page cannot scroll, as with consent tools that lock it. */
+  html.shut, html.shut body { height: 100%; overflow: hidden; }
+  main { height: 3000px; }
+  #wall { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); }
+  #card { position: absolute; left: 20px; right: 20px; top: 300px; padding: 20px; background: #fff; }
+  #bar { position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: #222; }
+</style>
+<body>
+<!-- A copy of the decline control that is not drawn comes first in the page: --press must pass over it. -->
+<main><h1>Morning paper</h1><a href="/a">Story</a><button class="no" hidden>No, thank you</button><p>Text passes under the bar.</p>
+  <p style="margin-top: 2000px">Far down the page, out of reach while the wall is open.</p></main>
+<div id="bar"></div>
+<div id="wall" role="dialog" aria-label="Your choice"><div id="card"><p>We use cookies. <a href="/privacy">Privacy</a> <a href="/partners">Partners</a> <a href="/settings">Settings</a></p><button id="yes">Yes, I accept</button> <button id="no" class="no">No, thank you</button></div></div>
+<script>
+  document.documentElement.classList.add("shut");
+  for (const id of ["yes", "no"]) document.getElementById(id).onclick = () => { document.getElementById("wall").remove(); document.documentElement.classList.remove("shut"); };
+</script>
+</body>
+</html>

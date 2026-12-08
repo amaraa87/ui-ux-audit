@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordinary page furniture</title>
+<style>
+  body { margin: 0; padding: 96px 0 100px; }
+  header, footer { position: fixed; left: 0; right: 0; background: #eee; }
+  header { top: 0; height: 96px; }
+  footer { bottom: 0; height: 100px; }
+  main { height: 3000px; }
+</style>
+<body>
+<!-- A fixed header that keeps a closed menu dialog inside it, and a fixed footer with a privacy link: neither is a
+     layer that opened over the page. -->
+<header><a href="/">Acme</a> <button>Menu</button><div role="dialog" aria-modal="true" hidden><a href="/a">A</a></div></header>
+<main><h1>Ordinary page</h1><p>Text.</p></main>
+<footer>&copy; 2026 Studio &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></footer>
+</body>
+</html>

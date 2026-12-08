@@ -1,17 +1,24 @@
 // Visit pages at several widths, run collect.js on each, save the measurements, screenshots, the accessibility
 // tree and a keyboard pass.
 // Read-only: it opens pages, scrolls and presses Tab; it never clicks, types text, presses Enter or sends a form.
+// The one exception is --press, which the person running it has to ask for.
 //
 //   node audit-pages.mjs --base https://example.com --paths /,/about,/contact --widths 1280,390 --out ./audit
-//     [--get-only] [--pace ms] [--tab-stops 60] [--scheme dark] [--reduced-motion]
+//     [--get-only] [--pace ms] [--tab-stops 60] [--scheme dark] [--reduced-motion] [--press <selector>]
 //
 // --scheme and --reduced-motion load the pages as a visitor with that device setting gets them. Give such a
 // capture its own --out folder, to compare with the default one.
+// --press clicks one control once after each page loads, before anything is measured: the control that declines
+// or closes a layer open on a first visit (a consent banner, a region or newsletter dialog), so the page behind
+// it can be measured. It takes a CSS selector or a Playwright text selector ("text=No, thank you") and looks in
+// every frame. A control whose own name reads as accepting ("Accept all", "I agree") is not pressed. The choice
+// is sent to the site, so use it on purpose, with its own --out folder; the default capture, with the layer open,
+// is what a first-time visitor gets.
 //
 // Per page and width it writes, then prints one summary line:
 //   <out>/<width>/<slug>.json        measurements (collect.js), load data, `fold` (heading, price and buttons on the
-//                                    first screen), `layers` (what fixed and pinned layers cover on each screen) and
-//                                    `keyboard` (the tab stops)
+//                                    first screen, and `overlay`: a layer open over the page as it loads), `layers`
+//                                    (what fixed and pinned layers cover on each screen) and `keyboard` (the tab stops)
 //   <out>/<width>/<slug>.aria.yml    the accessibility tree: roles and accessible names as assistive software gets them
 //   <out>/shots/<slug>-<width>-fold.png  the first screen as it loads, before any scrolling
 //   <out>/shots/<slug>-<width>.png       the full page after lazy content has loaded
@@ -42,6 +49,11 @@ const out = path.resolve(arg("out", "./ui-ux-audit-out"));
 const pace = Number(arg("pace", 0)); // pause between page loads, to stay polite on live sites
 const tabStops = Number(arg("tab-stops", 60)); // Tab presses in the keyboard pass; 0 skips it
 const prefers = { colorScheme: arg("scheme", "light"), reducedMotion: process.argv.includes("--reduced-motion") ? "reduce" : "no-preference" };
+const press = arg("press", "");
+// A name that says yes to the site and does not say no: such a control is not pressed. This is a guard on common
+// wording in a few languages, not a guarantee: the person who names the control answers for the choice.
+const accepts = (name) => /^(yes|ok(ay)?)\b|accept|agree|allow|consent|got it|understand|akzeptier|zustimm|einverstanden|accepter|aceptar|accett|同意|承諾|동의|зөвшөөр/i.test(name) &&
+  !/\b(not|don.?t|never|without|dis\w+|reject|decline|refuse|deny|necessary|essential|required|only|sans|ohne|sin|senza|nur)\b|拒否|しない|татгалз/i.test(name);
 let loads = 0;
 
 const load = () => {
@@ -115,18 +127,53 @@ const foldProbe = () => {
   const chrome = "header, nav, footer, aside, [role=banner], [role=navigation], [role=contentinfo], [role=complementary]";
   // What is drawn as the page loads: a fixed layer that holds none of it showed up later and is reported as late.
   window.__uxaAtLoad = new Set([...document.body.querySelectorAll("*")].filter(drawn));
+  const words = (el, n) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
+  // What is open over the page as it loads: a dialog or a consent layer that takes a tenth of the screen, or a
+  // plain fixed layer that takes half of it and lies over other content. The largest one counts. Not an overlay:
+  // a background (nothing of it is on top at its centre), a fixed layer with nothing beneath it (a pinned half of
+  // the layout, a page built inside one fixed wrapper) and a wrapper that holds most of the page's links.
+  const dialogs = '[role=dialog], [role=alertdialog], dialog[open], [aria-modal="true"]';
+  // A consent layer: a consent tool's id or class, or wording about cookies or consent beside a choice to make.
+  const consentTool = /onetrust|sp_message|didomi|usercentrics|cookiebot|truste|cookie|consent|gdpr/i, consentText = /cookie|consent|クッキー|同意/i;
+  const choice = "button, [role=button], input[type=button], input[type=submit], iframe";
+  let overlay = null;
+  for (const el of document.body.querySelectorAll("*")) {
+    const s = getComputedStyle(el);
+    if ((s.position !== "fixed" && !el.matches(dialogs)) || s.pointerEvents === "none" || !drawn(el)) continue;
+    const r = el.getBoundingClientRect(), x = Math.max(r.left, 0), y = Math.max(r.top, 0);
+    const w = Math.min(r.right, W) - x, h = Math.min(r.bottom, H) - y;
+    if (w <= 0 || h <= 0) continue;
+    const share = +((w * h) / (W * H)).toFixed(2);
+    // A dialog that is closed (a menu kept inside a fixed header) does not make its holder one.
+    const dialog = !!(el.matches(dialogs) || el.closest(dialogs) || [...el.querySelectorAll(dialogs)].some(drawn));
+    const text = words(el, 80) || el.getAttribute("aria-label") || el.querySelector("iframe[title]")?.title || "";
+    const consent = consentTool.test(`${el.id} ${el.getAttribute("class") || ""}`) || (consentText.test(text) && !!el.querySelector(choice));
+    if (share < (dialog || consent ? 0.1 : 0.5) || (overlay && share <= overlay.share)) continue;
+    const onTop = document.elementFromPoint(x + w / 2, y + h / 2);
+    if (!onTop || !el.contains(onTop)) continue;
+    if (!dialog && !consent) {
+      const beneath = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]
+        .some(([fx, fy]) => document.elementsFromPoint(x + w * fx, y + h * fy).some((e) => !el.contains(e) && !e.contains(el)));
+      if (!beneath || (document.links.length > 3 && el.querySelectorAll("a[href]").length > document.links.length / 2)) continue;
+    }
+    overlay = { el, share, dialog, consent, text };
+  }
+  window.__uxaOverlay = overlay?.el || null;
+  // Locked: the page cannot scroll while the overlay is open, although content lies below the window.
+  const locked = !!overlay && document.documentElement.scrollHeight <= H + 1 &&
+    [...window.__uxaAtLoad].some((e) => !overlay.el.contains(e) && e.getBoundingClientRect().top > H);
+  const ofOverlay = (layer) => !!overlay && (overlay.el === layer || overlay.el.contains(layer) || layer.contains(overlay.el));
   const place = (el) => {
     const r = el.getBoundingClientRect(), y = r.top + r.height / 2, top = Math.round(r.top);
     if (y >= H) return { state: "below", top };
     const hit = document.elementFromPoint(Math.min(Math.max(r.left + r.width / 2, 0), W - 1), Math.max(y, 0));
     if (hit && !el.contains(hit) && !hit.contains(el)) {
       for (let e = hit; e && e !== document.body; e = e.parentElement) {
-        if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(el)) return { state: "covered", top, by: park(e) };
+        if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(el)) return { state: "covered", top, by: park(e), ...(ofOverlay(e) ? { overlay: true } : {}) };
       }
     }
     return { state: "shown", top };
   };
-  const words = (el, n) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
   const h1 = [...document.querySelectorAll('h1, [role=heading][aria-level="1"]')].find(here);
   // The first amount of money in the page content after the main heading: a currency sign or code next to digits.
   const money = /[$€£¥￥₮₩₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[€₮₩]|円|төг|USD\b|EUR\b)/;
@@ -142,11 +189,12 @@ const foldProbe = () => {
   const buttons = [...document.querySelectorAll("button, [role=button], input[type=submit], input[type=button], a[href]")]
     .filter((el) => !el.closest(chrome) && here(el) && (el.tagName !== "A" || paints(getComputedStyle(el))) && place(el).state === "shown")
     .map((el) => (el.getAttribute("aria-label") || words(el, 40) || el.value || "").trim()).filter(Boolean);
-  return { h1: h1 ? { text: words(h1, 60), where: park(h1), ...place(h1) } : null, price, buttons: [...new Set(buttons)].slice(0, 20) };
+  return { h1: h1 ? { text: words(h1, 60), where: park(h1), ...place(h1) } : null, price, buttons: [...new Set(buttons)].slice(0, 20),
+    ...(overlay ? { overlay: { where: park(overlay.el), share: overlay.share, dialog: overlay.dialog, consent: overlay.consent, text: overlay.text, ...(locked ? { locked: true } : {}) } } : {}) };
 };
 const foldNames = (fold) => {
   const u = window.__uxa, parked = window.__uxaFold || [];
-  for (const e of [fold.h1, fold.price]) {
+  for (const e of [fold.h1, fold.price, fold.overlay]) {
     if (!e) continue;
     e.where = u.sel(parked[e.where]);
     if (e.by != null) e.by = u.sel(parked[e.by]);
@@ -196,6 +244,7 @@ const layerProbe = () => {
     from = -1;
   }
   const first = window.__uxaAtLoad || (window.__uxaLayers ||= seen);
+  const open = window.__uxaOverlay, ofOverlay = (el) => !!open && (open === el || open.contains(el) || el.contains(open));
   const late = (el) => getComputedStyle(el).position === "fixed" && !first.has(el) && ![...first].some((e) => el.contains(e));
   // A band under a sixth of the screen means an overlay is in the way: such a screen is stepped by its full height.
   const band = clear[1] - clear[0] >= H / 6 ? clear : [0, H];
@@ -203,7 +252,7 @@ const layerProbe = () => {
   const mark = window.__uxaRead;
   const skipped = mark?.el.isConnected ? Math.round(band[0] - (mark.el.getBoundingClientRect().top + mark.gap)) : null;
   return { y: Math.round(scrollY), h: H, end: Math.round(scrollY) + H >= document.documentElement.scrollHeight - 1, clear, band, skipped,
-    over: [...spans].map(([el, [top, bottom]]) => ({ where: u.sel(el), top, bottom, ...(late(el) ? { late: true } : {}) })) };
+    over: [...spans].map(([el, [top, bottom]]) => ({ where: u.sel(el), top, bottom, ...(late(el) ? { late: true } : {}), ...(ofOverlay(el) ? { overlay: true } : {}) })) };
 };
 // Remember the text nearest the end of the band just captured, to find it again after the next scroll. Scroll
 // offsets alone drift on a page whose layout moves as it scrolls (a picture that shrinks, a header that folds).
@@ -283,14 +332,16 @@ const tabProbe = () => {
       const hit = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
       if (hit && !shown.contains(hit) && !hit.contains(shown)) {
         for (let e = hit; e && e !== document.body; e = e.parentElement) {
-          if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(shown)) return u.sel(e);
+          if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(shown)) return e;
         }
       }
-      return "";
+      return null;
     };
-    const coveredBy = why ? "" : layerAt(r.left + r.width / 2, r.top + r.height / 2);
+    const layer = why ? null : layerAt(r.left + r.width / 2, r.top + r.height / 2), open = window.__uxaOverlay;
     const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
-    return { hidden: !!why, ...(why ? { why } : {}), coveredBy, ...(coveredBy ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)) } : {}) };
+    // `overlay`: the layer is the one that was open over the page as it loaded (fold.overlay).
+    return { hidden: !!why, ...(why ? { why } : {}), coveredBy: layer ? u.sel(layer) : "", ...(layer ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)),
+      ...(open && (open === layer || open.contains(layer) || layer.contains(open)) ? { overlay: true } : {}) } : {}) };
   };
   k.prev = { el, shown, own: own(shown), wrap: wrapper(shown) ? style(wrapper(shown)) : "", n: k.n++ };
   return { settled, late, skip: el.tagName === "A" && /^#./.test(el.getAttribute("href") || ""),
@@ -332,7 +383,7 @@ const keyboardPass = async (page) => {
     if (p.stop.hidden || p.stop.coveredBy) {
       const again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
       delete p.stop.coveredAll;
-      if (again) { delete p.stop.why; Object.assign(p.stop, again); }
+      if (again) { delete p.stop.why; delete p.stop.overlay; Object.assign(p.stop, again); }
     }
     out.stops.push(p.stop);
   }
@@ -370,6 +421,25 @@ for (const width of widths) {
       if (!res || res.status() >= 400) throw Object.assign(new Error(`status ${res ? res.status() : "none"}`), { status: res?.status() ?? null });
       await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
       const vitals = await page.evaluate(() => window.__uxaVitals?.() ?? { lcpMs: null, cls: null });
+      // --press: one click on the named control, in whichever frame holds it, then a moment for its layer to close.
+      let pressed = null;
+      if (press) {
+        pressed = { control: press, done: false, why: "not on the page" };
+        for (const frame of page.frames()) {
+          // The first match that is drawn: a hidden copy of the control earlier in the page is passed over.
+          const found = await frame.locator(press).all().catch((e) => String(e.message || e).split("\n")[0].slice(0, 100));
+          if (typeof found === "string") { pressed.why = `the selector failed: ${found}`; break; }
+          let control = null;
+          for (const c of found.slice(0, 20)) if (await c.isVisible().catch(() => false)) { control = c; break; }
+          if (!control) { if (found.length) pressed.why = "on the page but not drawn"; continue; }
+          const name = await control.evaluate((el) => (el.getAttribute("aria-label") || el.innerText || el.textContent || el.value || "").replace(/\s+/g, " ").trim().slice(0, 60)).catch(() => "");
+          if (accepts(name)) { pressed = { control: press, done: false, why: `“${name}” reads as accepting: not pressed` }; console.error(`--press: ${pressed.why}`); break; }
+          const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
+          pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
+          break;
+        }
+        if (pressed.done) await page.waitForTimeout(1000);
+      }
       // The first screen as a visitor gets it, before scrolling loads the rest.
       await page.screenshot({ path: fold, timeout: 15000 }).catch(() => {});
       const firstScreen = await page.evaluate(foldProbe).catch(() => null);
@@ -386,6 +456,14 @@ for (const width of widths) {
       const data = await page.evaluate(`(${collect})()`);
       Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: mobile, ...prefers,
         loadMs, consoleErrors: [...errors], ...vitals });
+      if (pressed) data.meta.pressed = pressed; // done: false with `why`: not on the page (the layer did not open again), or the click failed
+      // A page whose own scroll goes nowhere may scroll inside a box (an app shell): name the largest such box.
+      const scroller = data.meta.pageHeight > data.meta.height + 1 ? null : await page.evaluate(() => {
+        const box = [document.body, ...document.body.querySelectorAll("*")].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) &&
+          e.scrollHeight > e.clientHeight + innerHeight / 2 && e.clientWidth * e.clientHeight > (innerWidth * innerHeight) / 2).sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+        return box ? window.__uxa.sel(box) : null;
+      }).catch(() => null);
+      if (scroller) data.meta.scroller = scroller;
       data.keyboard = null; // null = no pass (skipped, failed or timed out), which is not a page without tab stops
       data.fold = firstScreen && await page.evaluate(foldNames, firstScreen).catch(() => null);
       await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));

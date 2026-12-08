@@ -71,6 +71,31 @@ assert.deepEqual(layered({ fixed: [{ where: "div#veil", share: 1, pointerEvents:
 assert.deepEqual(layered({ layers: { screens: [{ y: 0, clear: [0, 506], over: [{ where: "div#cookie", top: 506, bottom: 844 }] }], tightest: { y: 0, px: 506, share: 0.6 } } }).map((f) => f.id), ["reading-band:p"]);
 assert.deepEqual(layered({}), []);
 
+// A layer open on a first visit is one candidate. The heading and the focused controls behind it are named there,
+// and the room it takes is not a reading-band candidate; a stop under another layer still is its own candidate.
+const shut = layered({
+  fold: { overlay: { where: "div#region", share: 1, text: "Where are we shipping to?" }, h1: { text: "Gifts", where: "h1", state: "covered", top: 601, by: "div#region", overlay: true }, price: null, buttons: [] },
+  layers: { screens: [{ y: 0, clear: [0, 0], over: [{ where: "div#region", top: 0, bottom: 844, overlay: true }] }], tightest: { y: 0, px: 0, share: 0 } },
+  keyboard: { stops: [stop({ coveredBy: "div#region", overlay: true }), stop()], stuck: null } });
+assert.deepEqual(shut.map((f) => [f.id, f.rule]), [["first-visit-overlay:p", "home.no-popup-on-load"]]);
+assert.equal(shut[0].title, "A layer covers 100% of the first screen at 390 CSS px as the page loads: “Where are we shipping to?”. Behind it: the main heading “Gifts” and 1 focused control of 2.");
+const banner = layered({
+  fold: { overlay: { where: "div#cookies", share: 0.41, consent: true, text: "We value your privacy" }, h1: { text: "Trips", where: "h1", state: "shown", top: 300 }, price: null, buttons: [] },
+  layers: { screens: [{ y: 0, clear: [52, 500], over: [{ where: "div#cookies", top: 500, bottom: 844, overlay: true }] }, { y: 448, clear: [52, 500], over: [{ where: "div#cookies", top: 500, bottom: 844, overlay: true }] }], tightest: { y: 0, px: 448, share: 0.53 } },
+  keyboard: { stops: [stop({ coveredBy: "div#cookies", overlay: true }), stop({ coveredBy: "header" })], stuck: null } });
+assert.deepEqual(banner.map((f) => [f.id, f.rule]).sort(), [["first-visit-overlay:p", "trust.consent-banner-lets-visitors-refuse"], ["focus-obscured:p", "wcag-2.4.11"]]);
+assert.match(banner.find((f) => f.id === "focus-obscured:p").title, /^1 tab stop of 2 /);
+// Behind a consent wall that stops the page scrolling, focus that leaves the window is part of the same candidate.
+const wall = layered({ meta: { url: "https://example.test/p", width: 390, height: 844, pageHeight: 844, lang: "en", title: "T", viewportMeta: "width=device-width" },
+  fold: { overlay: { where: "div#sp", share: 1, consent: true, text: "", locked: true }, h1: null, price: null, buttons: [] }, layers: null, fixed: [{ where: "div#sp", share: 1, pointerEvents: "auto" }],
+  keyboard: { stops: [stop({ hidden: true, why: "outside the window" }), stop({ coveredBy: "div#sp", overlay: true })], stuck: null } });
+assert.deepEqual(wall.map((f) => f.id), ["first-visit-overlay:p"]);
+// The same layer on a page shorter than the screen locks nothing, and a price behind it is its business too.
+const shortPage = layered({ meta: { url: "https://example.test/p", width: 390, height: 844, pageHeight: 844, lang: "en", title: "T", viewportMeta: "width=device-width" },
+  fold: { overlay: { where: "div#sp", share: 0.4, consent: true, text: "" }, h1: null, price: { text: "$120.00", where: "p", state: "covered", top: 700, by: "div#sp", overlay: true }, buttons: ["Add to cart"] }, layers: null });
+assert.deepEqual(shortPage.map((f) => [f.id, /does not scroll/.test(f.title)]), [["first-visit-overlay:p", false]]);
+assert.match(wall[0].title, /^A consent layer covers 100% of the first screen at 390 CSS px as the page loads\. Behind it: 1 focused control of 2\. The page does not scroll while it is open, and Tab moved focus to 1 control outside the window\.$/);
+
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-redraft-"));
 try {
   const options = { site: "example.test", date: "2026-12-07", widths: [1280, 390] };
@@ -121,5 +146,23 @@ try {
   assert.deepEqual(full.passed, run.review.passed);
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
+}
+
+// A capture taken behind a first-visit layer, or of a page that scrolls inside a box, says so under Not tested.
+const behind = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-overlay-"));
+try {
+  const capture = (meta, extra) => ({ meta: { url: "https://example.test/", status: 200, width: 390, height: 844, pageHeight: 844, lang: "en", title: "T", viewportMeta: "width=device-width", ...meta },
+    type: { sizes: [] }, colour: {}, shape: {}, layers: null, ...extra });
+  fs.mkdirSync(path.join(behind, "390"));
+  fs.writeFileSync(path.join(behind, "390", "home.json"), JSON.stringify(capture({ pressed: { control: "#no", done: false, why: "not on the page" } }, { fold: { overlay: { where: "div#sp", share: 1, consent: true, text: "", locked: true }, h1: null, price: null, buttons: [] } })));
+  fs.writeFileSync(path.join(behind, "390", "app.json"), JSON.stringify(capture({ url: "https://example.test/app", scroller: "main#pane", pressed: { control: "#no", done: true } })));
+  const gaps = writeRun(behind, { site: "example.test", date: "2026-12-07", widths: [390] }).run.notTested;
+  assert.ok(gaps.some((x) => /^https:\/\/example\.test\/ at 390 px · measured with the layer that opens on a first visit still open; at 390 px the page does not scroll .* --press /.test(x)), gaps.join("\n"));
+  assert.ok(gaps.some((x) => /^https:\/\/example\.test\/app at 390 px · the page itself does not scroll: its content scrolls inside main#pane\./.test(x)), gaps.join("\n"));
+  // A capture made with --press says what was pressed, or why the press did not happen.
+  assert.ok(gaps.includes("https://example.test/app at 390 px · measured after pressing #no: what opens on a first visit is not in this capture."), gaps.join("\n"));
+  assert.ok(gaps.includes("https://example.test/ at 390 px · the press on #no did not happen (not on the page)."), gaps.join("\n"));
+} finally {
+  fs.rmSync(behind, { recursive: true, force: true });
 }
 console.log("ok");

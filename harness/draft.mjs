@@ -47,8 +47,14 @@ const widthOf = (measurement) => measurement.meta.width;
 const findWidest = (d) => Object.values(d).at(-1);
 const findNarrowest = (d) => Object.values(d).find((m) => (m.meta.viewport?.width ?? widthOf(m)) <= 480);
 const px = (v) => parseFloat(v);
+// The layer open over the page on a first visit (a consent banner, a region or newsletter dialog), where the
+// collector found one. What it hides is reported once, with it, and left out of the other layer and keyboard
+// candidates. A page that cannot scroll while it is open, although it has content below the window, is locked:
+// focus that leaves the window stays there.
+const overlayOf = (m) => m?.fold?.overlay;
+const locked = (m) => !!overlayOf(m)?.locked && !m.meta.scroller;
 // The capture where a keyboard problem shows most, with the tab stops that have it.
-const keyStops = (d, has) => Object.values(d).map((m) => ({ m, hit: (m.keyboard?.stops || []).filter(has) }))
+const keyStops = (d, has) => Object.values(d).map((m) => ({ m, hit: (m.keyboard?.stops || []).filter((s) => has(s, m)) }))
   .sort((a, b) => b.hit.length - a.hit.length)[0] ?? {};
 const stopName = (s) => `${s.where} “${s.name}”`;
 
@@ -145,14 +151,14 @@ const CHECKS = [
       fix: "Tab to each control and look for a focus indicator. Where there is none, add a :focus-visible style that contrasts with its surroundings." };
   }],
   ["focus-hidden", (d) => {
-    const { m, hit } = keyStops(d, (s) => s.hidden);
+    const { m, hit } = keyStops(d, (s, m) => s.hidden && !(locked(m) && s.why === "outside the window"));
     return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "accessibility.keyboard-works-with-visible-focus",
       title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} landed on a control that is not drawn at ${widthOf(m)} CSS px.`,
       where: list(hit.map((s) => stopName(s) + (s.why ? ` (${s.why})` : ""))), evidence: `keyboard.stops at ${widthOf(m)} CSS px`,
       fix: "Check whether focus enters a closed menu, drawer or carousel slide. Take hidden controls out of the tab order (hidden, inert or display: none) until they are shown." };
   }],
   ["focus-obscured", (d) => {
-    const { m, hit } = keyStops(d, (s) => s.coveredBy);
+    const { m, hit } = keyStops(d, (s) => s.coveredBy && !s.overlay);
     const all = hit?.filter((s) => s.coveredAll).length;
     return hit?.length > 0 && { severity: "medium", category: "Keyboard", rule: "wcag-2.4.11",
       title: `${n(hit.length, "tab stop")} of ${m.keyboard.stops.length} had a fixed or sticky layer over its centre when focused at ${widthOf(m)} CSS px.${all ? ` ${all} of them had the layer over every corner too, so nothing of the control showed.` : ""}`,
@@ -228,17 +234,36 @@ const CHECKS = [
       title: `${b.length} different button looks on one page. The default yardstick is 3 (main, secondary, text).`,
       where: list(b.map((x) => `${x.example} (${x.value})`), 4), evidence: `shape.controlLooks at ${widthOf(findWidest(d))} CSS px`, fix: "Compare buttons that have the same role, size and state, then consolidate unintended variants." };
   }],
+  ["first-visit-overlay", (d) => {
+    const m = Object.values(d).filter(overlayOf).sort((a, b) => b.fold.overlay.share - a.fold.overlay.share)[0];
+    if (!m) return null;
+    const o = m.fold.overlay, stops = (m.keyboard?.stops || []).filter((s) => s.overlay).length;
+    const away = locked(m) ? (m.keyboard?.stops || []).filter((s) => s.why === "outside the window").length : 0;
+    const behind = [m.fold.h1?.overlay && `the main heading “${m.fold.h1.text}”`, stops && `${n(stops, "focused control")} of ${m.keyboard.stops.length}`].filter(Boolean);
+    return { severity: "medium", category: o.consent ? "Consent" : "Pop-ups", rule: o.consent ? "trust.consent-banner-lets-visitors-refuse" : "home.no-popup-on-load",
+      title: `${o.consent ? "A consent layer" : "A layer"} covers ${Math.round(o.share * 100)}% of the first screen at ${widthOf(m)} CSS px as the page loads${o.text ? `: “${o.text}”` : ""}.`
+        + (behind.length ? ` Behind it: ${behind.join(" and ")}.` : "")
+        + (locked(m) ? ` The page does not scroll while it is open${away ? `, and Tab moved focus to ${n(away, "control")} outside the window` : ""}.` : ""),
+      where: o.where, evidence: `fold.overlay at ${widthOf(m)} CSS px; the -fold.png file`,
+      fix: o.consent ? "Read the banner without choosing: check that it offers reject beside accept, and that it keeps off the main heading and the focused control at each width."
+        : "Check what it is and whether the visitor asked for it. A message nobody asked for belongs in the page; a choice the site needs (country, age) should be small and easy to close." };
+  }],
   ["fixed-bars", (d) => {
     const m = findNarrowest(d);
     // A capture with `layers` measured what the layers cover on every screen: reading-band reports that instead.
-    const f = m?.layers ? null : (m?.fixed || []).filter((x) => x.pointerEvents !== "none").sort((a, b) => b.share - a.share)[0];
+    const f = m?.layers || overlayOf(m) ? null : (m?.fixed || []).filter((x) => x.pointerEvents !== "none").sort((a, b) => b.share - a.share)[0];
     return f?.share >= 0.3 && { severity: "medium", category: "Mobile", rule: "mobile.fixed-bars-leave-room",
       title: `A fixed or sticky layer’s box occupies ${Math.round(f.share * 100)}% of the ${widthOf(m)} CSS px viewport.`,
       where: f.where, evidence: `fixed at ${widthOf(m)} CSS px`, fix: "Reproduce with the layer open. Check whether it hides essential content, the primary action or keyboard focus before changing it." };
   }],
   ["reading-band", (d) => {
-    const m = Object.values(d).filter((x) => x.layers?.tightest).sort((a, b) => a.layers.tightest.share - b.layers.tightest.share)[0];
-    const t = m?.layers.tightest;
+    // With a first-visit overlay open, the band is read on the screens the overlay is not on.
+    const band = (m) => {
+      if (!overlayOf(m)) return m.layers.tightest;
+      const s = m.layers.screens.filter((s) => !s.over.some((o) => o.overlay)).map((s) => ({ y: s.y, px: s.clear[1] - s.clear[0] })).sort((a, b) => a.px - b.px)[0];
+      return s && { ...s, share: +(s.px / m.meta.height).toFixed(2) };
+    };
+    const { m, t } = Object.values(d).filter((x) => x.layers?.tightest).map((m) => ({ m, t: band(m) })).filter((x) => x.t).sort((a, b) => a.t.share - b.t.share)[0] ?? {};
     // As sensitive as fixed-bars: layers that take 30% of the screen height or more.
     if (!t || t.share > 0.7) return null;
     const at = m.layers.screens.findIndex((s) => s.y === t.y);
@@ -249,7 +274,7 @@ const CHECKS = [
       fix: "Scroll the page and note what each layer hides on the way. Let a pinned picture scroll away, shrink the bars, and keep promotions that show on scroll out of the reading area or easy to close." };
   }],
   ["first-screen", (d) => {
-    const m = Object.values(d).filter((x) => x.fold?.h1?.state === "covered").sort((a, b) => widthOf(a) - widthOf(b))[0];
+    const m = Object.values(d).filter((x) => x.fold?.h1?.state === "covered" && !x.fold.h1.overlay).sort((a, b) => widthOf(a) - widthOf(b))[0];
     const h = m?.fold.h1;
     return h && { severity: "medium", category: "Layout", rule: "mobile.fixed-bars-leave-room",
       title: `On the first screen the main heading “${h.text}” is behind a fixed or pinned layer at ${widthOf(m)} CSS px.`,
@@ -259,7 +284,7 @@ const CHECKS = [
   ["price-first-screen", (d) => {
     // shortcut: buy wording in English, Japanese and Mongolian only; add a language when a site in it is audited.
     const buys = /\b(add to (my |your )?(bag|cart|basket)|buy|order now|book now|purchase|checkout)\b|カート|購入|予約する|сагс|захиал|худалдан ав/i;
-    const m = Object.values(d).filter((x) => x.fold?.price && x.fold.price.state !== "shown" && x.fold.buttons?.some((b) => buys.test(b)))
+    const m = Object.values(d).filter((x) => x.fold?.price && x.fold.price.state !== "shown" && !x.fold.price.overlay && x.fold.buttons?.some((b) => buys.test(b)))
       .sort((a, b) => widthOf(a) - widthOf(b))[0];
     const p = m?.fold.price;
     return p && { severity: "medium", category: "Detail", rule: "detail.price-stands-out",
@@ -398,12 +423,25 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const skippedGaps = skipped.map(({ url, reason }) => `${url} · ${reason}.`);
   const cutShort = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.layers?.complete === false || m.meta.screensError)
     .map(([w, m]) => `${p.url} at ${w} px · the screen files stop ${m.layers ? m.layers.screens.at(-1).y + m.meta.height : 0} px down a ${m.meta.pageHeight} px page${m.meta.screensError ? ` (${m.meta.screensError})` : ""}. The rest was measured but has no screen file.`));
+  const widthsOf = (p, has) => Object.entries(p.data).filter(([, m]) => has(m)).map(([w]) => w).join(", ");
+  const behindOverlay = ok.filter((p) => widthsOf(p, overlayOf)).map((p) => `${p.url} at ${widthsOf(p, overlayOf)} px · measured with the layer that opens on a first visit still open`
+    + `${widthsOf(p, locked) ? `; at ${widthsOf(p, locked)} px the page does not scroll while it is open, so nothing below the first screen was measured` : ""}.`
+    + " Layer, first-screen and keyboard results describe that state. To measure the page behind it, capture again with --press naming the control that declines or closes it.");
+  const innerScroll = ok.filter((p) => widthsOf(p, (m) => m.meta.scroller)).map((p) => `${p.url} at ${widthsOf(p, (m) => m.meta.scroller)} px · the page itself does not scroll: its content scrolls inside ${Object.values(p.data).find((m) => m.meta.scroller).meta.scroller}.`
+    + " Screen files and layers were measured for the first screen only.");
   const noKeys = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.meta.keyboardError).map(([w, m]) => `${p.url} at ${w} px · no keyboard pass (${m.meta.keyboardError}).`));
+  // A capture made with --press is not the first-visit state: say what was pressed, and where the press did not happen.
+  const pressedAs = (done) => (m) => m.meta.pressed?.done === done;
+  const pressNotes = ok.flatMap((p) => {
+    const control = Object.values(p.data).find((m) => m.meta.pressed)?.meta.pressed.control, missed = Object.values(p.data).find(pressedAs(false))?.meta.pressed.why;
+    return [widthsOf(p, pressedAs(true)) && `${p.url} at ${widthsOf(p, pressedAs(true))} px · measured after pressing ${control}: what opens on a first visit is not in this capture.`,
+      widthsOf(p, pressedAs(false)) && `${p.url} at ${widthsOf(p, pressedAs(false))} px · the press on ${control} did not happen (${missed}).`].filter(Boolean);
+  });
   const run = {
     site, origin, date, widths, skipped, review,
     pages: pages.map(({ slug, url, status, captures, shots }) => ({ slug, url, status, captures, shots, audited: captures.some((c) => c.state === "captured") })),
     findings: [...findings, ...kept], passed: review?.passed ?? [],
-    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...noKeys, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
+    notTested: [...captureGaps, ...skippedGaps, ...cutShort, ...noKeys, ...behindOverlay, ...innerScroll, ...pressNotes, ...(review?.notTested ?? notTested(ok.some((p) => Object.values(p.data).some((m) => m.keyboard))))],
   };
   fs.writeFileSync(file, JSON.stringify(run, null, 1) + "\n");
   fs.writeFileSync(path.join(dir, "report.md"), renderReport(run));
