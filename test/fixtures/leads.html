@@ -18,21 +18,25 @@
   #d2 { margin-left: 10px; }
   #big { width: 44px; height: 44px; margin-left: 6px; }
   .window { overflow: clip; width: 390px; }
-  .track { display: flex; width: 780px; }
-  .track a { flex: 0 0 390px; display: block; height: 44px; }
+  .track { display: flex; width: 1170px; }
+  .track > * { flex: 0 0 390px; display: block; height: 44px; }
+  #drawer { position: fixed; top: 0; left: 0; width: 300px; transform: translateX(-100%); }
   .spacer { height: 2000px; }
 </style>
 <body>
 <div id="notice"><button>Accept</button><button>Reject</button><button>Settings</button></div>
 <a id="skip" class="block" href="#main">Skip to main content</a>
 <a id="to-prices" class="block" href="#prices">Prices</a>
+<!-- A closed drawer: five links parked off to the side that never move, so they get no long look and leave the
+     budget for the carousel. -->
+<nav id="drawer"><a href="/a">Shoes</a><a href="/b">Bags</a><a href="/c">Coats</a><a href="/d">Hats</a><a href="/e">Socks</a></nav>
 <main id="main">
   <h1>Weekend tours</h1>
   <p><s>$2,030</s> <span style="text-decoration: line-through">$1,900</span> <b>$1,726</b></p>
   <button id="search">Search tours</button>
   <p id="faint" style="color: #bbb">Faint words</p>
   <h2 id="prices">Prices</h2>
-  <div class="window"><div class="track" id="track"><a id="first" href="#s1">First slide</a><a id="second" href="#s2">Second slide</a></div></div>
+  <div class="window"><div class="track" id="track"><a id="first" href="#s1">First slide</a><div>Middle slide</div><a id="second" href="#s2">Second slide</a></div></div>
   <div class="row"><a id="d1" class="dot" aria-label="One" href="#one"></a><a id="d2" class="dot" aria-label="Two" href="#two"></a></div>
   <div class="row"><a id="tiny" class="dot" aria-label="Three" href="#three"></a><button id="big">Go</button></div>
   <div class="row"><a id="lone" class="dot" aria-label="Four" href="#four"></a></div>
@@ -41,10 +45,12 @@
 <div id="shop-host"></div>
 <script>
   if (location.search === "?noskip") document.getElementById("skip").remove();
-  // The slide is brought in by script, not a CSS transition (the keyboard pass finishes those before it reads).
-  document.getElementById("second").addEventListener("focus", () => setTimeout(() => { document.getElementById("track").style.transform = "translateX(-390px)"; }, 600));
+  // The slide is brought in by a script animation over a second, not a CSS transition (the keyboard pass finishes
+  // those before it reads): still off to the side a quarter of a second after focus, though it has moved.
+  document.getElementById("second").addEventListener("focus", () => document.getElementById("track").animate(
+    [{ transform: "translateX(0)" }, { transform: "translateX(-780px)" }], { duration: 1000, delay: 100, fill: "forwards" }));
   document.getElementById("shop-host").attachShadow({ mode: "open" }).innerHTML =
-    '<div style="position: fixed; left: 20px; right: 20px; bottom: 16px; height: 84px; background: #123; color: #fff">Shop with AI</div>';
+    '<div style="position: fixed; left: 20px; right: 20px; bottom: 16px; height: 84px; background: #123; color: #fff">Shop with AI</div><div hidden></div>';
 </script>
 </body>
 </html>

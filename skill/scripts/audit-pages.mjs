@@ -350,6 +350,7 @@ const tabProbe = () => {
   // out for it. A slide that is faded out is not drawn. One stacked under the slide on show still reads as drawn.
   k.place = (shown) => {
     const r = shown.getBoundingClientRect();
+    k.left = Math.round(r.left); // where it was read, to tell a control that is moving from one that stays put
     const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
     const quiet = !!el.closest('[aria-hidden="true"]');
     const faded = () => { for (let e = shown; e && e !== document.body; e = e.parentElement) if (+getComputedStyle(e).opacity === 0) return true; return false; };
@@ -374,11 +375,12 @@ const tabProbe = () => {
   // An in-page link, and whether it leads to the main content: its target is or holds main.
   const hash = el.tagName === "A" && /^#./.test(el.getAttribute("href") || "") ? el.getAttribute("href").slice(1) : "";
   const target = hash && document.getElementById((() => { try { return decodeURIComponent(hash); } catch { return hash; } })());
-  return { settled, late, skip: !!hash, toMain: !!target && (target.matches("main, [role=main]") || !!target.querySelector("main, [role=main]")),
+  const placed = k.place(shown);
+  return { settled, late, left: k.left, skip: !!hash, toMain: !!target && (target.matches("main, [role=main]") || !!target.querySelector("main, [role=main]")),
     stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
-      indicator: null, ...k.place(shown) } };
+      indicator: null, ...placed } };
 };
-const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? k.place(k.prev.shown) : null; };
+const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? { place: k.place(k.prev.shown), left: k.left } : null; };
 const keyboardPass = async (page) => {
   // Smooth scrolling off, so a focused control is where the browser puts it by the time it is measured. Set from
   // script, which a strict content-security policy allows where it would refuse an injected style sheet.
@@ -415,11 +417,12 @@ const keyboardPass = async (page) => {
     // without coveredAll.
     if (p.stop.hidden || p.stop.coveredBy) {
       let again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
-      // A carousel can take a second to slide the focused slide in: one still off to the side gets a last look a
-      // second later, which takes four quarters of the budget.
-      if (again?.why === "off to the side" && looks + 4 <= 24) { looks += 4; again = await page.waitForTimeout(1000).then(() => page.evaluate(tabRecheck)).catch(() => again); }
+      // A carousel can take a second to slide the focused slide in: one still off to the side that has moved since
+      // the first reading gets a last look a second later, which takes four quarters of the budget. A link in a
+      // closed drawer stays put and gets none.
+      if (again?.place.why === "off to the side" && again.left !== p.left && looks + 4 <= 24) { looks += 4; again = await page.waitForTimeout(1000).then(() => page.evaluate(tabRecheck)).catch(() => again); }
       delete p.stop.coveredAll;
-      if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again); }
+      if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again.place); }
     }
     out.stops.push(p.stop);
   }

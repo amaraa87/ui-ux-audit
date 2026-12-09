@@ -303,8 +303,10 @@ assert.equal(dark.type.sizes.find((x) => x.value === "10px").example, '"Small pr
 // counts, as it leads to main; an in-page link to a section among the first stops does not.
 const leads = read("leads-html");
 assert.deepEqual([leads.keyboard.skipLink, read("leads-html-noskip").keyboard.skipLink], [true, false]);
-// A carousel slide that slides in 600 ms after it takes focus is not hidden.
+// A carousel slide that takes a second to slide in after it takes focus is not hidden, also after five links of a
+// closed drawer that stay off to the side (and stay hidden).
 assert.equal(leads.keyboard.stops.find((s) => s.name === "Second slide").hidden, false);
+assert.deepEqual(leads.keyboard.stops.filter((s) => s.hidden).map((s) => s.name), ["Shoes", "Bags", "Coats", "Hats", "Socks"]);
 // A button label moved off with text-indent is neither counted nor checked for contrast; faint text that is drawn is.
 assert.deepEqual(leads.colour.lowContrast.map((x) => x.where), ["p#faint"]);
 assert.ok(!leads.type.sizes.some((x) => x.value === "13px"), JSON.stringify(leads.type.sizes));
@@ -314,9 +316,9 @@ assert.equal(leads.fold.price.text, "$1,726");
 // one on its own passes. The denominator is every target measured.
 assert.deepEqual(leads.targets.small.map((x) => [x.where, x.spacing]), [["a#d1", false], ["a#d2", false], ["a#tiny", false], ["a#lone", true]]);
 assert.deepEqual([leads.targets.total, leads.targets.spacingFailTotal], [12, 3]);
-// A floating pill built inside an open shadow root is a layer, named through its host. It was there at load, and
-// a shadow layer is never marked late.
-assert.deepEqual(leads.layers.screens[0].over, [{ where: "div#shop-host div", top: 744, bottom: 828 }]);
+// A floating pill built inside an open shadow root is a layer, named through its host as a child of it, among
+// the shadow root's own children. It was there at load, and a shadow layer is never marked late.
+assert.deepEqual(leads.layers.screens[0].over, [{ where: "div#shop-host > div:nth-of-type(1)", top: 744, bottom: 828 }]);
 
 // tile-image.mjs cuts a tall screenshot into pieces at its own resolution: same width, no row left out.
 const tallShot = path.join(out, "shots", "keyboard-html-390.png"), pieces = path.join(out, "pieces");

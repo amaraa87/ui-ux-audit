@@ -49,18 +49,22 @@
     const part = (e) => {
       if (e.id) return `${e.tagName.toLowerCase()}#${CSS.escape(e.id)}`;
       const cls = [...e.classList].filter((c) => !/[:[\]/]/.test(c)).slice(0, 2).map((c) => "." + CSS.escape(c)).join("");
-      const sib = e.parentElement ? [...e.parentElement.children].filter((x) => x.tagName === e.tagName) : [];
+      // A top-level child of a shadow root has no parent element: its siblings are the shadow root's children.
+      const sib = [...(e.parentElement || (hostOf(e) ? Node.prototype.getRootNode.call(e) : null))?.children || []].filter((x) => x.tagName === e.tagName);
       return e.tagName.toLowerCase() + cls + (sib.length > 1 ? `:nth-of-type(${sib.indexOf(e) + 1})` : "");
     };
     const path = [];
+    let last = el;
     for (let e = el; e && e.nodeType === 1 && path.length < 4; e = e.parentElement) {
+      last = e;
       path.unshift(part(e));
       if (e.id || e === document.body) break;
     }
-    // Inside an open shadow root the host comes first: Playwright's CSS selectors pierce shadow roots, so
-    // "host inner" finds it (document.querySelector does not).
+    // Inside an open shadow root the host comes first. Playwright's CSS selectors pierce shadow roots and read a
+    // top-level child of one as a child of its host, so "host > inner" finds it (document.querySelector does not);
+    // a path that stops short of the shadow root's top joins the host with a space.
     const host = hostOf(el);
-    return (host ? sel(host) + " " : "") + path.join(" > ");
+    return (host ? sel(host) + (last.parentElement ? " " : " > ") : "") + path.join(" > ");
   };
   const text = (el, n = 40) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
   // A control's name as this scan reads it: its label attributes, its <label>, its text, then a picture or label
