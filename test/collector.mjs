@@ -303,9 +303,10 @@ assert.equal(dark.type.sizes.find((x) => x.value === "10px").example, '"Small pr
 // counts, as it leads to main; an in-page link to a section among the first stops does not.
 const leads = read("leads-html");
 assert.deepEqual([leads.keyboard.skipLink, read("leads-html-noskip").keyboard.skipLink], [true, false]);
-// A carousel slide that takes a second to slide in after it takes focus is not hidden, also after five links of a
-// closed drawer that stay off to the side (and stay hidden).
-assert.equal(leads.keyboard.stops.find((s) => s.name === "Second slide").hidden, false);
+// A carousel slide that starts sliding in 600 ms after it takes focus is not hidden, nor is a drawer link that
+// slides its drawer open over a second. Five links parked in the closed drawer stay hidden, and take no long look
+// from the budget the others need.
+assert.deepEqual(leads.keyboard.stops.filter((s) => ["Sale", "Second slide"].includes(s.name)).map((s) => [s.name, s.hidden]), [["Sale", false], ["Second slide", false]]);
 assert.deepEqual(leads.keyboard.stops.filter((s) => s.hidden).map((s) => s.name), ["Shoes", "Bags", "Coats", "Hats", "Socks"]);
 // A button label moved off with text-indent is neither counted nor checked for contrast; faint text that is drawn is.
 assert.deepEqual(leads.colour.lowContrast.map((x) => x.where), ["p#faint"]);

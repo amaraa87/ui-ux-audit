@@ -357,6 +357,11 @@ const tabProbe = () => {
     const seen = !quiet ? u.visible(shown) : u.painted(shown) && !faded();
     const why = !seen ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side" : "not drawn")
       : r.bottom <= 0 || r.top >= innerHeight ? "outside the window" : "";
+    // Off to the side inside a menu, dialog or fixed layer: parked there, as a closed drawer is, not a slide on its way.
+    k.inLayer = why === "off to the side" && (() => {
+      for (let e = shown; e && e !== document.body; e = u.up(e)) if (e.matches("nav, [role=menu], [role=menubar], [role=navigation], dialog, [role=dialog]") || getComputedStyle(e).position === "fixed") return true;
+      return false;
+    })();
     const layerAt = (x, y) => {
       const hit = u.deepAt(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
       if (hit && !shown.contains(hit) && !hit.contains(shown)) {
@@ -380,7 +385,7 @@ const tabProbe = () => {
     stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
       indicator: null, ...placed } };
 };
-const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? { place: k.place(k.prev.shown), left: k.left } : null; };
+const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? { place: k.place(k.prev.shown), left: k.left, inLayer: k.inLayer } : null; };
 const keyboardPass = async (page) => {
   // Smooth scrolling off, so a focused control is where the browser puts it by the time it is measured. Set from
   // script, which a strict content-security policy allows where it would refuse an injected style sheet.
@@ -417,10 +422,10 @@ const keyboardPass = async (page) => {
     // without coveredAll.
     if (p.stop.hidden || p.stop.coveredBy) {
       let again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
-      // A carousel can take a second to slide the focused slide in: one still off to the side that has moved since
-      // the first reading gets a last look a second later, which takes four quarters of the budget. A link in a
-      // closed drawer stays put and gets none.
-      if (again?.place.why === "off to the side" && again.left !== p.left && looks + 4 <= 24) { looks += 4; again = await page.waitForTimeout(1000).then(() => page.evaluate(tabRecheck)).catch(() => again); }
+      // A carousel can take a second to slide the focused slide in, and can start late: a stop still off to the side
+      // gets a last look a second later, which takes four quarters of the budget, when it has moved since the first
+      // reading or is in no menu, dialog or fixed layer. A link parked in a closed drawer gets none.
+      if (again?.place.why === "off to the side" && (again.left !== p.left || !again.inLayer) && looks + 4 <= 24) { looks += 4; again = await page.waitForTimeout(1000).then(() => page.evaluate(tabRecheck)).catch(() => again); }
       delete p.stop.coveredAll;
       if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again.place); }
     }

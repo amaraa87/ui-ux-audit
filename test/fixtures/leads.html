@@ -28,8 +28,9 @@
 <a id="skip" class="block" href="#main">Skip to main content</a>
 <a id="to-prices" class="block" href="#prices">Prices</a>
 <!-- A closed drawer: five links parked off to the side that never move, so they get no long look and leave the
-     budget for the carousel. -->
-<nav id="drawer"><a href="/a">Shoes</a><a href="/b">Bags</a><a href="/c">Coats</a><a href="/d">Hats</a><a href="/e">Socks</a></nav>
+     budget for the carousel, and a sixth that slides the drawer open over a second when it takes focus (moving, so
+     it gets one). The drawer closes again when focus leaves it. -->
+<nav id="drawer"><a href="/a">Shoes</a><a href="/b">Bags</a><a href="/c">Coats</a><a href="/d">Hats</a><a href="/e">Socks</a><a id="sale" href="/f">Sale</a></nav>
 <main id="main">
   <h1>Weekend tours</h1>
   <p><s>$2,030</s> <span style="text-decoration: line-through">$1,900</span> <b>$1,726</b></p>
@@ -45,10 +46,14 @@
 <div id="shop-host"></div>
 <script>
   if (location.search === "?noskip") document.getElementById("skip").remove();
-  // The slide is brought in by a script animation over a second, not a CSS transition (the keyboard pass finishes
-  // those before it reads): still off to the side a quarter of a second after focus, though it has moved.
-  document.getElementById("second").addEventListener("focus", () => document.getElementById("track").animate(
-    [{ transform: "translateX(0)" }, { transform: "translateX(-780px)" }], { duration: 1000, delay: 100, fill: "forwards" }));
+  // Script animations, not CSS transitions (the keyboard pass finishes those before it reads). The slide starts
+  // moving 600 ms after focus, so it has not moved by the quarter-second look.
+  document.getElementById("second").addEventListener("focus", () => setTimeout(() => document.getElementById("track").animate(
+    [{ transform: "translateX(0)" }, { transform: "translateX(-780px)" }], { duration: 300, fill: "forwards" }), 600));
+  const drawer = document.getElementById("drawer");
+  let opening = null;
+  document.getElementById("sale").addEventListener("focus", () => { opening = drawer.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], { duration: 1000, delay: 100, fill: "forwards" }); });
+  document.getElementById("sale").addEventListener("blur", () => opening?.cancel());
   document.getElementById("shop-host").attachShadow({ mode: "open" }).innerHTML =
     '<div style="position: fixed; left: 20px; right: 20px; bottom: 16px; height: 84px; background: #123; color: #fff">Shop with AI</div><div hidden></div>';
 </script>
