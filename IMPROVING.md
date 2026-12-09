@@ -29,6 +29,14 @@ The path that works: ask Claude to "improve the ui-ux-audit skill with skill-cre
 each case with the skill and without it (or with the old version), grades the graders, and opens a viewer to
 compare. Turn repeated review notes into new graders there.
 
+What the first round (2026-12-09, the skill before and after that day's method changes) taught:
+- A run started as a subagent may not be allowed to write a report file. Ask it to return the report as its last
+  message and save that yourself.
+- Live pages differ between loads, so run the old and the new skill on the same site on the same day, and expect
+  one run per case to be noisy: the two versions tied on the graders and split 3 to 2 in a blind comparison.
+- The graders then checked report shape only. `06` was split (`08` holds scope and confidence labels), and `09`
+  checks claims against the run's own evidence, so pass rates from before that change do not compare.
+
 `claude plugin eval` (checked on Claude Code 2.1.337) finds and parses these cases from `skill/`, but it expects
 a plugin. It may not load a bare skill folder like this one as the skill under test, and that was not
 confirmed with a paid run, so use the skill-creator path until someone checks it.

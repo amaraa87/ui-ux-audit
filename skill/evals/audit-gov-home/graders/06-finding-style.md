@@ -4,4 +4,4 @@ focus: trace
 weight: 1
 ---
 
-The findings name the issue and give a concrete location, observed result, user impact, and fix that can be verified. Counts and thresholds include the relevant scope. The report labels candidates and distinguishes documented standards from heuristic review thresholds.
+Every finding names the issue and gives a concrete location, the observed result, the effect on the visitor, and a fix with a way to check that it worked.
