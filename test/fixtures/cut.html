@@ -14,7 +14,11 @@
   .plain { overflow: hidden; width: 300px; height: 60px; margin: 20px 40px; }
   #escapes { position: absolute; left: 10px; top: 0; }
   .wc { overflow: hidden; will-change: transform; width: 300px; height: 120px; margin: 20px 40px; }
-  #wc { position: absolute; left: -20px; top: 36px; }
+  #wc, #tr { position: absolute; left: -20px; top: 36px; }
+  .tr { overflow: hidden; translate: 0; width: 300px; height: 120px; margin: 20px 40px; }
+  .page { overflow-x: hidden; width: 300px; margin: 20px 40px; }
+  .drawer { position: fixed; left: 0; top: 0; width: 200px; height: 100vh; transform: translateX(-100%); background: #333; }
+  #wide { width: 420px; }
   .row { overflow-x: auto; white-space: nowrap; width: 300px; margin: 20px 40px; }
   .row button { width: 200px; }
   .panel { overflow: hidden; height: 0; }
@@ -23,6 +27,9 @@
   .inline { overflow: hidden; }
 </style></head>
 <body><h1>Cut controls</h1>
+<!-- Counted: a button wider than a page wrapper that hides sideways overflow, beside a drawer parked off-screen in
+     the same rows (first on the page, so the two meet on the first screen). -->
+<div class="page"><div class="drawer"></div><div><button id="wide">Wide</button></div></div>
 <!-- Counted: an arrow half outside the carousel that hides its overflow, and one wrapped alone outside the right edge. -->
 <div class="box"><button id="prev" aria-label="Previous">‹</button><div class="wrap"><button id="next" aria-label="Next">›</button></div></div>
 <!-- Counted: both arrows in one wrapper that reaches past both edges, beside a track whose last slide is out of view. -->
@@ -36,6 +43,8 @@
 <div style="position: relative; height: 80px"><div class="plain"><span>Text</span><button id="escapes" style="top: 40px">Escapes</button></div></div>
 <!-- Counted: the same button where will-change makes the box that hides overflow its containing block. -->
 <div style="position: relative"><div class="wc"><button id="wc" aria-label="Back">‹</button></div></div>
+<!-- Counted: the same with translate in place of will-change. -->
+<div style="position: relative"><div class="tr"><button id="tr" aria-label="Back">‹</button></div></div>
 <!-- Not counted: a row that scrolls, a panel that is closed, a field 2 px wider than its wrapper, and a button in an
      inline box, where overflow does nothing. -->
 <div class="row"><button>First</button><button>Second</button></div>

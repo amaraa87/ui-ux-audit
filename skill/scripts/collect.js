@@ -232,12 +232,14 @@
   const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [], cutControls = [];
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
   // or clip on a box that can clip; a box that scrolls is left out), such as a carousel arrow placed half outside
-  // the carousel. Where the control, or a box between it and the cutting box, sits in a row with a sibling that is
-  // wholly outside the edge (a carousel's next slide), the cut is the carousel's own way of showing more and is not
-  // counted. An absolutely placed or fixed control escapes a box that is not its containing block and does not
+  // the carousel. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
+  // same tag that is wholly outside the edge it crosses (a carousel's next slide), the cut is the carousel's own way
+  // of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
   // hold it. The page's body and root are left out: a page cut at the window's edge is `meta.sideways`.
-  const holdsFixed = (s) => s.transform !== "none" || s.filter !== "none" || s.perspective !== "none" || (s.backdropFilter || "none") !== "none" ||
-    /transform|perspective|filter/.test(s.willChange) || /paint|layout|strict|content/.test(s.contain) || (s.containerType || "normal") !== "normal";
+  // shortcut: the properties that make a containing block as of 2026; add one when a page shows a miss.
+  const holdsFixed = (s) => [s.transform, s.translate, s.rotate, s.scale, s.filter, s.perspective, s.backdropFilter, s.offsetPath].some((v) => v && v !== "none") ||
+    s.transformStyle === "preserve-3d" || s.contentVisibility === "auto" || /transform|translate|rotate|scale|perspective|filter/.test(s.willChange) ||
+    /paint|layout|strict|content/.test(s.contain) || /size/.test(s.containerType || "");
   // The containing block of a placed element, or null for the window or the initial containing block.
   const cbOf = (e) => {
     const fixed = cs(e).position === "fixed";
@@ -262,8 +264,14 @@
       const edge = { l: c.left + parseFloat(s.borderLeftWidth), t: c.top + parseFloat(s.borderTopWidth), r: c.right - parseFloat(s.borderRightWidth), b: c.bottom - parseFloat(s.borderBottomWidth) };
       const out = (q) => (hx && (q.left < edge.l - 1 || q.right > edge.r + 1)) || (hy && (q.top < edge.t - 1 || q.bottom > edge.b + 1));
       if (!out(r)) continue;
-      const gone = (q) => q.width > 1 && q.height > 1 && ((hx && (q.right <= edge.l || q.left >= edge.r)) || (hy && (q.bottom <= edge.t || q.top >= edge.b)));
-      if (path.some((k) => [...k.parentElement.children].some((sib) => sib !== k && gone(sib.getBoundingClientRect())))) return null;
+      const outX = hx && (r.left < edge.l - 1 || r.right > edge.r + 1), outY = hy && (r.top < edge.t - 1 || r.bottom > edge.b + 1);
+      const slide = (k, sib) => {
+        if (sib === k || sib.tagName !== k.tagName || cs(sib).position === "fixed") return false;
+        const q = sib.getBoundingClientRect(), p = k.getBoundingClientRect();
+        return q.width > 1 && q.height > 1 && ((outX && (q.right <= edge.l || q.left >= edge.r) && q.top < p.bottom && q.bottom > p.top) ||
+          (outY && (q.bottom <= edge.t || q.top >= edge.b) && q.left < p.right && q.right > p.left));
+      };
+      if (path.some((k) => [...k.parentElement.children].some((sib) => slide(k, sib)))) return null;
       const w = hx ? Math.max(0, Math.min(r.right, edge.r) - Math.max(r.left, edge.l)) : r.width;
       const h = hy ? Math.max(0, Math.min(r.bottom, edge.b) - Math.max(r.top, edge.t)) : r.height;
       const shown = (w * h) / (r.width * r.height);
