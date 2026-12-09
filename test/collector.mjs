@@ -20,7 +20,8 @@ const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html"
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
     "--paths-json", JSON.stringify(list), "--out", dir, ...flags, "--widths", "390"], { stdio: ["ignore", "inherit", "inherit"] });
-  const timer = setTimeout(() => { child.kill(); resolve("timeout"); }, 240000);
+  // A shared CI runner is slower: the first call took 140 s of 240 on GitHub's Ubuntu runner.
+  const timer = setTimeout(() => { child.kill(); resolve("timeout"); }, process.env.CI ? 480000 : 240000);
   child.on("exit", (c) => { clearTimeout(timer); resolve(c); });
 });
 const code = await collect(paths, out);
@@ -256,10 +257,12 @@ assert.match(whole.images.broken[0], /^img#gone http.*\/missing-page$/);
 assert.deepEqual(whole.images.blurry, ["img#soft 200px file drawn 360px wide at 2x", "img#chip 200px file drawn 300px wide at 2x"]);
 assert.deepEqual([whole.content.clippedTotal, whole.content.clipped.map((x) => x.text)], [2, ["Down jacket with a detachable hood and t", "A long description that runs over two li"]]);
 assert.deepEqual([whole.content.scrollBoxes, whole.content.scrollBoxesTotal], [[{ where: "div#terms", height: 120, content: 900 }], 1]);
-// A button cut by a box that hides its overflow (half outside a carousel, or wrapped alone outside its edge) is
-// counted; slides peeking from a track, a button placed by a containing block outside the box, a row that
-// scrolls, a closed panel and a field 2 px wider than its wrapper are not.
-assert.deepEqual(read("cut-html").content.cutControls.map((x) => [x.where, x.shown]), [["button#prev", 0.58], ["button#next", 0.5]]);
+// A button cut by a box that hides its overflow is counted: an arrow half outside a carousel, one wrapped alone
+// outside its edge, both arrows in one wrapper past both edges, and a button whose containing block is the box
+// because of will-change. Slides that peek from a track or straight from the box (their last slide out of view),
+// a button placed by a containing block outside the box, a row that scrolls, a closed panel, a field 2 px wider
+// than its wrapper and a button in an inline box are not.
+assert.deepEqual(read("cut-html").content.cutControls.map((x) => [x.where, x.shown]), [["button#prev", 0.58], ["button#next", 0.5], ["button#navprev", 0.5], ["button#navnext", 0.5], ["button#wc", 0.58]]);
 // A width between a phone and a desktop window is a tablet held upright: a touch screen, so tap targets are measured.
 const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "content-html.json"), "utf8"));
 assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);

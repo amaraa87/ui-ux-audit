@@ -231,31 +231,39 @@
   const tappables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [tabindex]:not([tabindex="-1"])')].filter(visible);
   const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [], cutControls = [];
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
-  // or clip; a box that scrolls is left out), such as a carousel arrow placed half outside the carousel. A box
-  // between the two that also reaches past the edge and holds other controls (a carousel's track or slide) means
-  // the cut is the carousel's own way of showing more, and is not counted. An absolutely placed control escapes a
-  // box that is not its containing block or inside it, and a fixed one escapes them all. The page's body and root
-  // are left out: a page cut at the window's edge is `meta.sideways`.
+  // or clip on a box that can clip; a box that scrolls is left out), such as a carousel arrow placed half outside
+  // the carousel. Where the control, or a box between it and the cutting box, sits in a row with a sibling that is
+  // wholly outside the edge (a carousel's next slide), the cut is the carousel's own way of showing more and is not
+  // counted. An absolutely placed or fixed control escapes a box that is not its containing block and does not
+  // hold it. The page's body and root are left out: a page cut at the window's edge is `meta.sideways`.
+  const holdsFixed = (s) => s.transform !== "none" || s.filter !== "none" || s.perspective !== "none" || (s.backdropFilter || "none") !== "none" ||
+    /transform|perspective|filter/.test(s.willChange) || /paint|layout|strict|content/.test(s.contain) || (s.containerType || "normal") !== "normal";
+  // The containing block of a placed element, or null for the window or the initial containing block.
   const cbOf = (e) => {
-    for (let a = e.parentElement; a; a = a.parentElement) { const s = cs(a); if (s.position !== "static" || s.transform !== "none") return a; }
-    return document.documentElement;
+    const fixed = cs(e).position === "fixed";
+    for (let a = e.parentElement; a; a = a.parentElement) {
+      const s = cs(a);
+      if (holdsFixed(s) || (!fixed && (s.position !== "static" || /position/.test(s.willChange)))) return a;
+    }
+    return null;
   };
   const clips = (box, el) => {
     for (let e = el; e && e !== box; e = e.parentElement) {
-      const p = cs(e).position;
-      if (p === "fixed" || (p === "absolute" && !box.contains(cbOf(e)))) return false;
+      if (/^(absolute|fixed)$/.test(cs(e).position)) { const cb = cbOf(e); if (!cb || !box.contains(cb)) return false; }
     }
     return true;
   };
   const cutShare = (el, r) => {
-    for (let C = el.parentElement, between = []; C && C !== document.body; between.push(C), C = C.parentElement) {
+    for (let C = el.parentElement, path = [el]; C && C !== document.body; path.push(C), C = C.parentElement) {
       const s = cs(C), hx = /hidden|clip/.test(s.overflowX), hy = /hidden|clip/.test(s.overflowY);
-      if ((!hx && !hy) || !clips(C, el)) continue;
+      // overflow does nothing on an inline box or one with display: contents, whatever the computed value says.
+      if ((!hx && !hy) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
       const c = C.getBoundingClientRect();
       const edge = { l: c.left + parseFloat(s.borderLeftWidth), t: c.top + parseFloat(s.borderTopWidth), r: c.right - parseFloat(s.borderRightWidth), b: c.bottom - parseFloat(s.borderBottomWidth) };
       const out = (q) => (hx && (q.left < edge.l - 1 || q.right > edge.r + 1)) || (hy && (q.top < edge.t - 1 || q.bottom > edge.b + 1));
       if (!out(r)) continue;
-      if (between.some((k) => out(k.getBoundingClientRect()) && k.querySelectorAll("a[href], button, input, select, textarea, [role=button]").length > 1)) return null;
+      const gone = (q) => q.width > 1 && q.height > 1 && ((hx && (q.right <= edge.l || q.left >= edge.r)) || (hy && (q.bottom <= edge.t || q.top >= edge.b)));
+      if (path.some((k) => [...k.parentElement.children].some((sib) => sib !== k && gone(sib.getBoundingClientRect())))) return null;
       const w = hx ? Math.max(0, Math.min(r.right, edge.r) - Math.max(r.left, edge.l)) : r.width;
       const h = hy ? Math.max(0, Math.min(r.bottom, edge.b) - Math.max(r.top, edge.t)) : r.height;
       const shown = (w * h) / (r.width * r.height);

@@ -72,9 +72,9 @@ and the run re-drafted) are left out, so a fix shows up as better precision. Tho
 test server, and runs the collector on the pages in `test/fixtures/` so known bugs stay fixed. It opens no
 outside site.
 
-On GitHub (`.github/workflows/`), every push runs the tests and a gitleaks scan of the pushed commits for secrets; the
-whole history is scanned weekly. CodeQL scans `main` and pull requests. Dependabot opens one pull request a month per
-ecosystem for outdated packages and actions.
+On GitHub (`.github/workflows/`), every push runs the tests and a gitleaks scan of the whole history for secrets.
+CodeQL scans `main`, pull requests and once a week. Dependabot opens one pull request a month per ecosystem for
+outdated packages and actions.
 
 ## Layout
 
