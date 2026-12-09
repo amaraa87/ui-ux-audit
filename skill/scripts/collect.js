@@ -233,7 +233,7 @@
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
   // or clip on a box that can clip), such as a carousel arrow placed half outside the carousel. A box that scrolls
   // cuts too, but only where the part outside cannot be scrolled to: past the edge its scrolling starts from (top,
-  // or bottom in a reversed flex column; left, or right in a right-to-left box or a reversed flex row), or past any edge when it has nothing to scroll on that
+  // or bottom in a reversed flex column; left, or right in a right-to-left box or a reversed flex row but not both), or past any edge when it has nothing to scroll on that
   // axis (overflow-x: hidden alone makes overflow-y auto). Where a box scrolls to the part of a control past one of
   // its edges, boxes further out do not cut the control on that axis. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
   // same tag that lies wholly outside either edge on the axis it crosses (a carousel's next slide), the cut is the
@@ -267,7 +267,7 @@
       // overflow does nothing on an inline box or one with display: contents, whatever the computed value says.
       if ((!cx && !cy && !sx && !sy) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
       // The sides that cut. Scrolling starts at the left and top, or at the right in a right-to-left box or a
-      // reversed flex row, and at the bottom in a reversed flex column (a chat log). What passes the start edge is
+      // reversed flex row (not both), and at the bottom in a reversed flex column (a chat log). What passes the start edge is
       // never scrolled to while the box sits at its start.
       // shortcut: a vertical writing mode is read as horizontal; add it when a page in one is audited.
       const flex = /flex/.test(s.display), noX = C.scrollWidth <= C.clientWidth + 1, noY = C.scrollHeight <= C.clientHeight + 1;
