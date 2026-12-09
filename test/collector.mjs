@@ -262,7 +262,8 @@ assert.deepEqual([whole.content.scrollBoxes, whole.content.scrollBoxesTotal], [[
 // because of will-change or translate, and a button wider than a wrapper that hides sideways overflow (a fixed
 // drawer parked beside it is no slide). Nor is a sibling of another tag, one of the same tag in other rows, or,
 // for a button cut at the bottom, one out of view to the side. Arrows above a box that scrolls nowhere are
-// counted (overflow-x: hidden alone makes overflow-y auto); a row that scrolls to what passes its far edge is not. Slides that peek from a track or straight from the box (their last slide out of view),
+// counted (overflow-x: hidden alone makes overflow-y auto); a row that scrolls to what passes its far edge is not,
+// inside a wrapper that hides sideways overflow too, and nor is a chat log that scrolls up from its bottom. Slides that peek from a track or straight from the box (their last slide out of view),
 // a button placed by a containing block outside the box, a row that scrolls, a closed panel, a field 2 px wider
 // than its wrapper and a button in an inline box are not.
 // The total, not the list (cut to fifteen), is what shows a control that should not be counted.

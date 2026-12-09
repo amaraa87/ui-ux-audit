@@ -232,8 +232,10 @@
   const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [], cutControls = [];
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
   // or clip on a box that can clip), such as a carousel arrow placed half outside the carousel. A box that scrolls
-  // cuts too, but only where the part outside cannot be scrolled to: past its top or left edge, or past any edge
-  // when it has nothing to scroll on that axis (overflow-x: hidden alone makes overflow-y auto). Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
+  // cuts too, but only where the part outside cannot be scrolled to: past the edge its scrolling starts from (top,
+  // or left in a left-to-right box that is not reversed), or past any edge when it has nothing to scroll on that
+  // axis (overflow-x: hidden alone makes overflow-y auto). A control past an edge its box can scroll to is not cut,
+  // whatever boxes further out do. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
   // same tag that lies wholly outside either edge on the axis it crosses (a carousel's next slide), the cut is the
   // carousel's own way of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is
   // no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
@@ -261,13 +263,19 @@
     for (let C = el.parentElement, path = [el]; C && C !== document.body; path.push(C), C = C.parentElement) {
       const s = cs(C), cx = /hidden|clip/.test(s.overflowX), cy = /hidden|clip/.test(s.overflowY);
       const sx = /auto|scroll/.test(s.overflowX), sy = /auto|scroll/.test(s.overflowY);
-      // The sides that cut. shortcut: a right-to-left page is read as left-to-right; mirror l and r when one is audited.
-      const cuts = { l: cx || (sx && !C.scrollLeft), r: cx || (sx && C.scrollWidth <= C.clientWidth + 1),
-        t: cy || (sy && !C.scrollTop), b: cy || (sy && C.scrollHeight <= C.clientHeight + 1) };
       // overflow does nothing on an inline box or one with display: contents, whatever the computed value says.
-      if (!(cuts.l || cuts.r || cuts.t || cuts.b) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
+      if ((!cx && !cy && !sx && !sy) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
+      // The sides that cut. A box whose scrolling starts at its right or bottom (right-to-left, or a reversed flex
+      // row or column such as a chat log) is judged only when it has nothing to scroll.
+      const flex = /flex/.test(s.display), noX = C.scrollWidth <= C.clientWidth + 1, noY = C.scrollHeight <= C.clientHeight + 1;
+      const fromLeft = (s.direction === "rtl") === (flex && s.flexDirection === "row-reverse"), fromTop = !(flex && s.flexDirection === "column-reverse");
+      const cuts = { l: cx || (sx && (noX || (fromLeft && !C.scrollLeft))), r: cx || (sx && noX), t: cy || (sy && (noY || (fromTop && !C.scrollTop))), b: cy || (sy && noY) };
       const c = C.getBoundingClientRect();
       const edge = { l: c.left + parseFloat(s.borderLeftWidth), t: c.top + parseFloat(s.borderTopWidth), r: c.right - parseFloat(s.borderRightWidth), b: c.bottom - parseFloat(s.borderBottomWidth) };
+      // Past an edge this box scrolls to: the visitor can bring the rest into view (the last chip of a row).
+      const reachX = sx && ((!cuts.l && r.left < edge.l - 1) || (!cuts.r && r.right > edge.r + 1));
+      const reachY = sy && ((!cuts.t && r.top < edge.t - 1) || (!cuts.b && r.bottom > edge.b + 1));
+      if (reachX || reachY) return null;
       const outX = (cuts.l && r.left < edge.l - 1) || (cuts.r && r.right > edge.r + 1), outY = (cuts.t && r.top < edge.t - 1) || (cuts.b && r.bottom > edge.b + 1);
       if (!outX && !outY) continue;
       const slide = (k, sib) => {

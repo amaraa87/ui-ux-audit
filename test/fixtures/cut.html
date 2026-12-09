@@ -21,6 +21,11 @@
   #wide { width: 420px; }
   .row { overflow-x: auto; white-space: nowrap; width: 300px; margin: 20px 40px; }
   .row button { width: 200px; }
+  .clipwrap { overflow-x: hidden; width: 300px; margin: 20px 40px; }
+  .clipwrap .row { margin: 0; }
+  .log { display: flex; flex-direction: column-reverse; overflow-y: auto; height: 100px; width: 300px; margin: 20px 40px; }
+  .newest { flex: 0 0 80px; }
+  .log button { flex-shrink: 0; }
   .panel { overflow: hidden; height: 0; }
   .field { overflow: hidden; width: 200px; margin: 20px 40px; }
   .field input { width: 202px; box-sizing: border-box; }
@@ -57,9 +62,12 @@
 <!-- Counted: arrows placed above a carousel whose overflow-x: hidden makes overflow-y auto, with nothing to scroll
      (nike.com/jp, a product page's styling carousel). -->
 <div class="sv"><div class="arrows"><button id="up" aria-label="previous">‹</button></div><div class="sv-row">Looks</div></div>
-<!-- Not counted: a row that scrolls, a panel that is closed, a field 2 px wider than its wrapper, and a button in an
+<!-- Not counted: a row that scrolls, also inside a wrapper that hides sideways overflow, a chat log that stacks
+     upward (it scrolls from the bottom, so what passes its top can be scrolled to), a panel that is closed, a field 2 px wider than its wrapper, and a button in an
      inline box, where overflow does nothing. -->
 <div class="row"><button>First</button><button>Second</button></div>
+<div class="clipwrap"><div class="row"><button>First</button><button>Second</button></div></div>
+<div class="log"><div class="newest"></div><button>Older</button></div>
 <div class="panel"><button>Closed</button></div>
 <div class="field"><input aria-label="Email"></div>
 <p>Text <span class="inline"><button>Inline</button></span> text.</p>
