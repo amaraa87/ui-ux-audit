@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html", "/cut.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html", "/cut.html", "/leads.html", "/leads.html?noskip"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -298,6 +298,25 @@ const dark = JSON.parse(fs.readFileSync(path.join(out, "dark", "390", "dark-html
 assert.deepEqual([dark.meta.colorScheme, dark.meta.darkSchemeRule, dark.keyboard], ["dark", true, null]);
 assert.deepEqual(dark.colour.text.map((c) => c.value), ["#eeeeee"]);
 assert.equal(dark.type.sizes.find((x) => x.value === "10px").example, '"Small print" body > p');
+
+// False leads from the first eval round (leads.html). A skip link after a cookie banner's three buttons still
+// counts, as it leads to main; an in-page link to a section among the first stops does not.
+const leads = read("leads-html");
+assert.deepEqual([leads.keyboard.skipLink, read("leads-html-noskip").keyboard.skipLink], [true, false]);
+// A carousel slide that slides in 600 ms after it takes focus is not hidden.
+assert.equal(leads.keyboard.stops.find((s) => s.name === "Second slide").hidden, false);
+// A button label moved off with text-indent is neither counted nor checked for contrast; faint text that is drawn is.
+assert.deepEqual(leads.colour.lowContrast.map((x) => x.where), ["p#faint"]);
+assert.ok(!leads.type.sizes.some((x) => x.value === "13px"), JSON.stringify(leads.type.sizes));
+// The price is the first amount that is not struck out.
+assert.equal(leads.fold.price.text, "$1,726");
+// WCAG 2.5.8 spacing: two undersized dots whose circles meet fail, one whose circle reaches a large button fails,
+// one on its own passes. The denominator is every target measured.
+assert.deepEqual(leads.targets.small.map((x) => [x.where, x.spacing]), [["a#d1", false], ["a#d2", false], ["a#tiny", false], ["a#lone", true]]);
+assert.deepEqual([leads.targets.total, leads.targets.spacingFailTotal], [12, 3]);
+// A floating pill built inside an open shadow root is a layer, named through its host. It was there at load, and
+// a shadow layer is never marked late.
+assert.deepEqual(leads.layers.screens[0].over, [{ where: "div#shop-host div", top: 744, bottom: 828 }]);
 
 // tile-image.mjs cuts a tall screenshot into pieces at its own resolution: same width, no row left out.
 const tallShot = path.join(out, "shots", "keyboard-html-390.png"), pieces = path.join(out, "pieces");

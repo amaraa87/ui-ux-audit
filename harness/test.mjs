@@ -152,7 +152,7 @@ try {
   large.type.sizes = ["12px", "14px", "16px", "20px"].map((value) => ({ value }));
   large.shape.radii = ["4px", "8px"].map((value) => ({ value }));
   const small = measurement(390);
-  small.targets = { smallTotal: 50, belowAATotal: 3, small: Array.from({ length: 25 }, (_, i) => ({ where: `button#b${i}`, w: 16, h: 16 })) };
+  small.targets = { smallTotal: 50, belowAATotal: 3, spacingFailTotal: 2, small: Array.from({ length: 25 }, (_, i) => ({ where: `button#b${i}`, w: 16, h: 16 })) };
   small.fixed = [{ share: 1, pointerEvents: "none" }];
   // Screen files that stop before the end of a long page are listed under Not tested.
   Object.assign(small.meta, { height: 844, pageHeight: 30000, keyboardError: "the pass ran past 20 s" });
@@ -168,6 +168,7 @@ try {
   const { run } = writeRun(dir, options);
   assert.deepEqual(run.findings.map((f) => f.id), ["tap-targets:pricing"]);
   assert.match(run.findings[0].where, /and 47 more$/);
+  assert.match(run.findings[0].title, /3 have a dimension below 24 CSS px\. 2 of them sit too close to another target for the spacing exception of WCAG 2\.5\.8\.$/);
   assert.deepEqual(run.passed, []);
   assert.deepEqual(run.findings[0].shots, [], "no links to screenshots that were never saved");
   assert.ok(run.notTested.some((x) => /at 390 px · the screen files stop 20256 px down a 30000 px page/.test(x)), run.notTested.join("\n"));

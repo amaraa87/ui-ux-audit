@@ -97,7 +97,9 @@ const CHECKS = [
     const m = most(d, (x) => x.targets?.smallTotal), t = m?.targets;
     if (!t?.smallTotal) return null;
     return { severity: "medium", category: "Tap targets", rule: "mobile.tap-target-size",
-      title: `${n(t.smallTotal, "target")} below the 44 × 44 CSS px yardstick at ${widthOf(m)} CSS px. ${t.belowAATotal} have a dimension below 24 CSS px.`,
+      title: `${n(t.smallTotal, "target")} below the 44 × 44 CSS px yardstick at ${widthOf(m)} CSS px. ${t.belowAATotal} have a dimension below 24 CSS px.` +
+        // An older capture has no spacing test.
+        (t.spacingFailTotal == null ? "" : ` ${t.spacingFailTotal} of them sit too close to another target for the spacing exception of WCAG 2.5.8.`),
       where: list(t.small.map((x) => `${x.where} “${x.label}” ${x.w}×${x.h}`), 3, t.smallTotal), evidence: `targets.small at ${widthOf(m)} CSS px`,
       fix: "Check actual hit areas, spacing and applicable exceptions. Enlarge or separate controls that are difficult to activate." };
   }],

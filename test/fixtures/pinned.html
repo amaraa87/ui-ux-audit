@@ -42,6 +42,8 @@
 </main>
 <div id="bar"><button id="buy">Add to bag</button></div>
 <div id="promo">Holiday offer</div>
+<!-- A form named "host" makes document.host this form: the promotion is still read as late. -->
+<form name="host"></form>
 <div id="shade"></div>
 <script>
   document.getElementById("tab").addEventListener("focus", () => {

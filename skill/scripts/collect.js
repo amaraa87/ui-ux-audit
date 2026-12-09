@@ -41,6 +41,9 @@
     const [dy, dx] = s.position === "fixed" ? [0, 0] : [scrollY, scrollX];
     return r.bottom + dy > 0 && r.right + dx > 0 && r.left + dx < W;
   };
+  // The host of the shadow root an element is in, or null in the document. Read through the prototype and only from
+  // a real shadow root: a form control named "host" makes document.host that control.
+  const hostOf = (e) => { const root = Node.prototype.getRootNode.call(e); return root instanceof ShadowRoot ? root.host : null; };
   // A short selector a reader can paste into DevTools: tag#id, or tag.class chain under the nearest id.
   const sel = (el) => {
     const part = (e) => {
@@ -54,7 +57,10 @@
       path.unshift(part(e));
       if (e.id || e === document.body) break;
     }
-    return path.join(" > ");
+    // Inside an open shadow root the host comes first: Playwright's CSS selectors pierce shadow roots, so
+    // "host inner" finds it (document.querySelector does not).
+    const host = hostOf(el);
+    return (host ? sel(host) + " " : "") + path.join(" > ");
   };
   const text = (el, n = 40) => (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, n);
   // A control's name as this scan reads it: its label attributes, its <label>, its text, then a picture or label
@@ -64,8 +70,19 @@
     (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent || "").join(" ").trim() ||
     (el.labels?.[0] ? text(el.labels[0], 60) : "") || el.getAttribute("title") || text(el, 60) || el.querySelector("img[alt]")?.alt ||
     el.querySelector("[aria-label]")?.getAttribute("aria-label") || el.querySelector("svg title")?.textContent || el.value || "").trim();
+  // What is drawn at a point, inside open shadow roots too: a widget built in one (a chat or shopping pill) is
+  // otherwise seen as its host, which is often not the fixed box. A closed shadow root stays opaque.
+  // (shadowRoot is read through the prototype, as a form control named "shadowRoot" would answer on a form.)
+  const shadowOf = (e) => Object.getOwnPropertyDescriptor(Element.prototype, "shadowRoot").get.call(e);
+  const deepAt = (x, y) => {
+    let e = document.elementFromPoint(x, y);
+    for (let root, inner; e && (root = shadowOf(e)) && (inner = root.elementFromPoint(x, y)) && inner !== e; ) e = inner;
+    return e;
+  };
+  // The parent, or the host at the top of a shadow root.
+  const up = (e) => e.parentElement || hostOf(e);
   // Shared with the keyboard pass in audit-pages.mjs, which runs in this page after the measurements.
-  window.__uxa = { sel, visible, painted, text, nameOf };
+  window.__uxa = { sel, visible, painted, text, nameOf, deepAt, up, hostOf };
   const count = (map, key) => map.set(key, (map.get(key) || 0) + 1);
   const sorted = (map) => [...map.entries()].sort((a, b) => b[1] - a[1]).map(([value, n]) => ({ value, n }));
 
@@ -188,6 +205,15 @@
     if (rad !== "0px" && (bg[3] > 0 || s.borderTopWidth !== "0px" || el.tagName === "IMG")) count(radii, parseFloat(rad) >= 999 ? "full" : rad);
     const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
     if (!own.length) continue;
+    const rects = own.flatMap((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return [...range.getClientRects()];
+    });
+    // Text set outside the window inside a box that is drawn, such as a button label moved off with
+    // text-indent: -5000px beside its icon, is not seen: it is not counted, nor checked for contrast.
+    const dx = s.position === "fixed" ? 0 : scrollX;
+    if (!rects.some((r) => r.width > 0 && r.right + dx > 0 && r.left + dx < W)) continue;
     textNodes++;
     const px = parseFloat(s.fontSize);
     const size = `${Math.round(px * 10) / 10}px`;
@@ -202,11 +228,6 @@
     // disabled natively or with aria-disabled.
     if (!el.closest('button:disabled, select:disabled, input:disabled, textarea:disabled, option:disabled, optgroup:disabled, [aria-disabled="true"]') &&
       !el.closest("label")?.control?.matches(':disabled, [aria-disabled="true"]')) {
-      const rects = own.flatMap((node) => {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        return [...range.getClientRects()];
-      });
       const g = ground(el, rects);
       const need = px >= 24 || (px >= 56 / 3 && +s.fontWeight >= 700) ? 3 : 4.5;
       if (!g) {
@@ -230,6 +251,11 @@
   // Controls: every distinct button look, and tap targets on narrow screens.
   const tappables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [tabindex]:not([tabindex="-1"])')].filter(visible);
   const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [], cutControls = [];
+  // Pointer targets for the spacing test (a focusable box that is no link or button is left out), and the
+  // undersized ones to test.
+  const pointerTarget = "a[href], button, input, select, textarea, summary, [role=button], [role=link]";
+  const targetBoxes = [], undersized = [];
+  let targetsTotal = 0;
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
   // or clip on a box that can clip), such as a carousel arrow placed half outside the carousel. A box that scrolls
   // cuts too, but only where the part outside cannot be scrolled to: past the edge its scrolling starts from (top,
@@ -328,9 +354,16 @@
       if ([x1, x2, y1, y2].some(isNaN)) continue;
       box = { left: Math.min(box.left, x1), top: Math.min(box.top, y1), right: Math.max(box.right, x2), bottom: Math.max(box.bottom, y2) };
     }
-    const tw = box.right - box.left, th = box.bottom - box.top;
-    if (touchScreen && !inSentence && !el.matches(":disabled") && s.pointerEvents !== "none" && (tw < 44 || th < 44)) {
-      small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
+    const tw = box.right - box.left, th = box.bottom - box.top, under = tw < 24 || th < 24;
+    const live = !el.matches(":disabled") && s.pointerEvents !== "none";
+    if (live && el.matches(pointerTarget)) targetBoxes.push({ el, box, under: under && !inSentence });
+    if (touchScreen && !inSentence && live) {
+      targetsTotal++;
+      if (tw < 44 || th < 44) {
+        const entry = { where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: under };
+        small.push(entry);
+        if (under) undersized.push({ el, box, entry });
+      }
     }
     const name = nameOf(el);
     if ((isButtonLike || /^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) && r.width >= 8 && r.height >= 8) {
@@ -339,6 +372,16 @@
     }
     if (!name && !["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) unnamed.push({ where: sel(el), tag: el.tagName.toLowerCase() });
     if (el.tagName === "A" && /^(click here|here|read more|more|learn more|details|link|энд дарна уу|дэлгэрэнгүй|цааш унших)$/i.test(name)) vague.push({ where: sel(el), text: name, href: el.getAttribute("href") });
+  }
+  // WCAG 2.5.8's spacing exception: a 24 CSS px circle centred on an undersized target's box must not reach another
+  // target, nor the circle of another undersized target. `spacing: false` fails 2.5.8 unless one of its other
+  // exceptions applies (an equivalent control on the page, a size the browser sets, a size that is essential).
+  // A link in running text is exempt itself, and its circle does not count.
+  const centre = (b) => [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
+  const reach = ([x, y], b) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+  for (const u of undersized) {
+    const c = centre(u.box);
+    u.entry.spacing = !targetBoxes.some((t) => t.el !== u.el && (reach(c, t.box) < 12 || (t.under && Math.hypot(c[0] - centre(t.box)[0], c[1] - centre(t.box)[1]) < 24)));
   }
 
   // Headings: order, skipped levels, main heading count.
@@ -468,7 +511,9 @@
     type: { textElements: textNodes, body: sorted(chars)[0]?.value ?? null, sizes: sorted(sizes).map((x) => ({ ...x, example: sizeExample.get(x.value) })), weights: sorted(weights), families: sorted(families), longLines: longLines.slice(0, 10), longLinesTotal: longLines.length, tightBody: tightBody.slice(0, 10), tightBodyTotal: tightBody.length },
     colour: { text: sorted(inks), surfaces: sorted(surfaces), lowContrast: lowContrast.sort((a, b) => a.ratio - b.ratio).slice(0, 25), lowContrastTotal: lowContrast.length, textOnImage, unknownContrast },
     shape: { radii: sorted(radii), controlLooks: sorted(controlLooks).map((x) => ({ ...x, example: lookExample.get(x.value) })) },
-    targets: { checked: touchScreen, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length },
+    // total: the targets measured, the denominator for the counts after it.
+    targets: { checked: touchScreen, total: targetsTotal, small: small.slice(0, 25), smallTotal: small.length, belowAATotal: small.filter((x) => x.belowAA).length,
+      spacingFailTotal: small.filter((x) => x.spacing === false).length },
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,

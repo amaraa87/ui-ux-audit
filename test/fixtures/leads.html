@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leads</title>
+<!-- False leads found in the first eval round, one place each:
+     a skip link after three cookie-banner buttons (?noskip leaves only an in-page link that does not lead to main),
+     a button label moved off with text-indent, struck-out prices before the price, undersized targets that pass
+     and fail the spacing test of WCAG 2.5.8, a carousel slide that arrives 600 ms after it takes focus, and a
+     floating pill built inside an open shadow root. -->
+<style>
+  body { margin: 0; font: 16px/1.5 sans-serif; color: #222; background: #fff; }
+  #notice button { min-width: 88px; min-height: 44px; }
+  .block { display: block; min-height: 44px; }
+  #search { width: 48px; height: 48px; text-indent: -5000px; overflow: hidden; color: #aaa; background: #fff; border: 1px solid #222; font-size: 13px; }
+  .row { display: flex; margin: 60px 20px; }
+  .dot { display: block; width: 10px; height: 10px; background: #222; }
+  #d2 { margin-left: 10px; }
+  #big { width: 44px; height: 44px; margin-left: 6px; }
+  .window { overflow: clip; width: 390px; }
+  .track { display: flex; width: 780px; }
+  .track a { flex: 0 0 390px; display: block; height: 44px; }
+  .spacer { height: 2000px; }
+</style>
+<body>
+<div id="notice"><button>Accept</button><button>Reject</button><button>Settings</button></div>
+<a id="skip" class="block" href="#main">Skip to main content</a>
+<a id="to-prices" class="block" href="#prices">Prices</a>
+<main id="main">
+  <h1>Weekend tours</h1>
+  <p><s>$2,030</s> <span style="text-decoration: line-through">$1,900</span> <b>$1,726</b></p>
+  <button id="search">Search tours</button>
+  <p id="faint" style="color: #bbb">Faint words</p>
+  <h2 id="prices">Prices</h2>
+  <div class="window"><div class="track" id="track"><a id="first" href="#s1">First slide</a><a id="second" href="#s2">Second slide</a></div></div>
+  <div class="row"><a id="d1" class="dot" aria-label="One" href="#one"></a><a id="d2" class="dot" aria-label="Two" href="#two"></a></div>
+  <div class="row"><a id="tiny" class="dot" aria-label="Three" href="#three"></a><button id="big">Go</button></div>
+  <div class="row"><a id="lone" class="dot" aria-label="Four" href="#four"></a></div>
+  <div class="spacer"></div>
+</main>
+<div id="shop-host"></div>
+<script>
+  if (location.search === "?noskip") document.getElementById("skip").remove();
+  // The slide is brought in by script, not a CSS transition (the keyboard pass finishes those before it reads).
+  document.getElementById("second").addEventListener("focus", () => setTimeout(() => { document.getElementById("track").style.transform = "translateX(-390px)"; }, 600));
+  document.getElementById("shop-host").attachShadow({ mode: "open" }).innerHTML =
+    '<div style="position: fixed; left: 20px; right: 20px; bottom: 16px; height: 84px; background: #123; color: #fff">Shop with AI</div>';
+</script>
+</body>
+</html>

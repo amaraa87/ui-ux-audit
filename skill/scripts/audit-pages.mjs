@@ -191,12 +191,15 @@ const foldProbe = () => {
   const h1 = [...document.querySelectorAll('h1, [role=heading][aria-level="1"]')].find(here);
   // The first amount of money in the page content after the main heading: a currency sign or code next to digits.
   const money = /[$€£¥￥₮₩₹]\s?\d[\d.,]*|\d[\d.,]*\s?(?:[€₮₩]|円|төг|USD\b|EUR\b)/;
+  const struck = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) if (/^(S|DEL|STRIKE)$/.test(e.tagName) || getComputedStyle(e).textDecorationLine.includes("line-through")) return true; return false; };
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   let price = null;
   for (let node; !price && (node = walker.nextNode()); ) {
     const el = node.parentElement, found = node.textContent.match(money);
     if (!found || !el || el.closest(`${chrome}, script, style, noscript, template`) || !here(el)) continue;
     if (h1 && !(h1.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+    // A struck-out amount is the price before a sale ("was $2,030"), not the price.
+    if (struck(el)) continue;
     // How the amount is set, to compare with the page's body text (type.body in the measurements). The colour
     // is quoted as the browser gives it: whether it or a background sets the price apart is for the eye.
     const s = getComputedStyle(el);
@@ -232,7 +235,7 @@ const layerProbe = () => {
     if (!el) return null;
     if (memo.has(el)) return memo.get(el);
     let found = null;
-    for (let e = el; e && e !== document.body && e !== document.documentElement && !found; e = e.parentElement) {
+    for (let e = el; e && e !== document.body && e !== document.documentElement && !found; e = u.up(e)) {
       const s = getComputedStyle(e);
       if (s.position === "fixed") found = e;
       else if (s.position === "sticky") {
@@ -246,7 +249,7 @@ const layerProbe = () => {
   const xs = [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => Math.round(W * f));
   const rows = [], spans = new Map(), seen = new Set();
   for (let y = 0; y < H; y += ROW) {
-    const at = xs.map((x) => layerOf(document.elementFromPoint(x, Math.min(y + ROW / 2, H - 1)))).filter(Boolean);
+    const at = xs.map((x) => layerOf(u.deepAt(x, Math.min(y + ROW / 2, H - 1)))).filter(Boolean);
     const hits = at.filter((l) => getComputedStyle(l).position === "fixed" || at.filter((h) => h === l).length >= 4);
     hits.forEach((l) => seen.add(l));
     rows.push(hits.length >= 3);
@@ -262,7 +265,9 @@ const layerProbe = () => {
   }
   const first = window.__uxaAtLoad || (window.__uxaLayers ||= seen);
   const open = window.__uxaOverlay, ofOverlay = (el) => !!open && (open === el || open.contains(el) || el.contains(open));
-  const late = (el) => getComputedStyle(el).position === "fixed" && !first.has(el) && ![...first].some((e) => el.contains(e));
+  // shortcut: what is drawn at load is read from the document alone, so a layer inside a shadow root is never marked
+  // late; read the shadow roots at load too when a page needs it.
+  const late = (el) => !u.hostOf(el) && getComputedStyle(el).position === "fixed" && !first.has(el) && ![...first].some((e) => el.contains(e));
   // A band under a sixth of the screen means an overlay is in the way: such a screen is stepped by its full height.
   const band = clear[1] - clear[0] >= H / 6 ? clear : [0, H];
   // How far above this band the text that ended the last screen's band now sits: what lies between was skipped.
@@ -352,9 +357,9 @@ const tabProbe = () => {
     const why = !seen ? (r.width <= 1 || r.height <= 1 ? "no size" : r.right <= 0 || r.left >= innerWidth ? "off to the side" : "not drawn")
       : r.bottom <= 0 || r.top >= innerHeight ? "outside the window" : "";
     const layerAt = (x, y) => {
-      const hit = document.elementFromPoint(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
+      const hit = u.deepAt(Math.min(Math.max(x, 0), innerWidth - 1), Math.min(Math.max(y, 0), innerHeight - 1));
       if (hit && !shown.contains(hit) && !hit.contains(shown)) {
-        for (let e = hit; e && e !== document.body; e = e.parentElement) {
+        for (let e = hit; e && e !== document.body; e = u.up(e)) {
           if (["fixed", "sticky"].includes(getComputedStyle(e).position) && !e.contains(shown)) return e;
         }
       }
@@ -366,7 +371,10 @@ const tabProbe = () => {
       ...(open && (open === layer || open.contains(layer) || layer.contains(open)) ? { overlay: true } : {}) } : {}) };
   };
   k.prev = { el, shown, own: own(shown), wrap: wrapper(shown) ? style(wrapper(shown)) : "", n: k.n++ };
-  return { settled, late, skip: el.tagName === "A" && /^#./.test(el.getAttribute("href") || ""),
+  // An in-page link, and whether it leads to the main content: its target is or holds main.
+  const hash = el.tagName === "A" && /^#./.test(el.getAttribute("href") || "") ? el.getAttribute("href").slice(1) : "";
+  const target = hash && document.getElementById((() => { try { return decodeURIComponent(hash); } catch { return hash; } })());
+  return { settled, late, skip: !!hash, toMain: !!target && (target.matches("main, [role=main]") || !!target.querySelector("main, [role=main]")),
     stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
       indicator: null, ...k.place(shown) } };
 };
@@ -398,12 +406,18 @@ const keyboardPass = async (page) => {
     // trap, or twelve on a control that holds several stops of its own (a date field, a media player).
     if (p.same) { if (!p.frame && ++same >= (p.inner ? 12 : 2)) { out.stuck = p.where; break; } continue; }
     same = 0;
-    if (p.skip && out.stops.length < 3) out.skipLink = true;
+    // A skip link: an in-page link among the first three stops, or one to the main content among the first ten
+    // (after a cookie banner's buttons or a rotating notice bar).
+    if (p.skip && (out.stops.length < 3 || (p.toMain && out.stops.length < 10))) out.skipLink = true;
     // A page can take a moment to settle after focus moves: a carousel brings the control into view, a pinned
     // picture shrinks once the page has scrolled. A stop that reads as hidden or covered gets a second look.
-    // At most 24 of them (6 s of the pass's 20 s). Past that a stop keeps its first reading, without coveredAll.
+    // Looks take at most 6 s of the pass's 20 s, in quarter seconds (24). Past that a stop keeps its first reading,
+    // without coveredAll.
     if (p.stop.hidden || p.stop.coveredBy) {
-      const again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
+      let again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
+      // A carousel can take a second to slide the focused slide in: one still off to the side gets a last look a
+      // second later, which takes four quarters of the budget.
+      if (again?.why === "off to the side" && looks + 4 <= 24) { looks += 4; again = await page.waitForTimeout(1000).then(() => page.evaluate(tabRecheck)).catch(() => again); }
       delete p.stop.coveredAll;
       if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again); }
     }
