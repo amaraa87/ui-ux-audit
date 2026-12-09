@@ -231,10 +231,12 @@
   const tappables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [tabindex]:not([tabindex="-1"])')].filter(visible);
   const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [], cutControls = [];
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
-  // or clip on a box that can clip; a box that scrolls is left out), such as a carousel arrow placed half outside
-  // the carousel. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
+  // or clip on a box that can clip), such as a carousel arrow placed half outside the carousel. A box that scrolls
+  // cuts too, but only where the part outside cannot be scrolled to: past its top or left edge, or past any edge
+  // when it has nothing to scroll on that axis (overflow-x: hidden alone makes overflow-y auto). Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
   // same tag that lies wholly outside either edge on the axis it crosses (a carousel's next slide), the cut is the
-  // carousel's own way of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
+  // carousel's own way of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is
+  // no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
   // hold it. The page's body and root are left out: a page cut at the window's edge is `meta.sideways`.
   // shortcut: the properties that make a containing block as of 2026; add one when a page shows a miss.
   const holdsFixed = (s) => [s.transform, s.translate, s.rotate, s.scale, s.filter, s.perspective, s.backdropFilter, s.offsetPath].some((v) => v && v !== "none") ||
@@ -257,14 +259,17 @@
   };
   const cutShare = (el, r) => {
     for (let C = el.parentElement, path = [el]; C && C !== document.body; path.push(C), C = C.parentElement) {
-      const s = cs(C), hx = /hidden|clip/.test(s.overflowX), hy = /hidden|clip/.test(s.overflowY);
+      const s = cs(C), cx = /hidden|clip/.test(s.overflowX), cy = /hidden|clip/.test(s.overflowY);
+      const sx = /auto|scroll/.test(s.overflowX), sy = /auto|scroll/.test(s.overflowY);
+      // The sides that cut. shortcut: a right-to-left page is read as left-to-right; mirror l and r when one is audited.
+      const cuts = { l: cx || (sx && !C.scrollLeft), r: cx || (sx && C.scrollWidth <= C.clientWidth + 1),
+        t: cy || (sy && !C.scrollTop), b: cy || (sy && C.scrollHeight <= C.clientHeight + 1) };
       // overflow does nothing on an inline box or one with display: contents, whatever the computed value says.
-      if ((!hx && !hy) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
+      if (!(cuts.l || cuts.r || cuts.t || cuts.b) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
       const c = C.getBoundingClientRect();
       const edge = { l: c.left + parseFloat(s.borderLeftWidth), t: c.top + parseFloat(s.borderTopWidth), r: c.right - parseFloat(s.borderRightWidth), b: c.bottom - parseFloat(s.borderBottomWidth) };
-      const out = (q) => (hx && (q.left < edge.l - 1 || q.right > edge.r + 1)) || (hy && (q.top < edge.t - 1 || q.bottom > edge.b + 1));
-      if (!out(r)) continue;
-      const outX = hx && (r.left < edge.l - 1 || r.right > edge.r + 1), outY = hy && (r.top < edge.t - 1 || r.bottom > edge.b + 1);
+      const outX = (cuts.l && r.left < edge.l - 1) || (cuts.r && r.right > edge.r + 1), outY = (cuts.t && r.top < edge.t - 1) || (cuts.b && r.bottom > edge.b + 1);
+      if (!outX && !outY) continue;
       const slide = (k, sib) => {
         if (sib === k || sib.tagName !== k.tagName || cs(sib).position === "fixed") return false;
         const q = sib.getBoundingClientRect(), p = k.getBoundingClientRect();
@@ -272,8 +277,8 @@
           (outY && (q.bottom <= edge.t || q.top >= edge.b) && q.left < p.right && q.right > p.left));
       };
       if (path.some((k) => [...k.parentElement.children].some((sib) => slide(k, sib)))) return null;
-      const w = hx ? Math.max(0, Math.min(r.right, edge.r) - Math.max(r.left, edge.l)) : r.width;
-      const h = hy ? Math.max(0, Math.min(r.bottom, edge.b) - Math.max(r.top, edge.t)) : r.height;
+      const w = Math.max(0, (cuts.r ? Math.min(r.right, edge.r) : r.right) - (cuts.l ? Math.max(r.left, edge.l) : r.left));
+      const h = Math.max(0, (cuts.b ? Math.min(r.bottom, edge.b) : r.bottom) - (cuts.t ? Math.max(r.top, edge.t) : r.top));
       const shown = (w * h) / (r.width * r.height);
       // Fully cut is hidden (a closed panel), not cut; a sliver under 4 px is a rounding or border overlap.
       return shown > 0 && shown < 0.9 && Math.max(r.width - w, r.height - h) >= 4 ? { shown: +shown.toFixed(2), by: sel(C) } : null;
@@ -455,6 +460,6 @@
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,
-    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10), scrollBoxesTotal: scrollBoxes.length, cutControls: cutControls.slice(0, 10), cutControlsTotal: cutControls.length },
+    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10), scrollBoxesTotal: scrollBoxes.length, cutControls: cutControls.slice(0, 15), cutControlsTotal: cutControls.length },
   };
 }

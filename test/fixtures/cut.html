@@ -25,6 +25,9 @@
   .field { overflow: hidden; width: 200px; margin: 20px 40px; }
   .field input { width: 202px; box-sizing: border-box; }
   .inline { overflow: hidden; }
+  .sv { position: relative; overflow-x: hidden; width: 300px; margin: 40px; }
+  .arrows { position: absolute; top: -17px; right: 0; }
+  .sv-row { height: 100px; background: #ccc; }
   .parked { position: absolute; left: -220px; top: 0; width: 200px; height: 120px; }
 </style></head>
 <body><h1>Cut controls</h1>
@@ -51,6 +54,9 @@
 <div class="box"><span class="parked"></span><button id="tag" style="position: absolute; left: -20px; top: 36px" aria-label="Previous">‹</button></div>
 <div class="box"><button id="rows" style="position: absolute; left: -20px; top: 10px" aria-label="Previous">‹</button><button style="position: absolute; left: -200px; top: 70px; height: 40px">x</button></div>
 <div class="box"><button id="low" style="position: absolute; left: 100px; top: 96px" aria-label="Down">⌄</button><button style="position: absolute; left: -200px; top: 90px">x</button></div>
+<!-- Counted: arrows placed above a carousel whose overflow-x: hidden makes overflow-y auto, with nothing to scroll
+     (nike.com/jp, a product page's styling carousel). -->
+<div class="sv"><div class="arrows"><button id="up" aria-label="previous">‹</button></div><div class="sv-row">Looks</div></div>
 <!-- Not counted: a row that scrolls, a panel that is closed, a field 2 px wider than its wrapper, and a button in an
      inline box, where overflow does nothing. -->
 <div class="row"><button>First</button><button>Second</button></div>
