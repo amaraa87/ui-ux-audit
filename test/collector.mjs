@@ -260,10 +260,11 @@ assert.deepEqual([whole.content.scrollBoxes, whole.content.scrollBoxesTotal], [[
 // A button cut by a box that hides its overflow is counted: an arrow half outside a carousel, one wrapped alone
 // outside its edge, both arrows in one wrapper past both edges, a button whose containing block is the box
 // because of will-change or translate, and a button wider than a wrapper that hides sideways overflow (a fixed
-// drawer parked beside it is no slide). Slides that peek from a track or straight from the box (their last slide out of view),
+// drawer parked beside it is no slide). Nor is a sibling of another tag, one of the same tag in other rows, or,
+// for a button cut at the bottom, one out of view to the side. Slides that peek from a track or straight from the box (their last slide out of view),
 // a button placed by a containing block outside the box, a row that scrolls, a closed panel, a field 2 px wider
 // than its wrapper and a button in an inline box are not.
-assert.deepEqual(read("cut-html").content.cutControls.map((x) => [x.where, x.shown]), [["button#wide", 0.71], ["button#prev", 0.58], ["button#next", 0.5], ["button#navprev", 0.5], ["button#navnext", 0.5], ["button#wc", 0.58], ["button#tr", 0.58]]);
+assert.deepEqual(read("cut-html").content.cutControls.map((x) => [x.where, x.shown]), [["button#wide", 0.71], ["button#prev", 0.58], ["button#next", 0.5], ["button#navprev", 0.5], ["button#navnext", 0.5], ["button#wc", 0.58], ["button#tr", 0.58], ["button#tag", 0.58], ["button#rows", 0.58], ["button#low", 0.5]]);
 // A width between a phone and a desktop window is a tablet held upright: a touch screen, so tap targets are measured.
 const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "content-html.json"), "utf8"));
 assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);

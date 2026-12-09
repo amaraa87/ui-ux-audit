@@ -233,8 +233,8 @@
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
   // or clip on a box that can clip; a box that scrolls is left out), such as a carousel arrow placed half outside
   // the carousel. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
-  // same tag that is wholly outside the edge it crosses (a carousel's next slide), the cut is the carousel's own way
-  // of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
+  // same tag that lies wholly outside either edge on the axis it crosses (a carousel's next slide), the cut is the
+  // carousel's own way of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
   // hold it. The page's body and root are left out: a page cut at the window's edge is `meta.sideways`.
   // shortcut: the properties that make a containing block as of 2026; add one when a page shows a miss.
   const holdsFixed = (s) => [s.transform, s.translate, s.rotate, s.scale, s.filter, s.perspective, s.backdropFilter, s.offsetPath].some((v) => v && v !== "none") ||

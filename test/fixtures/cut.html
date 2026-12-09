@@ -25,6 +25,7 @@
   .field { overflow: hidden; width: 200px; margin: 20px 40px; }
   .field input { width: 202px; box-sizing: border-box; }
   .inline { overflow: hidden; }
+  .parked { position: absolute; left: -220px; top: 0; width: 200px; height: 120px; }
 </style></head>
 <body><h1>Cut controls</h1>
 <!-- Counted: a button wider than a page wrapper that hides sideways overflow, beside a drawer parked off-screen in
@@ -45,6 +46,11 @@
 <div style="position: relative"><div class="wc"><button id="wc" aria-label="Back">‹</button></div></div>
 <!-- Counted: the same with translate in place of will-change. -->
 <div style="position: relative"><div class="tr"><button id="tr" aria-label="Back">‹</button></div></div>
+<!-- Counted: no slide beside them. A sibling of another tag wholly out of view in the same rows, one of the same tag
+     out of view in other rows, and, for a button cut at the bottom, one out of view to the side. -->
+<div class="box"><span class="parked"></span><button id="tag" style="position: absolute; left: -20px; top: 36px" aria-label="Previous">‹</button></div>
+<div class="box"><button id="rows" style="position: absolute; left: -20px; top: 10px" aria-label="Previous">‹</button><button style="position: absolute; left: -200px; top: 70px; height: 40px">x</button></div>
+<div class="box"><button id="low" style="position: absolute; left: 100px; top: 96px" aria-label="Down">⌄</button><button style="position: absolute; left: -200px; top: 90px">x</button></div>
 <!-- Not counted: a row that scrolls, a panel that is closed, a field 2 px wider than its wrapper, and a button in an
      inline box, where overflow does nothing. -->
 <div class="row"><button>First</button><button>Second</button></div>
