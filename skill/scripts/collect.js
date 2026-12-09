@@ -233,7 +233,7 @@
   // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
   // or clip on a box that can clip), such as a carousel arrow placed half outside the carousel. A box that scrolls
   // cuts too, but only where the part outside cannot be scrolled to: past the edge its scrolling starts from (top,
-  // or left in a left-to-right box that is not reversed), or past any edge when it has nothing to scroll on that
+  // or bottom in a reversed flex column; left, or right in a right-to-left box or a reversed flex row), or past any edge when it has nothing to scroll on that
   // axis (overflow-x: hidden alone makes overflow-y auto). Where a box scrolls to the part of a control past one of
   // its edges, boxes further out do not cut the control on that axis. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
   // same tag that lies wholly outside either edge on the axis it crosses (a carousel's next slide), the cut is the
