@@ -46,10 +46,10 @@
 <div id="shop-host"></div>
 <script>
   if (location.search === "?noskip") document.getElementById("skip").remove();
-  // Script animations, not CSS transitions (the keyboard pass finishes those before it reads). The slide starts
-  // moving 600 ms after focus, so it has not moved by the quarter-second look.
-  document.getElementById("second").addEventListener("focus", () => setTimeout(() => document.getElementById("track").animate(
-    [{ transform: "translateX(0)" }, { transform: "translateX(-780px)" }], { duration: 300, fill: "forwards" }), 600));
+  // Script animations, not CSS transitions (the keyboard pass finishes those before it reads). The slide moves over
+  // a second from 100 ms after focus: moved, but still off to the side, at the quarter-second look.
+  document.getElementById("second").addEventListener("focus", () => document.getElementById("track").animate(
+    [{ transform: "translateX(0)" }, { transform: "translateX(-780px)" }], { duration: 1000, delay: 100, fill: "forwards" }));
   const drawer = document.getElementById("drawer");
   let opening = null;
   document.getElementById("sale").addEventListener("focus", () => { opening = drawer.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], { duration: 1000, delay: 100, fill: "forwards" }); });
