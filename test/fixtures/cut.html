@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cut controls</title>
+<style>
+  body { margin: 0; font: 16px/1.5 sans-serif; }
+  .box { position: relative; overflow: hidden; width: 300px; height: 120px; margin: 20px 40px; background: #eee; }
+  button { width: 48px; height: 48px; }
+  #prev { position: absolute; left: -20px; top: 36px; }
+  .wrap { position: absolute; right: -24px; top: 36px; }
+  .track { display: flex; gap: 10px; transform: translateX(-120px); }
+  .slide { flex: 0 0 200px; height: 100px; background: #ccc; }
+  .slide button { width: 120px; }
+  .plain { overflow: hidden; width: 300px; height: 60px; margin: 20px 40px; }
+  #escapes { position: absolute; left: 10px; top: 0; }
+  .row { overflow-x: auto; white-space: nowrap; width: 300px; margin: 20px 40px; }
+  .row button { width: 200px; }
+  .panel { overflow: hidden; height: 0; }
+  .field { overflow: hidden; width: 200px; margin: 20px 40px; }
+  .field input { width: 202px; box-sizing: border-box; }
+</style></head>
+<body><h1>Cut controls</h1>
+<!-- Counted: an arrow half outside the carousel that hides its overflow, and one wrapped alone outside the right edge. -->
+<div class="box"><button id="prev" aria-label="Previous">‹</button><div class="wrap"><button id="next" aria-label="Next">›</button></div></div>
+<!-- Not counted: slides that peek from a track that reaches past the box. -->
+<div class="box"><div class="track"><div class="slide"><button>One</button></div><div class="slide"><button>Two</button></div><div class="slide"><button>Three</button></div></div></div>
+<!-- Not counted: an absolutely placed button whose containing block is outside the box that hides overflow. -->
+<div style="position: relative; height: 80px"><div class="plain"><span>Text</span><button id="escapes" style="top: 40px">Escapes</button></div></div>
+<!-- Not counted: a row that scrolls, a panel that is closed, a field 2 px wider than its wrapper. -->
+<div class="row"><button>First</button><button>Second</button></div>
+<div class="panel"><button>Closed</button></div>
+<div class="field"><input aria-label="Email"></div>
+</body></html>

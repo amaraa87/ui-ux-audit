@@ -210,6 +210,11 @@ assert.equal(cut[2].where, "h3.name “Down jacket with”; and 3 more");
 const many = draftFindings([{ slug: "c", data: { 390: partial(390, {}, { clipped: [], clippedTotal: 0, scrollBoxes: [{ where: "div#a", height: 100, content: 900 }], scrollBoxesTotal: 12 }) } }]);
 assert.deepEqual([many[0].title, many[0].where], ["12 boxes in the page scroll separately at 390 CSS px.", "div#a (100 px box, 900 px of content); and 11 more"]);
 assert.deepEqual(draftFindings([{ slug: "c", data: { 390: partial(390, { broken: [], brokenTotal: 0, blurry: [], blurryTotal: 0 }, { clipped: [], clippedTotal: 0, scrollBoxes: [] }), 1280: partial(1280, {}, undefined) } }]), []);
+// A control cut by a box around it: one candidate, from the width with the most.
+const arrows = draftFindings([{ slug: "c", data: { 390: partial(390, {}, { cutControls: [{ where: "button#prev", name: "Previous", shown: 0.58, by: "div.box" }, { where: "button#next", name: "", shown: 0.5, by: "div.box" }], cutControlsTotal: 2 }),
+  1280: partial(1280, {}, { cutControls: [], cutControlsTotal: 0 }) } }]);
+assert.deepEqual(arrows.map((f) => [f.id, f.rule, f.title, f.where]), [["cut-controls:c", "performance.no-overlap-at-any-width", "2 controls are partly cut off by a box around them at 390 CSS px.",
+  "button#prev “Previous” (58% shown, cut by div.box); button#next (50% shown, cut by div.box)"]]);
 
 // A capture taken behind a first-visit layer, or of a page that scrolls inside a box, says so under Not tested.
 const behind = fs.mkdtempSync(path.join(os.tmpdir(), "uxa-overlay-"));

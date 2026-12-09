@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html", "/cut.html"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -256,6 +256,10 @@ assert.match(whole.images.broken[0], /^img#gone http.*\/missing-page$/);
 assert.deepEqual(whole.images.blurry, ["img#soft 200px file drawn 360px wide at 2x", "img#chip 200px file drawn 300px wide at 2x"]);
 assert.deepEqual([whole.content.clippedTotal, whole.content.clipped.map((x) => x.text)], [2, ["Down jacket with a detachable hood and t", "A long description that runs over two li"]]);
 assert.deepEqual([whole.content.scrollBoxes, whole.content.scrollBoxesTotal], [[{ where: "div#terms", height: 120, content: 900 }], 1]);
+// A button cut by a box that hides its overflow (half outside a carousel, or wrapped alone outside its edge) is
+// counted; slides peeking from a track, a button placed by a containing block outside the box, a row that
+// scrolls, a closed panel and a field 2 px wider than its wrapper are not.
+assert.deepEqual(read("cut-html").content.cutControls.map((x) => [x.where, x.shown]), [["button#prev", 0.58], ["button#next", 0.5]]);
 // A width between a phone and a desktop window is a tablet held upright: a touch screen, so tap targets are measured.
 const tablet = JSON.parse(fs.readFileSync(path.join(out, "tablet", "768", "content-html.json"), "utf8"));
 assert.deepEqual([tablet.meta.viewport, tablet.meta.mobileEmulation, tablet.targets.checked, tablet.targets.small.map((x) => x.label)], [{ width: 768, height: 1024 }, true, true, ["OK"]]);

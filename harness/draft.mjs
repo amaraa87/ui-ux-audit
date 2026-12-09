@@ -379,6 +379,14 @@ const CHECKS = [
       where: list(c.clipped.map((x) => `${x.where} “${x.text}”`), 3, c.clippedTotal), evidence: `content.clipped at ${widthOf(m)} CSS px`,
       fix: "Check that each cut ends in a visible sign (a fade, an ellipsis, “more”) and that the full text can be reached. Names and prices should not be cut at all." };
   }],
+  ["cut-controls", (d) => {
+    const m = most(d, (x) => x.content?.cutControlsTotal), c = m?.content, all = c?.cutControlsTotal;
+    return m && { severity: "low", category: "Layout", rule: "performance.no-overlap-at-any-width",
+      title: `${n(all, "control")} ${all === 1 ? "is" : "are"} partly cut off by a box around ${all === 1 ? "it" : "them"} at ${widthOf(m)} CSS px.`,
+      where: list(c.cutControls.map((x) => `${x.where}${x.name ? ` “${x.name}”` : ""} (${Math.round(x.shown * 100)}% shown, cut by ${x.by})`), 3, all),
+      evidence: `content.cutControls at ${widthOf(m)} CSS px`,
+      fix: "Find each one on the screen files. Move it inside the box that cuts it, or let that box show it whole, then check that the whole control shows and can be pressed." };
+  }],
   ["scroll-boxes", (d) => {
     // The list is cut to ten; a capture from before the total was saved counts the list.
     const total = (x) => x.content?.scrollBoxesTotal ?? x.content?.scrollBoxes?.length;

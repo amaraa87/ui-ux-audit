@@ -229,7 +229,41 @@
 
   // Controls: every distinct button look, and tap targets on narrow screens.
   const tappables = [...document.querySelectorAll('a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [tabindex]:not([tabindex="-1"])')].filter(visible);
-  const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [];
+  const controlLooks = new Map(), lookExample = new Map(), small = [], unnamed = [], vague = [], cutControls = [];
+  // A button or field cut by a box around it: part of it lies outside an ancestor that hides its overflow (hidden
+  // or clip; a box that scrolls is left out), such as a carousel arrow placed half outside the carousel. A box
+  // between the two that also reaches past the edge and holds other controls (a carousel's track or slide) means
+  // the cut is the carousel's own way of showing more, and is not counted. An absolutely placed control escapes a
+  // box that is not its containing block or inside it, and a fixed one escapes them all. The page's body and root
+  // are left out: a page cut at the window's edge is `meta.sideways`.
+  const cbOf = (e) => {
+    for (let a = e.parentElement; a; a = a.parentElement) { const s = cs(a); if (s.position !== "static" || s.transform !== "none") return a; }
+    return document.documentElement;
+  };
+  const clips = (box, el) => {
+    for (let e = el; e && e !== box; e = e.parentElement) {
+      const p = cs(e).position;
+      if (p === "fixed" || (p === "absolute" && !box.contains(cbOf(e)))) return false;
+    }
+    return true;
+  };
+  const cutShare = (el, r) => {
+    for (let C = el.parentElement, between = []; C && C !== document.body; between.push(C), C = C.parentElement) {
+      const s = cs(C), hx = /hidden|clip/.test(s.overflowX), hy = /hidden|clip/.test(s.overflowY);
+      if ((!hx && !hy) || !clips(C, el)) continue;
+      const c = C.getBoundingClientRect();
+      const edge = { l: c.left + parseFloat(s.borderLeftWidth), t: c.top + parseFloat(s.borderTopWidth), r: c.right - parseFloat(s.borderRightWidth), b: c.bottom - parseFloat(s.borderBottomWidth) };
+      const out = (q) => (hx && (q.left < edge.l - 1 || q.right > edge.r + 1)) || (hy && (q.top < edge.t - 1 || q.bottom > edge.b + 1));
+      if (!out(r)) continue;
+      if (between.some((k) => out(k.getBoundingClientRect()) && k.querySelectorAll("a[href], button, input, select, textarea, [role=button]").length > 1)) return null;
+      const w = hx ? Math.max(0, Math.min(r.right, edge.r) - Math.max(r.left, edge.l)) : r.width;
+      const h = hy ? Math.max(0, Math.min(r.bottom, edge.b) - Math.max(r.top, edge.t)) : r.height;
+      const shown = (w * h) / (r.width * r.height);
+      // Fully cut is hidden (a closed panel), not cut; a sliver under 4 px is a rounding or border overlap.
+      return shown > 0 && shown < 0.9 && Math.max(r.width - w, r.height - h) >= 4 ? { shown: +shown.toFixed(2), by: sel(C) } : null;
+    }
+    return null;
+  };
   for (const el of tappables) {
     const s = cs(el);
     const r = el.getBoundingClientRect();
@@ -266,6 +300,10 @@
       small.push({ where: sel(el), label: text(el, 24) || el.getAttribute("aria-label") || "", w: Math.round(tw), h: Math.round(th), belowAA: tw < 24 || th < 24 });
     }
     const name = nameOf(el);
+    if ((isButtonLike || /^(INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(el.tagName)) && r.width >= 8 && r.height >= 8) {
+      const c = cutShare(el, r);
+      if (c) cutControls.push({ where: sel(el), name: name.slice(0, 40), ...c });
+    }
     if (!name && !["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName)) unnamed.push({ where: sel(el), tag: el.tagName.toLowerCase() });
     if (el.tagName === "A" && /^(click here|here|read more|more|learn more|details|link|энд дарна уу|дэлгэрэнгүй|цааш унших)$/i.test(name)) vague.push({ where: sel(el), text: name, href: el.getAttribute("href") });
   }
@@ -401,6 +439,6 @@
     names: { unnamed: unnamed.slice(0, 15), unnamedTotal: unnamed.length, vagueLinks: vague.slice(0, 15), vagueLinksTotal: vague.length },
     headings: { h1: heads.filter((h) => h.level === 1).length, skips, outline: heads.slice(0, 40) },
     forms: formReport, images, fixed, navs,
-    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10), scrollBoxesTotal: scrollBoxes.length },
+    content: { clipped: clipped.slice(0, 15), clippedTotal: clipped.length, scrollBoxes: scrollBoxes.slice(0, 10), scrollBoxesTotal: scrollBoxes.length, cutControls: cutControls.slice(0, 10), cutControlsTotal: cutControls.length },
   };
 }
