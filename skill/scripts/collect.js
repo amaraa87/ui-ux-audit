@@ -234,8 +234,8 @@
   // or clip on a box that can clip), such as a carousel arrow placed half outside the carousel. A box that scrolls
   // cuts too, but only where the part outside cannot be scrolled to: past the edge its scrolling starts from (top,
   // or left in a left-to-right box that is not reversed), or past any edge when it has nothing to scroll on that
-  // axis (overflow-x: hidden alone makes overflow-y auto). A control past an edge its box can scroll to is not cut,
-  // whatever boxes further out do. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
+  // axis (overflow-x: hidden alone makes overflow-y auto). Where a box scrolls to the part of a control past one of
+  // its edges, boxes further out do not cut the control on that axis. Where the control, or a box between it and the cutting box, sits in a row with a sibling of the
   // same tag that lies wholly outside either edge on the axis it crosses (a carousel's next slide), the cut is the
   // carousel's own way of showing more and is not counted. A fixed sibling, such as a drawer parked off-screen, is
   // no slide. An absolutely placed or fixed control escapes a box that is not its containing block and does not
@@ -260,23 +260,27 @@
     return true;
   };
   const cutShare = (el, r) => {
+    let skipX = false, skipY = false;
     for (let C = el.parentElement, path = [el]; C && C !== document.body; path.push(C), C = C.parentElement) {
       const s = cs(C), cx = /hidden|clip/.test(s.overflowX), cy = /hidden|clip/.test(s.overflowY);
       const sx = /auto|scroll/.test(s.overflowX), sy = /auto|scroll/.test(s.overflowY);
       // overflow does nothing on an inline box or one with display: contents, whatever the computed value says.
       if ((!cx && !cy && !sx && !sy) || /^(inline|contents)$/.test(s.display) || !clips(C, el)) continue;
-      // The sides that cut. A box whose scrolling starts at its right or bottom (right-to-left, or a reversed flex
-      // row or column such as a chat log) is judged only when it has nothing to scroll.
+      // The sides that cut. Scrolling starts at the left and top, or at the right in a right-to-left box or a
+      // reversed flex row, and at the bottom in a reversed flex column (a chat log). What passes the start edge is
+      // never scrolled to while the box sits at its start.
+      // shortcut: a vertical writing mode is read as horizontal; add it when a page in one is audited.
       const flex = /flex/.test(s.display), noX = C.scrollWidth <= C.clientWidth + 1, noY = C.scrollHeight <= C.clientHeight + 1;
       const fromLeft = (s.direction === "rtl") === (flex && s.flexDirection === "row-reverse"), fromTop = !(flex && s.flexDirection === "column-reverse");
-      const cuts = { l: cx || (sx && (noX || (fromLeft && !C.scrollLeft))), r: cx || (sx && noX), t: cy || (sy && (noY || (fromTop && !C.scrollTop))), b: cy || (sy && noY) };
+      const atX = !C.scrollLeft, atY = !C.scrollTop;
+      const cuts = { l: !skipX && (cx || (sx && (noX || (fromLeft && atX)))), r: !skipX && (cx || (sx && (noX || (!fromLeft && atX)))),
+        t: !skipY && (cy || (sy && (noY || (fromTop && atY)))), b: !skipY && (cy || (sy && (noY || (!fromTop && atY)))) };
       const c = C.getBoundingClientRect();
       const edge = { l: c.left + parseFloat(s.borderLeftWidth), t: c.top + parseFloat(s.borderTopWidth), r: c.right - parseFloat(s.borderRightWidth), b: c.bottom - parseFloat(s.borderBottomWidth) };
-      // Past an edge this box scrolls to: the visitor can bring the rest into view (the last chip of a row).
-      const reachX = sx && ((!cuts.l && r.left < edge.l - 1) || (!cuts.r && r.right > edge.r + 1));
-      const reachY = sy && ((!cuts.t && r.top < edge.t - 1) || (!cuts.b && r.bottom > edge.b + 1));
-      if (reachX || reachY) return null;
       const outX = (cuts.l && r.left < edge.l - 1) || (cuts.r && r.right > edge.r + 1), outY = (cuts.t && r.top < edge.t - 1) || (cuts.b && r.bottom > edge.b + 1);
+      // Past an edge this box scrolls to: the visitor can bring that part into view (the last chip of a row).
+      skipX ||= sx && ((!cuts.l && r.left < edge.l - 1) || (!cuts.r && r.right > edge.r + 1));
+      skipY ||= sy && ((!cuts.t && r.top < edge.t - 1) || (!cuts.b && r.bottom > edge.b + 1));
       if (!outX && !outY) continue;
       const slide = (k, sib) => {
         if (sib === k || sib.tagName !== k.tagName || cs(sib).position === "fixed") return false;

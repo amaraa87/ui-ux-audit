@@ -33,6 +33,12 @@
   .sv { position: relative; overflow-x: hidden; width: 300px; margin: 40px; }
   .arrows { position: absolute; top: -17px; right: 0; }
   .sv-row { height: 100px; background: #ccc; }
+  .rtl { position: relative; overflow-x: auto; overflow-y: hidden; width: 300px; height: 100px; margin: 20px 40px; }
+  .wide-content { width: 600px; height: 60px; }
+  #start { position: absolute; right: -20px; top: 10px; }
+  .tall { overflow-x: hidden; overflow-y: auto; width: 300px; height: 100px; margin: 20px 40px; }
+  .gap { height: 80px; }
+  #broad { width: 420px; display: block; }
   .parked { position: absolute; left: -220px; top: 0; width: 200px; height: 120px; }
 </style></head>
 <body><h1>Cut controls</h1>
@@ -62,6 +68,10 @@
 <!-- Counted: arrows placed above a carousel whose overflow-x: hidden makes overflow-y auto, with nothing to scroll
      (nike.com/jp, a product page's styling carousel). -->
 <div class="sv"><div class="arrows"><button id="up" aria-label="previous">‹</button></div><div class="sv-row">Looks</div></div>
+<!-- Counted: an arrow past the start edge of a right-to-left row that scrolls, which no scroll reaches, and a button
+     wider than a box that scrolls only up and down, though its bottom can be scrolled to. -->
+<div class="rtl" dir="rtl"><div class="wide-content"></div><button id="start" aria-label="Previous">‹</button></div>
+<div class="tall"><div class="gap"></div><button id="broad">Broad</button><div class="gap"></div></div>
 <!-- Not counted: a row that scrolls, also inside a wrapper that hides sideways overflow, a chat log that stacks
      upward (it scrolls from the bottom, so what passes its top can be scrolled to), a panel that is closed, a field 2 px wider than its wrapper, and a button in an
      inline box, where overflow does nothing. -->
