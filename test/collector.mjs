@@ -230,7 +230,7 @@ const pressedOn = (dir, kind) => JSON.parse(fs.readFileSync(path.join(out, dir, 
 assert.deepEqual(["icon", "label", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
   ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
 assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: /);
-// A text selector takes the button or link, not a sentence before it that holds the word. Where only the sentence
+// A text selector takes the match with the least text, not a sentence or a link that holds the word. Where only the sentence
 // matches, the click closes nothing, and the layer that is still open is named. A button inside a frame is pressed
 // too. A button's label that reads as accepting counts for the words inside it.
 const declined = { control: "text=Decline", done: true };

@@ -24,14 +24,14 @@
      ?letter  the sentence alone, with a button that says something else: the click closes nothing
      ?frame   the button inside a frame
      ?span    a button labelled "Accept all" that reads "Decline now"
-     ?link    the sentence, then a link that says it -->
+     ?link    the sentence, a link to a page about it, then a link that says it -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
     label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>', later: '<button id="go">Reject all</button>',
     words: '<p>You can decline.</p><button id="go">Decline</button>', letter: '<p>You can decline by letter.</p><button id="go">Reject all</button>',
     frame: `<iframe id="go" srcdoc="<button onclick=&quot;parent.document.getElementById('wall').remove()&quot;>Decline</button>"></iframe>`,
-    span: '<button id="go" aria-label="Accept all"><span>Decline</span> <b>now</b></button>', link: '<p>You can decline.</p><a id="go" href="#">Decline</a>' }[kind];
+    span: '<button id="go" aria-label="Accept all"><span>Decline</span> <b>now</b></button>', link: '<p>You can decline.</p><a href="/press.html?blank">How to decline</a> <a id="go" href="#">Decline</a>' }[kind];
   if (sessionStorage.getItem("declined")) wall.remove();
   else {
     wall.insertAdjacentHTML("beforeend", go);
