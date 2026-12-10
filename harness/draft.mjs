@@ -527,15 +527,18 @@ export function writeRun(dir, { site, origin, date, widths = [1280, 390], skippe
   const innerScroll = ok.filter((p) => widthsOf(p, (m) => m.meta.scroller)).map((p) => `${p.url} at ${widthsOf(p, (m) => m.meta.scroller)} px · the page itself does not scroll: its content scrolls inside ${Object.values(p.data).find((m) => m.meta.scroller).meta.scroller}.`
     + " Screen files and layers were measured for the first screen only.");
   const noKeys = ok.flatMap((p) => Object.entries(p.data).filter(([, m]) => m.meta.keyboardError).map(([w, m]) => `${p.url} at ${w} px · no keyboard pass (${m.meta.keyboardError}).`));
-  // A capture made with --press is not the first-visit state: say what was pressed, and where the press did not work.
-  const pressedAs = (done, reloaded) => (m) => m.meta.pressed?.done === done && (reloaded === undefined || !!m.meta.pressed.reloaded === reloaded);
+  // A capture made with --press is not the first-visit state: say what was pressed, where a layer was still open after
+  // it, and where the press did not happen.
+  const pressedAs = (done, reloaded, open) => (m) => m.meta.pressed?.done === done && (reloaded === undefined || !!m.meta.pressed.reloaded === reloaded) && (open === undefined || !!m.meta.pressed.stillOpen === open);
   const pressNotes = ok.flatMap((p) => {
     const control = Object.values(p.data).find((m) => m.meta.pressed)?.meta.pressed.control, missed = Object.values(p.data).find(pressedAs(false))?.meta.pressed.why;
     // Each width is its own visit: the press can reload the page at one and not at another.
-    const after = (reloaded, rest) => widthsOf(p, pressedAs(true, reloaded)) && `${p.url} at ${widthsOf(p, pressedAs(true, reloaded))} px · measured after pressing ${control}${rest}`;
-    return [after(false, ": what opens on a first visit is not in this capture."),
-      after(true, ", which reloaded the page: what opens on a first visit is not in this capture, and the status and load figures are from before the press."),
-      widthsOf(p, pressedAs(false)) && `${p.url} at ${widthsOf(p, pressedAs(false))} px · the press on ${control} did not work (${missed}).`].filter(Boolean);
+    const after = (reloaded, open, rest) => widthsOf(p, pressedAs(true, reloaded, open)) && `${p.url} at ${widthsOf(p, pressedAs(true, reloaded, open))} px · measured after pressing ${control}${rest}`;
+    return [after(false, false, ": what opens on a first visit is not in this capture."),
+      after(true, false, ", which reloaded the page: what opens on a first visit is not in this capture, and the status and load figures are from before the press."),
+      after(false, true, ", with a layer still open over the page: check that the press closed the one you meant."),
+      after(true, true, ", which reloaded the page, with a layer still open over it: check that the press closed the one you meant. The status and load figures are from before the press."),
+      widthsOf(p, pressedAs(false)) && `${p.url} at ${widthsOf(p, pressedAs(false))} px · the press on ${control} did not happen (${missed}).`].filter(Boolean);
   });
   // A pass that neither reached the end of the page nor got stuck ran out of presses.
   const keysCut = (m) => m.keyboard && !m.keyboard.wrapped && !m.keyboard.stuck;

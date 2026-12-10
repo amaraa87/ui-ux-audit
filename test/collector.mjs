@@ -31,7 +31,7 @@ const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--p
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
 const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late", "/press.html?later"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
-const wordsCode = await collect(["words", "letter", "div", "frame", "span", "two"].map((kind) => "/press.html?" + kind), path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
+const wordsCode = await collect(["words", "letter", "frame", "span", "box"].map((kind) => "/press.html?" + kind), path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
 const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
@@ -230,14 +230,12 @@ const pressedOn = (dir, kind) => JSON.parse(fs.readFileSync(path.join(out, dir, 
 assert.deepEqual(["icon", "label", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
   ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
 assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: /);
-// A text selector takes the button, not a sentence before it that holds the word: also a button made from a div, and
-// one inside a frame. Where only the sentence matches, the click closes nothing and the press is not recorded as done.
-// A label that reads as accepting counts for the words inside it. A larger layer that was open all along does not
-// turn a press that closed its own bar into a failure.
-const declined = { control: "text=Decline", done: true };
-assert.deepEqual(["words", "letter", "div", "frame", "span", "two"].map((kind) => { const m = pressedOn("words", kind); return [kind, m.meta.pressed, !!m.fold.overlay]; }),
-  [["words", declined, false], ["letter", { control: "text=Decline", done: false, why: "clicked “You can decline by letter.”, which is still on the screen" }, true],
-    ["div", declined, false], ["frame", declined, false], ["span", { control: "text=Decline", done: false, why: "“Accept all” reads as accepting: not pressed" }, true], ["two", declined, true]]);
+// A text selector takes the button, not a sentence before it that holds the word, also inside a frame. Where only the
+// sentence matches, the click closes nothing, and the layer that is still open is named. A label that reads as
+// accepting counts for the words inside it, on a button and on a div built as one.
+const refusal = { control: "text=Decline", done: false, why: "“Accept all” reads as accepting: not pressed" };
+assert.deepEqual(["words", "letter", "frame", "span", "box"].map((kind) => pressedOn("words", kind).meta.pressed),
+  [{ control: "text=Decline", done: true }, { control: "text=Decline", done: true, stillOpen: "div#wall" }, { control: "text=Decline", done: true }, refusal, refusal]);
 // A press that reloads the page, at once or a moment later, is waited for and put on record: what is measured is
 // the page behind the layer.
 for (const kind of ["reload", "late"]) {
