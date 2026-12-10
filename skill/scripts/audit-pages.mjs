@@ -56,6 +56,8 @@ const press = arg("press", "");
 // wording in a few languages, not a guarantee: the person who names the control answers for the choice.
 const accepts = (name) => /^(yes|ok(ay)?)\b|accept|agree|allow|consent|got it|understand|akzeptier|zustimm|einverstanden|accepter|aceptar|accett|同意|承諾|동의|зөвшөөр/i.test(name) &&
   !/\b(not|don.?t|never|without|dis\w+|reject|decline|refuse|deny|necessary|essential|required|only|sans|ohne|sin|senza|nur)\b|拒否|しない|татгалз/i.test(name);
+// What --press takes for a control, when a selector matches several things.
+const controls = "a, button, input, label, summary, [role=button], [role=link], [role=menuitem]";
 let loads = 0;
 
 const load = () => {
@@ -487,31 +489,27 @@ for (const width of widths) {
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
         for (const frame of page.frames()) {
           // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. A drawn
-          // button goes first, so a text selector does not land on a sentence that holds its words. A selector that
-          // cannot be read fails in the main frame, which comes first; a later frame that fails has gone away.
+          // button or link goes first, so a text selector does not land on a sentence that holds its words. A selector
+          // that cannot be read fails in the main frame, which comes first; a later frame that fails has gone away.
           const found = await frame.locator(press).all().catch((e) => String(e.message || e).split("\n")[0].slice(0, 100));
           if (typeof found === "string") { if (frame !== page.mainFrame()) continue; pressed.why = `the selector failed: ${found}`; break; }
           let control = null;
           for (const c of found.slice(0, 20)) {
             if (!(await c.isVisible().catch(() => false))) continue;
             control ||= c;
-            if (await c.evaluate((el) => !!el.closest("button, input, [role=button]")).catch(() => false)) { control = c; break; }
+            if (await c.evaluate((el, controls) => !!el.closest(controls), controls).catch(() => false)) { control = c; break; }
           }
           if (!control) { if (found.length) pressed.why = "on the page but not drawn"; continue; }
           // Every name the control carries is read: its text, its labels, its title and the pictures inside it, on the
-          // match, on the control it sits in and on the outermost box with the same text (a div built as a button).
-          // If one of them reads as accepting, or there is no name to read, the control is not pressed.
-          const names = await control.evaluate((match) => {
-            let box = match;
-            while (box.parentElement && box.parentElement.textContent.trim() === match.textContent.trim()) box = box.parentElement;
-            return [match, match.closest("a, button, label, summary, [role=button], [role=link], [role=menuitem]") || match, box].flatMap((el) => {
+          // match and on the control it sits in. If one of them reads as accepting, or there is no name to read, the
+          // control is not pressed.
+          const names = await control.evaluate((match, controls) => [match, match.closest(controls) || match].flatMap((el) => {
             const labelled = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent);
             const inside = [...el.querySelectorAll("[alt], [aria-label], [title], svg title")]
               .flatMap((e) => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title"), e.tagName === "title" ? e.textContent : ""]);
             return [el.innerText, el.getAttribute("aria-label"), ...labelled, el.getAttribute("title"), el.getAttribute("alt"), el.value, ...inside, el.textContent]
               .map((t) => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
-            });
-          }).catch(() => []);
+          }), controls).catch(() => []);
           const yes = names.find(accepts);
           if (yes || !names.length) {
             pressed = { control: press, done: false, why: yes ? `“${yes.slice(0, 60)}” reads as accepting: not pressed` : "the control has no name to check: not pressed" };
