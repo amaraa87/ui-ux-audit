@@ -20,16 +20,24 @@
      ?late    the same, a second and a half later
      ?later   the same, after the collector has stopped waiting
      ?words   a sentence that holds the word "decline" before a button that says it, for --press "text=Decline"
-     ?letter  the sentence, with a button that says something else: the click lands on words and closes nothing -->
+     ?letter  the sentence, with a button that says something else: the click lands on words and closes nothing
+     ?div     the sentence, a div that works as a button, and a link further on that holds the word too
+     ?frame   the sentence, with the button inside a frame
+     ?span    a button labelled "Accept all" that reads "Decline"
+     ?two     the button in a bar of its own over a larger dialog, which stays open when the bar closes -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
     label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>', later: '<button id="go">Reject all</button>',
-    words: '<p>You can decline.</p><button id="go">Decline</button>', letter: '<p>You can decline by letter.</p><button id="go">Reject all</button>' }[kind];
+    words: '<p>You can decline.</p><button id="go">Decline</button>', letter: '<p>You can decline by letter.</p><button id="go">Reject all</button>',
+    div: '<p>You can decline.</p><div id="go" style="cursor: pointer">Decline</div><a href="/press.html?div">How to decline</a>', span: '<button id="go" aria-label="Accept all"><span>Decline</span></button>',
+    frame: `<p>You can decline.</p><iframe srcdoc="<button onclick=&quot;parent.document.getElementById('wall').remove()&quot;>Decline</button>"></iframe>`,
+    two: '<div id="bar" style="position: fixed; left: 0; right: 0; bottom: 0; height: 60px; background: #ddd"><button id="go">Decline</button></div>' }[kind];
   if (sessionStorage.getItem("declined")) wall.remove();
   else {
     wall.insertAdjacentHTML("beforeend", go);
-    document.getElementById("go").onclick = () => {
+    if (kind !== "frame") document.getElementById("go").onclick = () => {
+      if (kind === "two") return document.getElementById("bar").remove();
       const wait = { reload: 500, late: 1500, later: 4100 }[kind];
       if (!wait) return wall.remove();
       sessionStorage.setItem("declined", "1");

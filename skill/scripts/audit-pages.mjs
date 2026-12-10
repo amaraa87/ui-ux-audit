@@ -56,6 +56,8 @@ const press = arg("press", "");
 // wording in a few languages, not a guarantee: the person who names the control answers for the choice.
 const accepts = (name) => /^(yes|ok(ay)?)\b|accept|agree|allow|consent|got it|understand|akzeptier|zustimm|einverstanden|accepter|aceptar|accett|同意|承諾|동의|зөвшөөр/i.test(name) &&
   !/\b(not|don.?t|never|without|dis\w+|reject|decline|refuse|deny|necessary|essential|required|only|sans|ohne|sin|senza|nur)\b|拒否|しない|татгалз/i.test(name);
+// What --press takes for a control. Not [tabindex]: a dialog's own box often carries one.
+const controls = "a, button, input, select, summary, label, [role=button], [role=link], [role=menuitem], [onclick]";
 let loads = 0;
 
 const load = () => {
@@ -481,59 +483,71 @@ for (const width of widths) {
       const vitals = await page.evaluate(() => window.__uxaVitals?.() ?? { lcpMs: null, cls: null });
       // --press: one click on the named control, in whichever frame holds it, then time for its layer to close or
       // for the page to reload.
-      let pressed = null, leaving = false;
+      let pressed = null, clicked = false, leaving = false;
       if (press) {
         pressed = { control: press, done: false, why: "not on the page" };
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
-        // The layer that is open now: the press has to close it.
-        await page.evaluate(foldProbe).then(() => page.evaluate(() => { window.__uxaLayerBefore = window.__uxaOverlay; })).catch(() => {});
+        // The first match that is drawn and is a control or sits in one, in any frame: a hidden copy of it earlier in
+        // the page is passed over, and so is a sentence that holds the words of a text selector. With no such match,
+        // the first that is drawn. A selector that cannot be read fails in the main frame, which comes first; a later
+        // frame that fails has gone away.
+        let control = null, words = null;
         for (const frame of page.frames()) {
-          // The first match that is drawn and is a control or sits in one: a hidden copy of it earlier in the page is
-          // passed over, and so is a sentence that holds the words of a text selector. With no such match, the first
-          // that is drawn. A selector that cannot be read fails in the main frame, which comes first; a later frame
-          // that fails has gone away.
           const found = await frame.locator(press).all().catch((e) => String(e.message || e).split("\n")[0].slice(0, 100));
           if (typeof found === "string") { if (frame !== page.mainFrame()) continue; pressed.why = `the selector failed: ${found}`; break; }
-          let control = null;
+          if (found.length) pressed.why = "on the page but not drawn";
           for (const c of found.slice(0, 20)) {
             if (!(await c.isVisible().catch(() => false))) continue;
-            control ||= c;
-            if (await c.evaluate((el) => !!el.closest("a[href], button, input, select, summary, label, [role=button], [role=link]")).catch(() => false)) { control = c; break; }
+            if (await c.evaluate((el, controls) => !!el.closest(controls) || getComputedStyle(el).cursor === "pointer", controls).catch(() => false)) { control = c; break; }
+            words ||= c;
           }
-          if (!control) { if (found.length) pressed.why = "on the page but not drawn"; continue; }
-          // Every name the control carries is read: its text, its labels, its title and the pictures inside it. If
-          // one of them reads as accepting, or there is no name to read, the control is not pressed.
-          const names = await control.evaluate((el) => {
+          if (control) break;
+        }
+        control ||= words;
+        if (control) {
+          // Every name the control carries is read: its text, its labels, its title and the pictures inside it, on the
+          // match and on the control it sits in. If one of them reads as accepting, or there is no name to read, the
+          // control is not pressed.
+          const names = await control.evaluate((match, controls) => [match, match.closest(controls) || match].flatMap((el) => {
             const labelled = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent);
             const inside = [...el.querySelectorAll("[alt], [aria-label], [title], svg title")]
               .flatMap((e) => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title"), e.tagName === "title" ? e.textContent : ""]);
             return [el.innerText, el.getAttribute("aria-label"), ...labelled, el.getAttribute("title"), el.getAttribute("alt"), el.value, ...inside, el.textContent]
               .map((t) => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
-          }).catch(() => []);
+          }), controls).catch(() => []);
           const yes = names.find(accepts);
           if (yes || !names.length) {
             pressed = { control: press, done: false, why: yes ? `“${yes.slice(0, 60)}” reads as accepting: not pressed` : "the control has no name to check: not pressed" };
             console.error(`--press: ${pressed.why}`);
-            break;
+          } else {
+            // A press can reload the page or lead to another one, at once or after the choice has been sent: a
+            // request that replaces the document is noted from the press on. A change of the address alone is not one.
+            // (frame() throws for a frame that is not there yet.)
+            page.on("request", (r) => { try { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true; } catch {} });
+            const handle = await control.elementHandle({ timeout: 1000 }).catch(() => null);
+            const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
+            pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
+            clicked = !failed;
+            if (clicked) {
+              // Three seconds for the layer to close, or for such a request to start. If one did, wait for its
+              // document. A new document is put on record (`reloaded`), since the status and the load figures were
+              // read before the press.
+              await page.waitForTimeout(3000);
+              if (leaving) await page.waitForFunction(() => window.__uxaBeforePress !== true, null, { timeout: 15000 }).catch(() => {});
+              await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
+              if (!(await page.evaluate(() => window.__uxaBeforePress === true).catch(() => false))) pressed.reloaded = true;
+              // The document that is measured from here on: see the check after the first screen is named.
+              await page.evaluate(() => { window.__uxaMeasured = true; }).catch(() => {});
+              // What was clicked is still drawn in the window: the click did not close what it sits in. After a reload
+              // the old element is gone, so a layer that opens again is not noticed.
+              const box = await handle?.boundingBox().catch(() => null);
+              if (box && box.x + box.width > 0 && box.x < viewport.width && box.y + box.height > 0 && box.y < viewport.height &&
+                await handle.evaluate((el) => el.checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) ?? true).catch(() => false)) {
+                Object.assign(pressed, { done: false, why: `clicked “${names[0].slice(0, 60)}”, which is still on the screen` });
+                console.error(`--press: ${pressed.why}`);
+              }
+            }
           }
-          // A press can reload the page or lead to another one, at once or after the choice has been sent: a
-          // request that replaces the document is noted from the press on. A change of the address alone is not one.
-          // (frame() throws for a frame that is not there yet.)
-          page.on("request", (r) => { try { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true; } catch {} });
-          const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
-          pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
-          break;
-        }
-        if (pressed.done) {
-          // Three seconds for the layer to close, or for such a request to start. If one did, wait for its
-          // document. A new document is put on record (`reloaded`), since the status and the load figures were
-          // read before the press.
-          await page.waitForTimeout(3000);
-          if (leaving) await page.waitForFunction(() => window.__uxaBeforePress !== true, null, { timeout: 15000 }).catch(() => {});
-          await page.waitForLoadState("load", { timeout: 15000 }).catch(() => {});
-          if (!(await page.evaluate(() => window.__uxaBeforePress === true).catch(() => false))) pressed.reloaded = true;
-          // The document that is measured from here on: see the check after the first screen is named.
-          await page.evaluate(() => { window.__uxaMeasured = true; }).catch(() => {});
         }
       }
       // The first screen as a visitor gets it, before scrolling loads the rest.
@@ -552,7 +566,7 @@ for (const width of widths) {
       const data = await page.evaluate(`(${collect})()`);
       Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: touch, ...prefers,
         loadMs, consoleErrors: [...errors], ...vitals });
-      if (pressed) data.meta.pressed = pressed; // done: false with `why`: not on the page (the layer did not open again), the click failed, or it left the layer open
+      if (pressed) data.meta.pressed = pressed; // done: false with `why`: not on the page (the layer did not open again), the click failed, or what it clicked stayed on the screen
       // A page whose own scroll goes nowhere may scroll inside a box (an app shell): name the largest such box.
       const scroller = data.meta.pageHeight > data.meta.height + 1 ? null : await page.evaluate(() => {
         const box = [document.body, ...document.body.querySelectorAll("*")].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) &&
@@ -564,13 +578,8 @@ for (const width of widths) {
       data.fold = firstScreen && await page.evaluate(foldNames, firstScreen).catch(() => null);
       // A reload that comes after the wait that follows a press leaves the first screen and the measurements on
       // two documents: that capture is not kept.
-      if (pressed?.done && !(await page.evaluate(() => window.__uxaMeasured === true).catch(() => false)))
+      if (clicked && !(await page.evaluate(() => window.__uxaMeasured === true).catch(() => false)))
         throw new Error("the page reloaded while it was measured, after the wait that follows the press");
-      // The layer that was open before the press is still the one over the page: the click did not close it.
-      if (pressed?.done && data.fold?.overlay && await page.evaluate(() => window.__uxaLayerBefore === window.__uxaOverlay).catch(() => false)) {
-        Object.assign(pressed, { done: false, why: `clicked, but ${data.fold.overlay.where} stayed open` });
-        console.error(`--press: ${pressed.why}`);
-      }
       await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));
       // The same page one screen per file: a tall full-page picture is scaled down too far to read when opened whole.
       // Each screen starts where the band that fixed layers left clear ended on the one before, so text that
