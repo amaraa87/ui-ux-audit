@@ -6,9 +6,8 @@
 <!-- False leads found in the first eval round, one place each:
      a skip link after three cookie-banner buttons (?noskip leaves only an in-page link that does not lead to main),
      a button label moved off with text-indent, struck-out prices before the price, undersized targets that pass
-     and fail the spacing test of WCAG 2.5.8, a carousel slide that takes a second to slide in after it takes
-     focus, a closed drawer's parked links and one that slides the drawer open, and a floating pill built inside an
-     open shadow root. -->
+     and fail the spacing test of WCAG 2.5.8, a slider that ignores focus while it is sliding, a closed drawer's
+     parked links, and a floating pill built inside an open shadow root. ?skipbutton makes the skip link a button. -->
 <style>
   body { margin: 0; font: 16px/1.5 sans-serif; color: #222; background: #fff; }
   #notice button { min-width: 88px; min-height: 44px; }
@@ -28,17 +27,16 @@
 <div id="notice"><button>Accept</button><button>Reject</button><button>Settings</button></div>
 <a id="skip" class="block" href="#main">Skip to main content</a>
 <a id="to-prices" class="block" href="#prices">Prices</a>
-<!-- A closed drawer: five links parked off to the side that never move, so they get no long look and leave the
-     budget for the carousel, and a sixth that slides the drawer open over a second when it takes focus (moving, so
-     it gets one). The drawer closes again when focus leaves it. -->
-<nav id="drawer"><a href="/a">Shoes</a><a href="/b">Bags</a><a href="/c">Coats</a><a href="/d">Hats</a><a href="/e">Socks</a><a id="sale" href="/f">Sale</a></nav>
+<!-- A closed drawer: five links parked off to the side that never move. Only the first is focused again, so they
+     leave the five tries for the slider. -->
+<nav id="drawer"><a href="/a">Shoes</a><a href="/b">Bags</a><a href="/c">Coats</a><a href="/d">Hats</a><a href="/e">Socks</a></nav>
 <main id="main">
   <h1>Weekend tours</h1>
   <p><s>$2,030</s> <span style="text-decoration: line-through">$1,900</span> <b>$1,726</b></p>
   <button id="search">Search tours</button>
   <p id="faint" style="color: #bbb">Faint words</p>
   <h2 id="prices">Prices</h2>
-  <div class="window"><div class="track" id="track"><a id="first" href="#s1">First slide</a><div>Middle slide</div><a id="second" href="#s2">Second slide</a></div></div>
+  <div class="window"><div class="track" id="track"><a id="first" href="#s1">First slide</a><a id="second" href="#s2">Second slide</a><a id="third" href="#s3">Third slide</a></div></div>
   <div class="row"><a id="d1" class="dot" aria-label="One" href="#one"></a><a id="d2" class="dot" aria-label="Two" href="#two"></a></div>
   <div class="row"><a id="tiny" class="dot" aria-label="Three" href="#three"></a><button id="big">Go</button></div>
   <div class="row"><a id="lone" class="dot" aria-label="Four" href="#four"></a></div>
@@ -47,14 +45,16 @@
 <div id="shop-host"></div>
 <script>
   if (location.search === "?noskip") document.getElementById("skip").remove();
-  // Script animations, not CSS transitions (the keyboard pass finishes those before it reads). The slide moves over
-  // a second from 100 ms after focus: moved, but still off to the side, at the quarter-second look.
-  document.getElementById("second").addEventListener("focus", () => document.getElementById("track").animate(
-    [{ transform: "translateX(0)" }, { transform: "translateX(-780px)" }], { duration: 1000, delay: 100, fill: "forwards" }));
-  const drawer = document.getElementById("drawer");
-  let opening = null;
-  document.getElementById("sale").addEventListener("focus", () => { opening = drawer.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], { duration: 1000, delay: 100, fill: "forwards" }); });
-  document.getElementById("sale").addEventListener("blur", () => opening?.cancel());
+  if (location.search === "?skipbutton") document.getElementById("skip").outerHTML = '<button id="skip" class="block">Skip to Content</button>';
+  // Focus on a slide's link brings that slide in, and for half a second after that the slider ignores focus: Tab
+  // from the first slide comes sooner. A script animation, not a CSS transition (the pass finishes those), that
+  // starts 300 ms after focus.
+  let busyUntil = 0;
+  ["first", "second", "third"].forEach((id, i) => document.getElementById(id).addEventListener("focus", () => {
+    if (performance.now() < busyUntil) return;
+    busyUntil = performance.now() + 500;
+    document.getElementById("track").animate([{ transform: `translateX(${-390 * i}px)` }], { duration: 200, delay: 300, fill: "forwards" });
+  }));
   document.getElementById("shop-host").attachShadow({ mode: "open" }).innerHTML =
     '<div style="position: fixed; left: 20px; right: 20px; bottom: 16px; height: 84px; background: #123; color: #fff">Shop with AI</div><div hidden></div>';
 </script>

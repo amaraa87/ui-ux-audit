@@ -232,9 +232,9 @@ try {
   assert.ok(gaps.some((x) => /^https:\/\/example\.test\/app at 390 px · the page itself does not scroll: its content scrolls inside main#pane\./.test(x)), gaps.join("\n"));
   // A keyboard pass that ran out of presses says the rest of the tab order was not walked.
   assert.ok(gaps.includes("https://example.test/app at 390 px · the keyboard pass ran out of presses before the end of the tab order: the rest was not walked."), gaps.join("\n"));
-  // A capture made with --press says what was pressed, or why the press did not happen.
+  // A capture made with --press says what was pressed, or why the press did not work.
   assert.ok(gaps.includes("https://example.test/app at 390 px · measured after pressing #no: what opens on a first visit is not in this capture."), gaps.join("\n"));
-  assert.ok(gaps.includes("https://example.test/ at 390 px · the press on #no did not happen (not on the page)."), gaps.join("\n"));
+  assert.ok(gaps.includes("https://example.test/ at 390 px · the press on #no did not work (not on the page)."), gaps.join("\n"));
   // A press that reloaded the page at one width and not at another gives a note for each.
   for (const [width, pressed] of [[390, { control: "#no", done: true, reloaded: true }], [1280, { control: "#no", done: true }]]) {
     fs.mkdirSync(path.join(behind, "two", String(width)), { recursive: true });

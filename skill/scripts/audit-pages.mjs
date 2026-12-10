@@ -348,9 +348,8 @@ const tabProbe = () => {
   // and over all four corners too (`coveredAll`: nothing of it can be seen). `ariaHidden` marks a control that is
   // drawn and sits in aria-hidden content (a carousel's next slide), so assistive technology has nothing to read
   // out for it. A slide that is faded out is not drawn. One stacked under the slide on show still reads as drawn.
-  k.place = (shown) => {
+  k.place = (shown, el) => {
     const r = shown.getBoundingClientRect();
-    k.left = Math.round(r.left); // where it was read, to tell a control that is moving from one that stays put
     const corners = [[r.left + 1, r.top + 1], [r.right - 1, r.top + 1], [r.left + 1, r.bottom - 1], [r.right - 1, r.bottom - 1]];
     const quiet = !!el.closest('[aria-hidden="true"]');
     const faded = () => { for (let e = shown; e && e !== document.body; e = e.parentElement) if (+getComputedStyle(e).opacity === 0) return true; return false; };
@@ -371,16 +370,27 @@ const tabProbe = () => {
     return { hidden: !!why, ...(why ? { why } : {}), ...(quiet && !why ? { ariaHidden: true } : {}), coveredBy: layer ? u.sel(layer) : "", ...(layer ? { coveredAll: corners.every(([x, y]) => layerAt(x, y)),
       ...(open && (open === layer || open.contains(layer) || layer.contains(open)) ? { overlay: true } : {}) } : {}) };
   };
+  (k.all ||= []).push({ el, shown });
   k.prev = { el, shown, own: own(shown), wrap: wrapper(shown) ? style(wrapper(shown)) : "", n: k.n++ };
   // An in-page link, and whether it leads to the main content: its target is or holds main.
   const hash = el.tagName === "A" && /^#./.test(el.getAttribute("href") || "") ? el.getAttribute("href").slice(1) : "";
   const target = hash && document.getElementById((() => { try { return decodeURIComponent(hash); } catch { return hash; } })());
-  const placed = k.place(shown);
-  return { settled, late, left: k.left, skip: !!hash, toMain: !!target && (target.matches("main, [role=main]") || !!target.querySelector("main, [role=main]")),
-    stop: { where: u.sel(el), name: (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40),
-      indicator: null, ...placed } };
+  const name = (u.nameOf(el) || u.text(shown, 40) || el.placeholder || "").slice(0, 40);
+  // shortcut: a skip control that is a button has only its name to go by, read in English; add a language when a
+  // page shows one.
+  const named = /^(skip|jump)\b.*\b(content|main|nav\w*)\b/i.test(name);
+  return { settled, late, skip: !!hash || named, toMain: named || !!target && (target.matches("main, [role=main]") || !!target.querySelector("main, [role=main]")),
+    stop: { where: u.sel(el), name, indicator: null, ...k.place(shown, el) } };
 };
-const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? { place: k.place(k.prev.shown), left: k.left } : null; };
+const tabRecheck = () => { const k = window.__uxaKeys; return k?.prev ? k.place(k.prev.shown, k.prev.el) : null; };
+// Focus stop n once more after a rest, and read where it is a second later; null where focus did not go to it.
+const tabAgain = async (n) => {
+  const k = window.__uxaKeys, { el, shown } = k.all[n], wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(600);
+  el.focus();
+  await wait(1000);
+  return el.matches(":focus") ? k.place(shown, el) : null;
+};
 const keyboardPass = async (page) => {
   // Smooth scrolling off, so a focused control is where the browser puts it by the time it is measured. Set from
   // script, which a strict content-security policy allows where it would refuse an injected style sheet.
@@ -391,7 +401,7 @@ const keyboardPass = async (page) => {
     scrollTo({ top: 0, behavior: "instant" });
     document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex");
   });
-  const out = { pressed: 0, stops: [], wrapped: false, stuck: null, skipLink: false };
+  const out = { pressed: 0, stops: [], wrapped: false, stuck: null, skipLink: false }, started = Date.now();
   // The probe numbers its stops in the order they are pushed here.
   const settle = (p) => {
     for (const [n, changed] of p.late || []) if (out.stops[n]) out.stops[n].indicator = changed;
@@ -408,29 +418,35 @@ const keyboardPass = async (page) => {
     // trap, or twelve on a control that holds several stops of its own (a date field, a media player).
     if (p.same) { if (!p.frame && ++same >= (p.inner ? 12 : 2)) { out.stuck = p.where; break; } continue; }
     same = 0;
-    // A skip link: an in-page link among the first three stops, or one to the main content among the first ten
-    // (after a cookie banner's buttons or a rotating notice bar).
+    // A skip link: an in-page link among the first three stops, or a control to the main content among the first
+    // ten (after a cookie banner's buttons or a rotating notice bar).
     if (p.skip && (out.stops.length < 3 || (p.toMain && out.stops.length < 10))) out.skipLink = true;
     // A page can take a moment to settle after focus moves: a carousel brings the control into view, a pinned
     // picture shrinks once the page has scrolled. A stop that reads as hidden or covered gets a second look.
     // Looks take at most 6 s of the pass's 20 s, in quarter seconds (24). Past that a stop keeps its first reading,
     // without coveredAll.
     if (p.stop.hidden || p.stop.coveredBy) {
-      let again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
-      // A carousel can take a second to slide the focused slide in: a stop still off to the side that has moved since
-      // the first reading gets a last look a second later, which takes four quarters of the budget. A link parked in
-      // a closed drawer stays put and gets none.
-      // shortcut: a slide that starts moving after the quarter-second look reads as parked and keeps its hidden
-      // reading; telling the two apart needs more than position, add it when a page shows one.
-      if (again?.place.why === "off to the side" && again.left !== p.left && looks + 4 <= 24) { looks += 4; again = await page.waitForTimeout(1000).then(() => page.evaluate(tabRecheck)).catch(() => again); }
+      const again = looks++ < 24 ? await page.waitForTimeout(250).then(() => page.evaluate(tabRecheck)).catch(() => null) : null;
       delete p.stop.coveredAll;
-      if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again.place); }
+      if (again) { delete p.stop.why; delete p.stop.overlay; delete p.stop.ariaHidden; Object.assign(p.stop, again); }
     }
     out.stops.push(p.stop);
   }
   // The last stop still has focus: take it away to read its look without focus.
   const last = await page.evaluate(() => { document.activeElement?.blur?.(); return true; }).then(() => page.evaluate(tabProbe)).catch(() => null);
   if (last) settle(last);
+  // A slider ignores focus while it is busy sliding, and the pass presses Tab faster than a slide takes: the next
+  // slide's control then reads as off to the side, where a visitor who pauses sees the slide come in. Each such
+  // control is focused once more after a rest. One that stays put ends its run of neighbours (a closed drawer). At
+  // most five tries, and none once the pass is 12 s old, to stay inside its 20 s.
+  let tries = 0, parked = -2;
+  for (const [n, stop] of out.stops.entries()) {
+    if (stop.why !== "off to the side" || tries === 5 || Date.now() - started > 12000) continue;
+    if (parked === n - 1) { parked = n; continue; }
+    tries++;
+    const place = await page.evaluate(tabAgain, n).catch(() => null);
+    if (place && !place.hidden) { delete stop.why; Object.assign(stop, place); } else parked = n;
+  }
   return out;
 };
 for (const width of widths) {
@@ -469,13 +485,21 @@ for (const width of widths) {
       if (press) {
         pressed = { control: press, done: false, why: "not on the page" };
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
+        // The layer that is open now: the press has to close it.
+        await page.evaluate(foldProbe).then(() => page.evaluate(() => { window.__uxaLayerBefore = window.__uxaOverlay; })).catch(() => {});
         for (const frame of page.frames()) {
-          // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. A selector
-          // that cannot be read fails in the main frame, which comes first; a later frame that fails has gone away.
+          // The first match that is drawn and is a control or sits in one: a hidden copy of it earlier in the page is
+          // passed over, and so is a sentence that holds the words of a text selector. With no such match, the first
+          // that is drawn. A selector that cannot be read fails in the main frame, which comes first; a later frame
+          // that fails has gone away.
           const found = await frame.locator(press).all().catch((e) => String(e.message || e).split("\n")[0].slice(0, 100));
           if (typeof found === "string") { if (frame !== page.mainFrame()) continue; pressed.why = `the selector failed: ${found}`; break; }
           let control = null;
-          for (const c of found.slice(0, 20)) if (await c.isVisible().catch(() => false)) { control = c; break; }
+          for (const c of found.slice(0, 20)) {
+            if (!(await c.isVisible().catch(() => false))) continue;
+            control ||= c;
+            if (await c.evaluate((el) => !!el.closest("a[href], button, input, select, summary, label, [role=button], [role=link]")).catch(() => false)) { control = c; break; }
+          }
           if (!control) { if (found.length) pressed.why = "on the page but not drawn"; continue; }
           // Every name the control carries is read: its text, its labels, its title and the pictures inside it. If
           // one of them reads as accepting, or there is no name to read, the control is not pressed.
@@ -528,7 +552,7 @@ for (const width of widths) {
       const data = await page.evaluate(`(${collect})()`);
       Object.assign(data.meta, { status: res.status(), requestedUrl: url, viewport, browser: "Chromium", mobileEmulation: touch, ...prefers,
         loadMs, consoleErrors: [...errors], ...vitals });
-      if (pressed) data.meta.pressed = pressed; // done: false with `why`: not on the page (the layer did not open again), or the click failed
+      if (pressed) data.meta.pressed = pressed; // done: false with `why`: not on the page (the layer did not open again), the click failed, or it left the layer open
       // A page whose own scroll goes nowhere may scroll inside a box (an app shell): name the largest such box.
       const scroller = data.meta.pageHeight > data.meta.height + 1 ? null : await page.evaluate(() => {
         const box = [document.body, ...document.body.querySelectorAll("*")].filter((e) => /auto|scroll/.test(getComputedStyle(e).overflowY) &&
@@ -542,6 +566,11 @@ for (const width of widths) {
       // two documents: that capture is not kept.
       if (pressed?.done && !(await page.evaluate(() => window.__uxaMeasured === true).catch(() => false)))
         throw new Error("the page reloaded while it was measured, after the wait that follows the press");
+      // The layer that was open before the press is still the one over the page: the click did not close it.
+      if (pressed?.done && data.fold?.overlay && await page.evaluate(() => window.__uxaLayerBefore === window.__uxaOverlay).catch(() => false)) {
+        Object.assign(pressed, { done: false, why: `clicked, but ${data.fold.overlay.where} stayed open` });
+        console.error(`--press: ${pressed.why}`);
+      }
       await page.screenshot({ path: shot, fullPage: true, timeout: 30000 }).catch(() => page.screenshot({ path: shot, timeout: 30000 }).catch(() => {}));
       // The same page one screen per file: a tall full-page picture is scaled down too far to read when opened whole.
       // Each screen starts where the band that fixed layers left clear ended on the one before, so text that

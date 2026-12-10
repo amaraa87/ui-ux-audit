@@ -15,7 +15,7 @@ const LONG = "/" + "д".repeat(200);
 const paths = ["/infinite.html", "/vitals.html", "/missing-page", "/hidden.html", "/loose-fields.html", "/stretched.html",
   "/css-import.html", "/css-unreadable.html", "/names.html", "/a/b", "/a-b", "/café", "/totals.html", "/bars.html",
   "/reveal.html", "/hang.html", "/phantom.html", "/a,b", "/About", "/about", "/cafe\u0301", LONG, "/" + "日本語".repeat(40), "/layers.html", "/audit-evidence.html", "/keyboard.html", "/pinned.html",
-  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html", "/cut.html", "/leads.html", "/leads.html?noskip"];
+  "/column.html", "/noviewport.html", "/reload.html", "/reload-keys.html", "/probe-fails.html", "/overlay.html", "/scroller.html", "/content.html", "/chrome.html", "/banner.html", "/aria-hidden.html", "/detail.html", "/lost.html", "/lost.html?title", "/sticky-consent.html", "/sticky-block.html", "/cut.html", "/leads.html", "/leads.html?noskip", "/leads.html?skipbutton"];
 
 const collect = (list, dir, ...flags) => new Promise((resolve) => {
   const child = spawn(process.execPath, [path.join(here, "../skill/scripts/audit-pages.mjs"), "--base", `http://127.0.0.1:${port}`,
@@ -31,6 +31,7 @@ const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--p
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
 const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late", "/press.html?later"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
+const wordsCode = await collect(["/press.html?words", "/press.html?letter"], path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
 const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
@@ -39,7 +40,7 @@ assert.equal(trapCode, 0, `audit-pages --tab-stops 6 exit: ${trapCode}`);
 assert.equal(pressCode, 0, `audit-pages --press exit: ${pressCode}`);
 assert.equal(acceptCode, 0, `audit-pages --press on an accept control exit: ${acceptCode}`);
 assert.equal(tabletCode, 0, `audit-pages --widths 768 exit: ${tabletCode}`);
-assert.deepEqual([namesCode, badCode], [0, 0], "audit-pages --press on the press fixture");
+assert.deepEqual([namesCode, wordsCode, badCode], [0, 0, 0], "audit-pages --press on the press fixture");
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -229,6 +230,10 @@ const pressedOn = (dir, kind) => JSON.parse(fs.readFileSync(path.join(out, dir, 
 assert.deepEqual(["icon", "label", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
   ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
 assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: /);
+// A text selector takes the button, not a sentence before it that holds the word. Where only a sentence matches, the
+// click closes nothing, and the press is not recorded as done.
+assert.deepEqual(["words", "letter"].map((kind) => { const m = pressedOn("words", kind); return [m.meta.pressed, !!m.fold.overlay]; }),
+  [[{ control: "text=Decline", done: true }, false], [{ control: "text=Decline", done: false, why: "clicked, but div#wall stayed open" }, true]]);
 // A press that reloads the page, at once or a moment later, is waited for and put on record: what is measured is
 // the page behind the layer.
 for (const kind of ["reload", "late"]) {
@@ -300,13 +305,13 @@ assert.deepEqual(dark.colour.text.map((c) => c.value), ["#eeeeee"]);
 assert.equal(dark.type.sizes.find((x) => x.value === "10px").example, '"Small print" body > p');
 
 // False leads from the first eval round (leads.html). A skip link after a cookie banner's three buttons still
-// counts, as it leads to main; an in-page link to a section among the first stops does not.
+// counts, as it leads to main, and so does a button by its name; an in-page link to a section among the first stops
+// does not.
 const leads = read("leads-html");
-assert.deepEqual([leads.keyboard.skipLink, read("leads-html-noskip").keyboard.skipLink], [true, false]);
-// A carousel slide that takes a second to slide in after it takes focus is not hidden, nor is a drawer link that
-// slides its drawer open over a second. Five links parked in the closed drawer stay hidden, and take no long look
-// from the budget the others need.
-assert.deepEqual(leads.keyboard.stops.filter((s) => ["Sale", "Second slide"].includes(s.name)).map((s) => [s.name, s.hidden]), [["Sale", false], ["Second slide", false]]);
+assert.deepEqual(["leads-html", "leads-html-noskip", "leads-html-skipbutton"].map((slug) => read(slug).keyboard.skipLink), [true, false, true]);
+// The slides of a slider that ignores focus while it is sliding are not hidden: they come in when focus returns after
+// a rest. Five links parked in the closed drawer before them stay hidden, and take one of the five tries.
+assert.deepEqual(leads.keyboard.stops.filter((s) => / slide$/.test(s.name)).map((s) => [s.name, s.hidden, s.why]), [["First slide", false, undefined], ["Second slide", false, undefined], ["Third slide", false, undefined]]);
 assert.deepEqual(leads.keyboard.stops.filter((s) => s.hidden).map((s) => s.name), ["Shoes", "Bags", "Coats", "Hats", "Socks"]);
 // A button label moved off with text-indent is neither counted nor checked for contrast; faint text that is drawn is.
 assert.deepEqual(leads.colour.lowContrast.map((x) => x.where), ["p#faint"]);
