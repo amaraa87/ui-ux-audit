@@ -20,6 +20,7 @@
      ?late    the same, a second and a half later
      ?later   the same, after the collector has stopped waiting
      ?tick    a checkbox whose label says "Accept all"
+     ?untied  a checkbox with no label, beside the words "Accept all"
      For --press "text=Decline":
      ?words   a sentence that holds the word before the button that says it
      ?letter  the sentence alone, with a button that says something else: the click closes nothing
@@ -30,7 +31,10 @@
      ?heading a heading shorter than the button
      ?drawn   the word drawn in an SVG, before the button
      ?outside the sentence on the page, the button inside a frame
-     ?div     a link to a page about it, then a control built from a div -->
+     ?div     a link to a page about it, then a control built from a div
+     ?plain   the same, the control with nothing that shows it is one
+     ?linked  a link to a page about it, the button inside a frame
+     ?hidden  the button inside a frame that is not drawn -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
@@ -39,13 +43,17 @@
     frame: `<iframe id="go" srcdoc="<button onclick=&quot;parent.document.getElementById('wall').remove()&quot;>Decline</button>"></iframe>`,
     span: '<button id="go" aria-label="Accept all"><span>Decline</span> <b>now</b></button>', link: '<p>You can decline.</p><a href="/press.html?blank">How to decline</a> <a id="go" href="#">Decline</a>',
     tick: '<input id="go" type="checkbox"><label for="go">Accept all</label>',
+    untied: '<input id="go" type="checkbox"> <span>Accept all</span>',
+    plain: '<a href="/press.html?blank">How to decline</a> <div id="go">Decline</div>',
     bold: '<p>Press <b>Decline</b> to refuse.</p><button id="go">Decline</button>', heading: '<h2>Decline?</h2><button id="go">Decline all cookies</button>',
     drawn: '<svg width="80" height="20"><text y="15">Decline</text></svg><button id="go">Decline</button>',
-    div: '<a href="/press.html?blank">How to decline</a> <div id="go" style="cursor: pointer">Decline</div>' }[kind.replace("outside", "frame")];
+    div: '<a href="/press.html?blank">How to decline</a> <div id="go" style="cursor: pointer">Decline</div>' }[kind.replace(/outside|linked|hidden/, "frame")];
   if (sessionStorage.getItem("declined")) wall.remove();
   else {
+    if (kind === "linked") wall.insertAdjacentHTML("beforeend", '<a href="/press.html?blank">How to decline</a>');
     if (kind === "outside") wall.insertAdjacentHTML("beforeend", "<p>You can decline.</p>");
     wall.insertAdjacentHTML("beforeend", go);
+    if (kind === "hidden") document.getElementById("go").style.display = "none";
     document.getElementById("go").onclick = () => {
       const wait = { reload: 500, late: 1500, later: 4100 }[kind];
       if (!wait) return wall.remove();

@@ -486,26 +486,27 @@ for (const width of widths) {
         pressed = { control: press, done: false, why: "not on the page" };
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
         // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. Of a text
-        // selector's matches, one that can be pressed goes before words that only hold the text, in a later frame
-        // too, and of those the one with the least text: "Decline", not a link that holds the word.
+        // selector's matches in every frame, a button goes first, then whatever has the least text: "Decline", not a
+        // link or a sentence that holds the word. A link goes before words of the same length.
         const byText = /(^|>>)\s*text=/.test(press);
-        let control = null, best = null;
+        let control = null, least = Infinity;
         for (const frame of page.frames()) {
-          if (best?.real) break;
+          if (control && !byText) break;
           // A control in a frame that is not drawn still counts as drawn inside it.
-          if (frame !== page.mainFrame() && !(await frame.frameElement().then((e) => e.isVisible()).catch(() => false))) continue;
+          const drawn = frame === page.mainFrame() || await frame.frameElement().then((e) => e.isVisible()).catch(() => false);
           // A selector that cannot be read fails in the main frame, which comes first; a later frame that fails has
           // gone away.
           const found = await frame.locator(press).all().catch((e) => String(e.message || e).split("\n")[0].slice(0, 100));
           if (typeof found === "string") { if (frame !== page.mainFrame()) continue; pressed.why = `the selector failed: ${found}`; break; }
           for (const c of found.slice(0, 20)) {
-            if (!(await c.isVisible().catch(() => false))) continue;
-            // A control built from a div shows by its pointer.
-            const rank = !byText ? { real: true, length: 0 } : await c.evaluate((match) => {
-              const within = match.closest("a, button, input, summary, [role=button], [role=link], [role=menuitem]"), el = within || match;
-              return { real: !!within || getComputedStyle(match).cursor === "pointer", length: (el.innerText || el.value || el.textContent || "").trim().length };
-            }).catch(() => ({ real: false, length: Infinity }));
-            if (!best || (rank.real !== best.real ? rank.real : rank.length < best.length)) { control = c; best = rank; }
+            if (!drawn || !(await c.isVisible().catch(() => false))) continue;
+            const rank = !byText ? 0 : await c.evaluate((match) => {
+              const button = match.closest("button, input, summary, [role=button], [role=menuitem]"), link = match.closest("a, [role=link]"), el = button || link || match;
+              // A control built from a div shows by its pointer.
+              const first = button || (!link && getComputedStyle(match).cursor === "pointer");
+              return (first ? 0 : 1e6) + (el.innerText || el.value || el.textContent || "").trim().length + (first || link ? 0 : 0.5);
+            }).catch(() => Infinity);
+            if (!control || rank < least) { control = c; least = rank; }
           }
           if (!control && found.length) pressed.why = "on the page but not drawn";
         }
@@ -517,7 +518,7 @@ for (const width of widths) {
             const labelled = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent);
             const inside = [...el.querySelectorAll("[alt], [aria-label], [title], svg title")]
               .flatMap((e) => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title"), e.tagName === "title" ? e.textContent : ""]);
-            return [el.innerText, el.getAttribute("aria-label"), ...labelled, ...[...(el.labels || [])].map((l) => l.innerText), el.getAttribute("title"), el.getAttribute("alt"), el.value, ...inside, el.textContent]
+            return [el.innerText, el.getAttribute("aria-label"), ...labelled, ...[...(el.labels || [])].map((l) => l.innerText), el.getAttribute("title"), el.getAttribute("alt"), /^(checkbox|radio)$/.test(el.type) ? "" : el.value, ...inside, el.textContent]
               .map((t) => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
           })).catch(() => []);
           const yes = names.find(accepts);
