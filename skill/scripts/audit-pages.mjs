@@ -488,8 +488,8 @@ for (const width of widths) {
         // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. Of a text
         // selector's matches in every frame, a button that says just that goes first, then such a link, then a button that
         // holds it, then whatever has the least text: "Decline", not a link or a sentence that holds the word.
-        const byText = /(^|>>)\s*text=/.test(press), part = press.match(/(?:^|>>)\s*text=\s*(?:"([^"]*)"|'([^']*)'|(.*?))\s*(?:>>|$)/);
-        const said = (part?.[1] ?? part?.[2] ?? part?.[3] ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+        const byText = /(^|>>)\s*text=/.test(press), part = [...press.matchAll(/(?:^|>>)\s*text=\s*(?:"([^"]*)"|'([^']*)'|(.*?))\s*(?=>>|$)/g)].at(-1);
+        const said = (part?.[1] ?? part?.[2] ?? part?.[3] ?? "").replace(/[\u200b\u00ad]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
         let control = null, least = Infinity;
         for (const frame of page.frames()) {
           if (control && !byText) break;
@@ -506,7 +506,7 @@ for (const width of widths) {
               const button = match.closest("button, input, summary, [role=button], [role=menuitem]"), link = match.closest("a, [role=link]"), el = button || link || match;
               // A control built from a div shows by its pointer.
               const first = button || (!link && getComputedStyle(match).cursor === "pointer");
-              const text = (el.innerText || el.value || el.textContent || "").replace(/\s+/g, " ").trim();
+              const text = (el.innerText || el.value || el.textContent || "").replace(/[\u200b\u00ad]/g, "").replace(/\s+/g, " ").trim();
               if ((first || link) && text.toLowerCase() === said) return first ? -2 : -1;
               return (first ? 0 : 1e6) + text.length + (first || link ? 0 : 0.5);
             }, said).catch(() => Infinity);
@@ -515,6 +515,7 @@ for (const width of widths) {
           if (!control && found.length) pressed.why = "on the page but not drawn";
         }
         if (control) {
+          // (Soft hyphens and zero-width spaces are not part of a word, here and above.)
           // Every name the control carries is read: its text, its labels, its title and the pictures inside it, on the
           // match and on the control it sits in. If one of them reads as accepting, or there is no name to read, the
           // control is not pressed.
@@ -523,7 +524,7 @@ for (const width of widths) {
             const inside = [...el.querySelectorAll("[alt], [aria-label], [title], svg title")]
               .flatMap((e) => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title"), e.tagName === "title" ? e.textContent : ""]);
             return [el.innerText, el.getAttribute("aria-label"), ...labelled, ...[...(el.labels || [])].map((l) => l.innerText), el.getAttribute("title"), el.getAttribute("alt"), el.matches("input[type=button], input[type=submit], input[type=reset]") ? el.value : "", ...inside, el.textContent]
-              .map((t) => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
+              .map((t) => String(t || "").replace(/[\u200b\u00ad]/g, "").replace(/\s+/g, " ").trim()).filter(Boolean);
           })).catch(() => []);
           const yes = names.find(accepts);
           if (yes || !names.length) {

@@ -21,6 +21,7 @@
      ?later   the same, after the collector has stopped waiting
      ?tick    a checkbox whose label says "Accept all"
      ?untied  a checkbox with no label, beside the words "Accept all"
+     ?shy     a button that says "Akzeptieren" with a soft hyphen in it
      For --press "text=Decline":
      ?words   a sentence that holds the word before the button that says it
      ?letter  the sentence alone, with a button that says something else: the click closes nothing
@@ -52,6 +53,7 @@
     exact: '<button>How to decline</button> <a id="go" href="#">Decline</a>',
     both: '<a href="/press.html?blank">Decline</a> <button id="go">Decline</button>',
     spaced: '<button>How to reject all cookies</button> <a id="go" href="#">Reject&nbsp;all</a>',
+    shy: '<button id="go">Ak&shy;zeptieren</button>',
     bold: '<p>Press <b>Decline</b> to refuse.</p><button id="go">Decline</button>', heading: '<h2>Decline?</h2><button id="go">Decline all cookies</button>',
     drawn: '<svg width="80" height="20"><text y="15">Decline</text></svg><button id="go">Decline</button>',
     div: '<a href="/press.html?blank">How to decline</a> <div id="go" style="cursor: pointer">Decline</div>' }[kind.replace(/outside|linked|hidden/, "frame")];
