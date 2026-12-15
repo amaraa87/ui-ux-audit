@@ -34,17 +34,19 @@
      ?div     a link to a page about it, then a control built from a div
      ?plain   the same, the control with nothing that shows it is one
      ?linked  a link to a page about it, the button inside a frame
-     ?hidden  the button inside a frame that is not drawn -->
+     ?hidden  the button inside a frame that is not drawn
+     ?exact   a button about it, then a link that says it -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
-    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>', later: '<button id="go">Reject all</button>',
+    label: '<button id="go" aria-label="Close">Accept all</button>', blank: '<button id="go" value="1"></button>', reload: '<button id="go">Reject all</button>', late: '<button id="go">Reject all</button>', later: '<button id="go">Reject all</button>',
     words: '<p>You can decline.</p><button id="go">Decline</button>', letter: '<p>You can decline by letter.</p><button id="go">Reject all</button>',
     frame: `<iframe id="go" srcdoc="<button onclick=&quot;parent.document.getElementById('wall').remove()&quot;>Decline</button>"></iframe>`,
     span: '<button id="go" aria-label="Accept all"><span>Decline</span> <b>now</b></button>', link: '<p>You can decline.</p><a href="/press.html?blank">How to decline</a> <a id="go" href="#">Decline</a>',
     tick: '<input id="go" type="checkbox"><label for="go">Accept all</label>',
     untied: '<input id="go" type="checkbox"> <span>Accept all</span>',
     plain: '<a href="/press.html?blank">How to decline</a> <div id="go">Decline</div>',
+    exact: '<button>How to decline</button> <a id="go" href="#">Decline</a>',
     bold: '<p>Press <b>Decline</b> to refuse.</p><button id="go">Decline</button>', heading: '<h2>Decline?</h2><button id="go">Decline all cookies</button>',
     drawn: '<svg width="80" height="20"><text y="15">Decline</text></svg><button id="go">Decline</button>',
     div: '<a href="/press.html?blank">How to decline</a> <div id="go" style="cursor: pointer">Decline</div>' }[kind.replace(/outside|linked|hidden/, "frame")];

@@ -31,7 +31,7 @@ const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--p
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
 const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late", "/press.html?later", "/press.html?tick", "/press.html?untied"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
-const wordsCode = await collect(["words", "letter", "frame", "span", "link", "bold", "heading", "drawn", "outside", "div", "plain", "linked", "hidden"].map((kind) => "/press.html?" + kind), path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
+const wordsCode = await collect(["words", "letter", "frame", "span", "link", "bold", "heading", "drawn", "outside", "div", "plain", "linked", "hidden", "exact"].map((kind) => "/press.html?" + kind), path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
 const insideCode = await collect(["/press.html?words"], path.join(out, "inside"), "--press", "#wall >> text=Decline", "--tab-stops", "0");
 const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
@@ -240,7 +240,7 @@ assert.deepEqual(["words", "link", "letter", "frame", "span"].map((kind) => pres
   [declined, declined, { ...declined, stillOpen: "div#wall" }, declined, { control: "text=Decline", done: false, why: "“Accept all” reads as accepting: not pressed" }]);
 // A button goes before words of the same length or less, whether they are bold, a heading, drawn or in the page
 // around its frame; one built from a div counts. A longer link wins over neither. A text part inside a longer selector is read the same way.
-for (const [dir, kind] of [...["bold", "heading", "drawn", "outside", "div", "plain", "linked"].map((kind) => ["words", kind]), ["inside", "words"]]) {
+for (const [dir, kind] of [...["bold", "heading", "drawn", "outside", "div", "plain", "linked", "exact"].map((kind) => ["words", kind]), ["inside", "words"]]) {
   const { meta, fold } = pressedOn(dir, kind);
   assert.deepEqual([meta.pressed, fold.overlay], [{ control: meta.pressed.control, done: true }, undefined], `${dir} ${kind}`);
 }
