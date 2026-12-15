@@ -35,7 +35,10 @@
      ?plain   the same, the control with nothing that shows it is one
      ?linked  a link to a page about it, the button inside a frame
      ?hidden  the button inside a frame that is not drawn
-     ?exact   a button about it, then a link that says it -->
+     ?exact   a button about it, then a link that says it
+     ?both    a link that says it, then a button that says it
+     For --press "text=Reject all >> visible=true":
+     ?spaced  a button about it, then a link that says it with a no-break space -->
 <script>
   const wall = document.getElementById("wall"), kind = location.search.slice(1);
   const go = { icon: '<button id="go"><img src="/noise.png" width="20" height="20" alt="Accept all"></button>',
@@ -47,6 +50,8 @@
     untied: '<input id="go" type="checkbox"> <span>Accept all</span>',
     plain: '<a href="/press.html?blank">How to decline</a> <div id="go">Decline</div>',
     exact: '<button>How to decline</button> <a id="go" href="#">Decline</a>',
+    both: '<a href="/press.html?blank">Decline</a> <button id="go">Decline</button>',
+    spaced: '<button>How to reject all cookies</button> <a id="go" href="#">Reject&nbsp;all</a>',
     bold: '<p>Press <b>Decline</b> to refuse.</p><button id="go">Decline</button>', heading: '<h2>Decline?</h2><button id="go">Decline all cookies</button>',
     drawn: '<svg width="80" height="20"><text y="15">Decline</text></svg><button id="go">Decline</button>',
     div: '<a href="/press.html?blank">How to decline</a> <div id="go" style="cursor: pointer">Decline</div>' }[kind.replace(/outside|linked|hidden/, "frame")];

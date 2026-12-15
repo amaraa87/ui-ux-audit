@@ -486,9 +486,10 @@ for (const width of widths) {
         pressed = { control: press, done: false, why: "not on the page" };
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
         // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. Of a text
-        // selector's matches in every frame, a button or link that says just that goes first, then a button that holds
-        // it, then whatever has the least text: "Decline", not a link or a sentence that holds the word.
-        const byText = /(^|>>)\s*text=/.test(press), said = press.split("text=").pop().trim().replace(/^(["'])(.*)\1$/, "$2").toLowerCase();
+        // selector's matches in every frame, a button that says just that goes first, then such a link, then a button that
+        // holds it, then whatever has the least text: "Decline", not a link or a sentence that holds the word.
+        const byText = /(^|>>)\s*text=/.test(press), part = press.match(/(?:^|>>)\s*text=\s*(?:"([^"]*)"|'([^']*)'|(.*?))\s*(?:>>|$)/);
+        const said = (part?.[1] ?? part?.[2] ?? part?.[3] ?? "").replace(/\s+/g, " ").trim().toLowerCase();
         let control = null, least = Infinity;
         for (const frame of page.frames()) {
           if (control && !byText) break;
@@ -505,8 +506,8 @@ for (const width of widths) {
               const button = match.closest("button, input, summary, [role=button], [role=menuitem]"), link = match.closest("a, [role=link]"), el = button || link || match;
               // A control built from a div shows by its pointer.
               const first = button || (!link && getComputedStyle(match).cursor === "pointer");
-              const text = (el.innerText || el.value || el.textContent || "").trim();
-              if ((first || link) && text.toLowerCase() === said) return -1;
+              const text = (el.innerText || el.value || el.textContent || "").replace(/\s+/g, " ").trim();
+              if ((first || link) && text.toLowerCase() === said) return first ? -2 : -1;
               return (first ? 0 : 1e6) + text.length + (first || link ? 0 : 0.5);
             }, said).catch(() => Infinity);
             if (!control || rank < least) { control = c; least = rank; }
