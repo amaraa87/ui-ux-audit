@@ -30,8 +30,9 @@ const trapCode = await collect(["/trap.html"], path.join(out, "trap"), "--tab-st
 const pressCode = await collect(["/overlay.html"], path.join(out, "press"), "--press", "button.no");
 const acceptCode = await collect(["/overlay.html"], path.join(out, "accept"), "--press", "#yes");
 const tabletCode = await collect(["/content.html"], path.join(out, "tablet"), "--widths", "768", "--tab-stops", "0");
-const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late", "/press.html?later"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
-const wordsCode = await collect(["words", "letter", "frame", "span", "link"].map((kind) => "/press.html?" + kind), path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
+const namesCode = await collect(["/press.html?icon", "/press.html?label", "/press.html?blank", "/press.html?reload", "/press.html?late", "/press.html?later", "/press.html?tick"], path.join(out, "names"), "--press", "#go", "--tab-stops", "0");
+const wordsCode = await collect(["words", "letter", "frame", "span", "link", "bold", "heading", "drawn", "outside", "div"].map((kind) => "/press.html?" + kind), path.join(out, "words"), "--press", "text=Decline", "--tab-stops", "0");
+const insideCode = await collect(["/press.html?words"], path.join(out, "inside"), "--press", "#wall >> text=Decline", "--tab-stops", "0");
 const badCode = await collect(["/press.html?blank"], path.join(out, "bad"), "--press", "button[id=", "--tab-stops", "0");
 close();
 assert.equal(code, 0, `audit-pages exit: ${code} (a timeout means a page hung the run)`);
@@ -40,7 +41,7 @@ assert.equal(trapCode, 0, `audit-pages --tab-stops 6 exit: ${trapCode}`);
 assert.equal(pressCode, 0, `audit-pages --press exit: ${pressCode}`);
 assert.equal(acceptCode, 0, `audit-pages --press on an accept control exit: ${acceptCode}`);
 assert.equal(tabletCode, 0, `audit-pages --widths 768 exit: ${tabletCode}`);
-assert.deepEqual([namesCode, wordsCode, badCode], [0, 0, 0], "audit-pages --press on the press fixture");
+assert.deepEqual([namesCode, wordsCode, insideCode, badCode], [0, 0, 0, 0], "audit-pages --press on the press fixture");
 const read = (slug) => JSON.parse(fs.readFileSync(path.join(out, "390", slug + ".json"), "utf8"));
 const smallLabels = (slug) => read(slug).targets.small.map((x) => x.label);
 
@@ -227,8 +228,8 @@ assert.deepEqual([refused.meta.pressed, !!refused.fold.overlay], [{ control: "#y
 // The guard reads every name a control carries: a picture inside it, and its text when its label says something
 // else. A control with no name at all is not pressed either, and a selector that cannot be read says so.
 const pressedOn = (dir, kind) => JSON.parse(fs.readFileSync(path.join(out, dir, "390", `press-html-${kind}.json`), "utf8"));
-assert.deepEqual(["icon", "label", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
-  ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
+assert.deepEqual(["icon", "label", "tick", "blank"].map((kind) => pressedOn("names", kind).meta.pressed.why),
+  ["“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "“Accept all” reads as accepting: not pressed", "the control has no name to check: not pressed"]);
 assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: /);
 // A text selector takes the match with the least text, not a sentence or a link that holds the word. Where only the sentence
 // matches, the click closes nothing, and the layer that is still open is named. A button inside a frame is pressed
@@ -236,6 +237,12 @@ assert.match(pressedOn("bad", "blank").meta.pressed.why, /^the selector failed: 
 const declined = { control: "text=Decline", done: true };
 assert.deepEqual(["words", "link", "letter", "frame", "span"].map((kind) => pressedOn("words", kind).meta.pressed),
   [declined, declined, { ...declined, stillOpen: "div#wall" }, declined, { control: "text=Decline", done: false, why: "“Accept all” reads as accepting: not pressed" }]);
+// A control goes before words of the same length or less, whether they are bold, a heading, drawn or in the page
+// around the control's frame; one built from a div counts. A text part inside a longer selector is read the same way.
+for (const [dir, kind] of [...["bold", "heading", "drawn", "outside", "div"].map((kind) => ["words", kind]), ["inside", "words"]]) {
+  const { meta, fold } = pressedOn(dir, kind);
+  assert.deepEqual([meta.pressed.done, meta.pressed.stillOpen, fold.overlay], [true, undefined, undefined], `${dir} ${kind}`);
+}
 // A press that reloads the page, at once or a moment later, is waited for and put on record: what is measured is
 // the page behind the layer.
 for (const kind of ["reload", "late"]) {

@@ -485,20 +485,31 @@ for (const width of widths) {
       if (press) {
         pressed = { control: press, done: false, why: "not on the page" };
         await page.evaluate(() => { window.__uxaBeforePress = true; }).catch(() => {});
+        // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. Of a text
+        // selector's matches, one that can be pressed goes before words that only hold the text, in a later frame
+        // too, and of those the one with the least text: "Decline", not a link that holds the word.
+        const byText = /(^|>>)\s*text=/.test(press);
+        let control = null, best = null;
         for (const frame of page.frames()) {
-          // The first match that is drawn: a hidden copy of the control earlier in the page is passed over. Of a text
-          // selector's matches, the one with the least text: "Decline", not a sentence or a link that holds the word.
+          if (best?.real) break;
+          // A control in a frame that is not drawn still counts as drawn inside it.
+          if (frame !== page.mainFrame() && !(await frame.frameElement().then((e) => e.isVisible()).catch(() => false))) continue;
           // A selector that cannot be read fails in the main frame, which comes first; a later frame that fails has
           // gone away.
           const found = await frame.locator(press).all().catch((e) => String(e.message || e).split("\n")[0].slice(0, 100));
           if (typeof found === "string") { if (frame !== page.mainFrame()) continue; pressed.why = `the selector failed: ${found}`; break; }
-          let control = null, least = Infinity;
           for (const c of found.slice(0, 20)) {
             if (!(await c.isVisible().catch(() => false))) continue;
-            const length = press.startsWith("text=") ? await c.evaluate((el) => (el.innerText || el.value || "").trim().length).catch(() => Infinity) : 0;
-            if (!control || length < least) { control = c; least = length; }
+            // A control built from a div shows by its pointer.
+            const rank = !byText ? { real: true, length: 0 } : await c.evaluate((match) => {
+              const within = match.closest("a, button, input, summary, [role=button], [role=link], [role=menuitem]"), el = within || match;
+              return { real: !!within || getComputedStyle(match).cursor === "pointer", length: (el.innerText || el.value || el.textContent || "").trim().length };
+            }).catch(() => ({ real: false, length: Infinity }));
+            if (!best || (rank.real !== best.real ? rank.real : rank.length < best.length)) { control = c; best = rank; }
           }
-          if (!control) { if (found.length) pressed.why = "on the page but not drawn"; continue; }
+          if (!control && found.length) pressed.why = "on the page but not drawn";
+        }
+        if (control) {
           // Every name the control carries is read: its text, its labels, its title and the pictures inside it, on the
           // match and on the control it sits in. If one of them reads as accepting, or there is no name to read, the
           // control is not pressed.
@@ -506,22 +517,21 @@ for (const width of widths) {
             const labelled = (el.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => document.getElementById(id)?.textContent);
             const inside = [...el.querySelectorAll("[alt], [aria-label], [title], svg title")]
               .flatMap((e) => [e.getAttribute("alt"), e.getAttribute("aria-label"), e.getAttribute("title"), e.tagName === "title" ? e.textContent : ""]);
-            return [el.innerText, el.getAttribute("aria-label"), ...labelled, el.getAttribute("title"), el.getAttribute("alt"), el.value, ...inside, el.textContent]
+            return [el.innerText, el.getAttribute("aria-label"), ...labelled, ...[...(el.labels || [])].map((l) => l.innerText), el.getAttribute("title"), el.getAttribute("alt"), el.value, ...inside, el.textContent]
               .map((t) => String(t || "").replace(/\s+/g, " ").trim()).filter(Boolean);
           })).catch(() => []);
           const yes = names.find(accepts);
           if (yes || !names.length) {
             pressed = { control: press, done: false, why: yes ? `“${yes.slice(0, 60)}” reads as accepting: not pressed` : "the control has no name to check: not pressed" };
             console.error(`--press: ${pressed.why}`);
-            break;
+          } else {
+            // A press can reload the page or lead to another one, at once or after the choice has been sent: a
+            // request that replaces the document is noted from the press on. A change of the address alone is not one.
+            // (frame() throws for a frame that is not there yet.)
+            page.on("request", (r) => { try { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true; } catch {} });
+            const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
+            pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
           }
-          // A press can reload the page or lead to another one, at once or after the choice has been sent: a
-          // request that replaces the document is noted from the press on. A change of the address alone is not one.
-          // (frame() throws for a frame that is not there yet.)
-          page.on("request", (r) => { try { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) leaving = true; } catch {} });
-          const failed = await control.click({ timeout: 5000 }).then(() => "", (e) => String(e.message || e).split("\n")[0].slice(0, 100));
-          pressed = failed ? { control: press, done: false, why: failed } : { control: press, done: true };
-          break;
         }
         if (pressed.done) {
           // Three seconds for the layer to close, or for such a request to start. If one did, wait for its
