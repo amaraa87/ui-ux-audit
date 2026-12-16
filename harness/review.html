@@ -86,7 +86,16 @@ function render() {
   $("#missed-list").innerHTML = run.missed.map((m) => `<li>${m.rule ? `[${esc(m.rule)}] ` : ""}${esc(m.note)}</li>`).join("");
 }
 async function load(keep) {
-  runs = await (await fetch("/api/runs")).json();
+  try {
+    const r = await fetch("/api/runs");
+    const out = await r.json().catch(() => ({ error: `HTTP ${r.status}` }));
+    if (!r.ok || !Array.isArray(out)) throw new Error(out?.error || `HTTP ${r.status}`);
+    runs = out;
+  } catch (e) {
+    $("#status").style.color = "#cf222e";
+    $("#status").textContent = `Runs not loaded: ${e.message}`;
+    return;
+  }
   $("#run").innerHTML = runs.map((r) => `<option>${esc(r.run)}</option>`).join("");
   if (keep) $("#run").value = keep;
   render();

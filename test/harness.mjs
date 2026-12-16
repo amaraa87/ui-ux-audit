@@ -114,6 +114,12 @@ try {
   await page.click("#missed-add"); // empty note: the server refuses it
   await page.waitForFunction(() => /Not saved/.test(document.querySelector("#status").textContent));
   assert.equal(await page.inputValue("#missed-rule"), "home.first-screen-says-what-you-offer");
+  // A damaged results file: the page says the runs did not load, and an added note is refused, not lost in an error.
+  fs.appendFileSync(env.UXA_FEEDBACK, "{half a line\n");
+  await page.reload();
+  await page.waitForFunction(() => /Runs not loaded: failed: see the terminal/.test(document.querySelector("#status").textContent));
+  await page.click("#missed-add");
+  await page.waitForFunction(() => /Not saved: no run selected/.test(document.querySelector("#status").textContent));
   console.log("harness ok");
 } finally {
   site?.close();
