@@ -11,11 +11,17 @@ import { execSync } from "node:child_process";
 const FIX = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures");
 const TYPES = { ".css": "text/css", ".png": "image/png", ".html": "text/html; charset=utf-8" };
 
+const ports = new Set(); // of the servers started here: /away leads to no other
+
 export async function startServer() {
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (p === "/hang.png") return; // never answer: holds back the load event
-    if (p === "/away") { res.writeHead(302, { location: `http://127.0.0.1:${new URL(req.url, "http://x").searchParams.get("to")}/simple.html` }); return res.end(); }
+    if (p === "/away") {
+      const to = [...ports].find((port) => String(port) === new URL(req.url, "http://x").searchParams.get("to"));
+      res.writeHead(to ? 302 : 404, to ? { location: `http://127.0.0.1:${to}/simple.html` } : {});
+      return res.end();
+    }
     if (p === "/missing-page") { res.writeHead(404, { "content-type": "text/html" }); return res.end("<h1>Not found</h1>"); }
     if (p === "/robots.txt") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("User-agent: *\nDisallow: /café-private\n"); }
     const name = fs.existsSync(path.join(FIX, path.basename(p))) && path.basename(p) ? path.basename(p) : "simple.html";
@@ -25,6 +31,7 @@ export async function startServer() {
     res.end(ext === ".png" ? body : body.toString("utf8").replaceAll("{{PORT}}", server.address().port));
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
+  ports.add(server.address().port);
   return { port: server.address().port, close: () => { server.closeAllConnections(); server.close(); } };
 }
 

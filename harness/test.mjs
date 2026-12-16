@@ -17,7 +17,7 @@ assert.deepEqual(pickLinks(linksIn, "https://example.test/", robots, 0), []);
 // Whole words only (/research is not /search), no files, feeds or sign-out, the real href of a link, nothing from
 // comments or scripts, and one entry for a path that differs only in case or a trailing slash.
 const odd = `<a href="/research">a</a><a href="/designing-for-print">b</a><a href="/feed.xml">c</a><a href="/cdn-cgi/l/email-protection">d</a><a href="/logout">e</a>
-  <a data-href="/tracking/out" href="/real">f</a><!-- <a href="/commented">g</a> --><script>var s = '<a href="/scripted">h</a>';</script><a href="/About/">i</a><a href="/about">j</a><a href="/my-account/orders">k</a>`;
+  <a data-href="/tracking/out" href="/real">f</a><!-- <a href="/commented">g</a> --><script>var s = '<a href="/scripted">h</a>';</script ><!-- <a href="/commented-too">g</a> --!><a href="/About/">i</a><a href="/about">j</a><a href="/my-account/orders">k</a>`;
 assert.deepEqual(pickLinks(odd, "https://example.test/", "", 9), ["/research", "/designing-for-print", "/real", "/About/"]);
 // A page that was given is not picked again, however its address was written.
 assert.deepEqual(pickLinks(odd, "https://example.test/", "", 9, ["/research/", "/REAL?x=1"]), ["/designing-for-print", "/About/"]);

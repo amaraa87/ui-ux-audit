@@ -22,6 +22,7 @@ const runsData = () => {
 const ours = (port) => [`127.0.0.1:${port}`, `localhost:${port}`];
 const server = http.createServer((req, res) => {
   const send = (code, body, type = "application/json") => { if (!res.headersSent) res.writeHead(code, { "content-type": type }); res.end(body); };
+  const failed = (e) => { console.error(e); send(500, '{"error":"failed: see the terminal that runs the review page"}'); };
   try {
     const port = server.address().port;
     if (!ours(port).includes(req.headers.host)) return send(403, '{"error":"wrong host"}');
@@ -50,14 +51,14 @@ const server = http.createServer((req, res) => {
           fs.appendFileSync(FEEDBACK, JSON.stringify(line) + "\n");
           send(200, JSON.stringify(line));
         } catch (e) {
-          send(500, JSON.stringify({ error: String(e.message || e) }));
+          failed(e);
         }
       });
       return;
     }
     send(404, "not found", "text/plain");
   } catch (e) {
-    send(500, JSON.stringify({ error: String(e.message || e) }));
+    failed(e);
   }
 });
 server.listen(PORT, "127.0.0.1", () => {

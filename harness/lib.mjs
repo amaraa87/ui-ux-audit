@@ -22,8 +22,9 @@ export function pickLinks(html, pageUrl, robotsTxt, limit, given = []) {
   const base = new URL(pageUrl), found = [], same = (p) => p.toLowerCase().replace(/\/+$/, "");
   // A given path is read as a path, never as an address: "//" alone is not a URL, and "//foo/bar" names no host.
   const seen = new Set([base.pathname, ...given.map((p) => p.replace(/[?#].*/, ""))].map(same));
-  const markup = html.replace(/<!--[\s\S]*?-->|<script\b[\s\S]*?<\/script>/gi, "");
-  for (const [, , href] of markup.matchAll(/<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1/gi)) {
+  // Comments and scripts are matched whole, so a link inside one is passed over.
+  for (const [, , href] of html.matchAll(/<!--[\s\S]*?--!?>|<script\b[\s\S]*?<\/script\b[^>]*>|<a\b[^>]*?\shref\s*=\s*(["'])(.*?)\1/gi)) {
+    if (!href) continue;
     let u;
     try { u = new URL(href.replace(/&amp;/g, "&"), base); } catch { continue; }
     const parts = u.pathname.split("/").filter(Boolean), file = /\.[a-z][a-z0-9]{1,4}$/i.test(parts.at(-1) || "") && !/\.(html?|php|aspx?)$/i.test(parts.at(-1));
